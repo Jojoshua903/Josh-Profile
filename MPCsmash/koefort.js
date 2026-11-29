@@ -21,7 +21,7 @@ function bgKoefort(c) {
   c.fillStyle = rg(c, 640, 480, 20, 700, [[0, 'rgba(255,120,40,.55)'], [0.4, 'rgba(200,60,30,.2)'], [1, 'rgba(0,0,0,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 9, -170, 120, 'rgba(90,40,45,.75)', 'rgba(30,12,18,.6)');
   // volcanoes far away
-  blurred(c, 3, () => {
+  blurred(c, 3, c => {
     [[-380, 300, 260], [260, 360, 200], [980, 330, 230], [1560, 300, 260]].forEach(([x, w, h]) => {
       c.fillStyle = '#2a171b'; c.beginPath(); c.moveTo(x - w / 2, 470); c.lineTo(x - 26, 470 - h); c.lineTo(x + 26, 470 - h); c.lineTo(x + w / 2, 470); c.fill();
       c.fillStyle = 'rgba(255,110,30,.7)'; c.beginPath(); c.moveTo(x - 24, 470 - h); c.lineTo(x + 24, 470 - h); c.lineTo(x + 8, 470 - h + 40); c.lineTo(x - 10, 470 - h + 60); c.fill();

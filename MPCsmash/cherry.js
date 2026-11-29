@@ -33,21 +33,21 @@ function bgCherry(c) {
   c.fillStyle = rg(c, 300, 180, 10, 420, [[0, 'rgba(255,240,230,.95)'], [0.3, 'rgba(255,225,225,.4)'], [1, 'rgba(255,225,225,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 9, -170, 160, 'rgba(255,250,252,.8)', 'rgba(220,190,210,.4)');
   // snow-capped mountain
-  blurred(c, 3, () => {
+  blurred(c, 3, c => {
     c.fillStyle = lg(c, 0, 110, 0, 470, [[0, '#8297b8'], [1, '#a9b8cf']]);
     c.beginPath(); c.moveTo(380, 470); c.quadraticCurveTo(760, 260, 880, 110); c.lineTo(960, 110); c.quadraticCurveTo(1080, 260, 1480, 470); c.fill();
     c.fillStyle = '#f7f8fc'; c.beginPath(); c.moveTo(822, 172); c.quadraticCurveTo(855, 135, 880, 110); c.lineTo(960, 110); c.quadraticCurveTo(985, 135, 1018, 172);
     for (let k = 0; k <= 8; k++) c.lineTo(1018 - k * 24.5, 172 + (k % 2 ? 22 : 4) + R() * 8); c.fill();
   });
   haze(c, 150, 470, 'rgba(250,228,232,.6)');
-  blurred(c, 2.2, () => { // misty hills + distant pagoda
+  blurred(c, 2.2, c => { // misty hills + distant pagoda
     hills(c, 430, 26, '#b9c7c6', 0.005);
     const px = -260; for (let k = 0; k < 5; k++) { const ww = 70 - k * 10, yy = 420 - k * 34; c.fillStyle = '#6f7a80'; c.fillRect(px - ww * 0.35, yy - 22, ww * 0.7, 22); c.beginPath(); c.moveTo(px - ww / 2 - 8, yy - 18); c.lineTo(px + ww / 2 + 8, yy - 18); c.lineTo(px + ww * 0.3, yy - 34); c.lineTo(px - ww * 0.3, yy - 34); c.fill(); }
     line(c, px, 250, px, 210, '#6f7a80', 3);
   });
-  for (let k = 0; k < 16; k++) blurred(c, 2.4, () => cherryTree(c, -540 + k * 160 + R() * 60, 470, 0.55 + R() * 0.2, R));
+  blurred(c, 2.4, c => { for (let k = 0; k < 16; k++) cherryTree(c, -540 + k * 160 + R() * 60, 470, 0.55 + R() * 0.2, R); });
   haze(c, 300, 480, 'rgba(250,230,236,.45)');
-  blurred(c, 1, () => torii(c, 1330, 498, 170, 150));
+  blurred(c, 1, c => torii(c, 1330, 498, 170, 150));
   // ground: moss, stone path, fallen petals
   c.fillStyle = lg(c, 0, 480, 0, 800, [[0, '#c9d7b8'], [1, '#93ab86']]); c.fillRect(-560, 480, 2400, 320);
   c.fillStyle = lg(c, 0, 490, 0, 800, [[0, '#d8d2c6'], [1, '#b7afa1']]); c.beginPath(); c.moveTo(1380, 495); c.lineTo(1430, 495); c.lineTo(1700, 800); c.lineTo(1260, 800); c.fill();
@@ -67,7 +67,7 @@ function dynCherry(c, t) {
   });
 }
 // foreground pagoda: its two roofs are the floating platforms
-function foreCherry(c, t) {
+function foreCherryStatic(c) {
   const m = STAGE.main, [low, up] = STAGE.plats;
   const wall = (x1, x2, top, bot) => {
     c.fillStyle = lg(c, 0, top, 0, bot, [[0, '#fbf6ec'], [1, '#e4dccb']]); c.fillRect(x1, top, x2 - x1, bot - top);
@@ -90,13 +90,6 @@ function foreCherry(c, t) {
   line(c, STAGE.cx, up.y - 6, STAGE.cx, up.y - 120, '#8a6d2a', 5);
   for (let k = 0; k < 6; k++) ell(c, STAGE.cx, up.y - 24 - k * 13, 11 - k, 3.2, '#d4af37');
   ell(c, STAGE.cx, up.y - 126, 6, 7, '#e8c14e');
-  // paper lanterns hanging from the eaves
-  [low.x1 - 6, low.x2 + 6].forEach((lx, k) => {
-    const sw = Math.sin(t * 0.04 + k * 2) * 3;
-    line(c, lx, low.y + 18, lx + sw, low.y + 34, '#3a2a22', 1.5);
-    c.fillStyle = rg(c, lx + sw, low.y + 48, 2, 16, [[0, '#fff1c4'], [1, '#e5533d']]); c.beginPath(); c.ellipse(lx + sw, low.y + 48, 10, 14, 0, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#2a2523'; c.fillRect(lx + sw - 6, low.y + 33, 12, 3); c.fillRect(lx + sw - 6, low.y + 61, 12, 3);
-  });
   // stone lanterns on the terrace
   [m.x1 + 40, m.x2 - 70].forEach(sx => {
     c.fillStyle = lg(c, sx, 0, sx + 30, 0, [[0, '#b9b3a8'], [1, '#86807a']]);
@@ -105,6 +98,18 @@ function foreCherry(c, t) {
     c.fillStyle = '#8f897f'; c.beginPath(); c.moveTo(sx - 6, m.y - 40); c.lineTo(sx + 36, m.y - 40); c.lineTo(sx + 15, m.y - 56); c.fill();
   });
 }
+// the paper lanterns sway, so they are drawn fresh every frame (the rest of the pagoda never changes)
+function foreCherryLanterns(c, t) {
+  const low = STAGE.plats[0];
+  // paper lanterns hanging from the eaves
+  [low.x1 - 6, low.x2 + 6].forEach((lx, k) => {
+    const sw = Math.sin(t * 0.04 + k * 2) * 3;
+    line(c, lx, low.y + 18, lx + sw, low.y + 34, '#3a2a22', 1.5);
+    c.fillStyle = rg(c, lx + sw, low.y + 48, 2, 16, [[0, '#fff1c4'], [1, '#e5533d']]); c.beginPath(); c.ellipse(lx + sw, low.y + 48, 10, 14, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#2a2523'; c.fillRect(lx + sw - 6, low.y + 33, 12, 3); c.fillRect(lx + sw - 6, low.y + 61, 12, 3);
+  });
+}
+function foreCherry(c, t) { foreCherryStatic(c); foreCherryLanterns(c, t); }
 STAGES.push({
   id: 'cherry', name: 'Cherry Heights', sub: 'A temple among the blossoms', weather: 'petals', grav: 1, bg: bgCherry, dyn: dynCherry, fore: foreCherry,
   main: { x1: 270, x2: 1010, y: 505, bottom: 595, solid: true }, plats: [{ x1: 470, x2: 810, y: 395 }, { x1: 545, x2: 735, y: 265 }],

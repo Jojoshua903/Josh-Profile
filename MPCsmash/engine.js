@@ -8,10 +8,20 @@ function tone(f, d = 0.1, type = 'square', v = 0.05, slide = 0) {
   g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t + d + 0.02);
 }
+// noise samples are made once per length and reused (3 versions each so hits don't all sound identical)
+const NOISE_BUFS = {};
+function noiseBuf(a, d) {
+  const list = NOISE_BUFS[d] || (NOISE_BUFS[d] = []);
+  if (list.length < 3) {
+    const b = a.createBuffer(1, Math.max(1, Math.floor(a.sampleRate * d)), a.sampleRate), ch = b.getChannelData(0);
+    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+    list.push(b); return b;
+  }
+  return list[Math.floor(Math.random() * list.length)];
+}
 function noise(d = 0.2, v = 0.15, freq = 1200) {
   const a = ac(); if (!a) return;
-  const b = a.createBuffer(1, a.sampleRate * d, a.sampleRate), ch = b.getChannelData(0);
-  for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+  const b = noiseBuf(a, d);
   const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
   f.type = 'lowpass'; f.frequency.value = freq; g.gain.value = v;
   s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start();
@@ -174,6 +184,8 @@ function makeSmash(f, dir, k) {
 }
 
 // ===== Fighter =====
+// every special's cooldown is multiplied by this (0.5 = half as long, for a faster game; 1 = the original timings)
+const COOL_SCALE = 0.5;
 class Fighter {
   constructor(def, idx, stocks, bot, skin) {
     Object.assign(this, { def, idx, stocks, bot, skin: skin || 0, dmg: 0, kos: 0, dealt: 0, falls: 0 });
@@ -284,7 +296,7 @@ class Fighter {
       if (a.t >= a.dur) {
         this.act = null;
         if (a.isUp && !this.ground) this.helpless = true;
-        if (a.cool) this.cool = a.cool;
+        if (a.cool) this.cool = Math.round(a.cool * COOL_SCALE);
       }
     }
     const canAct = !this.act;

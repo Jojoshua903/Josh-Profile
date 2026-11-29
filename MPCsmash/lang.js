@@ -371,17 +371,27 @@ function trText(s) {
   return s;
 }
 const TR_SKIP = new Set(['SCRIPT', 'STYLE', 'KBD', 'CANVAS', 'TEXTAREA', 'INPUT']);
-function translateAll() {
-  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentNode && !TR_SKIP.has(n.parentNode.nodeName) && !n.parentNode.closest('#langPick') ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
-  for (let n; (n = w.nextNode());) {
-    if (n.__out !== undefined && n.nodeValue !== n.__out) n.__en = n.nodeValue; // the game changed this text itself
-    if (n.__en === undefined) n.__en = n.nodeValue;
-    const t = trText(n.__en); n.__out = t;
-    if (n.nodeValue !== t) n.nodeValue = t;
-  }
+function trNode(n) {
+  if (n.__out !== undefined && n.nodeValue !== n.__out) n.__en = n.nodeValue; // the game changed this text itself
+  if (n.__en === undefined) n.__en = n.nodeValue;
+  const t = trText(n.__en); n.__out = t;
+  if (n.nodeValue !== t) n.nodeValue = t;
 }
-let trQueued = false;
-new MutationObserver(() => { if (trQueued) return; trQueued = true; requestAnimationFrame(() => { trQueued = false; translateAll(); }); })
+const trOk = n => n.parentNode && !TR_SKIP.has(n.parentNode.nodeName) && !n.parentNode.closest('#langPick');
+function translateAll(root = document.body) {
+  if (root.nodeType === 3) { if (trOk(root)) trNode(root); return; }
+  if (root.nodeType !== 1 || TR_SKIP.has(root.nodeName)) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => trOk(n) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+  for (let n; (n = w.nextNode());) trNode(n);
+}
+// only re-translate the parts of the page that changed (in English there is nothing to do)
+let trQueued = false; const trPending = new Set();
+new MutationObserver(list => {
+  if (LANG === 'en') return;
+  for (const m of list) trPending.add(m.target);
+  if (trQueued) return; trQueued = true;
+  requestAnimationFrame(() => { trQueued = false; const roots = [...trPending]; trPending.clear(); roots.forEach(r => { if (r.isConnected) translateAll(r); }); });
+})
   .observe(document.body, { childList: true, subtree: true, characterData: true });
 
 // ----- the picker itself: 🌐 English ▾ opens the list underneath -----

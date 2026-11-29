@@ -21,7 +21,7 @@ function bgIcebergReal(c) {
   c.fillStyle = rg(c, 1250, 380, 10, 600, [[0, 'rgba(255,240,215,.9)'], [0.3, 'rgba(255,235,210,.35)'], [1, 'rgba(255,235,210,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 10, -160, 140, 'rgba(255,255,255,.8)', 'rgba(170,195,220,.4)');
   // Antarctic mountains
-  blurred(c, 2.5, () => {
+  blurred(c, 2.5, c => {
     c.fillStyle = '#b8cfdf'; c.beginPath(); c.moveTo(-560, 470);
     const peaks = []; for (let x = -560; x <= 1840; x += 70) { const y = 300 + R() * 110 - Math.sin(x * 0.002) * 60; peaks.push([x, y]); c.lineTo(x, y); }
     c.lineTo(1840, 470); c.fill();
@@ -60,11 +60,11 @@ function bgReefReal(c) {
   // surface ripples
   c.fillStyle = 'rgba(255,255,255,.35)'; for (let i = 0; i < 120; i++) { const y = -190 + R() * 60; c.beginPath(); c.ellipse(-560 + R() * 2400, y, 20 + R() * 40, 3, 0, 0, Math.PI * 2); c.fill(); }
   // distant rocks
-  blurred(c, 5, () => {
+  blurred(c, 5, c => {
     c.fillStyle = 'rgba(40,110,140,.7)'; c.beginPath(); c.moveTo(-560, 560);
     for (let x = -560; x <= 1840; x += 50) c.lineTo(x, 380 - R() * 90 - Math.sin(x * 0.004) * 50); c.lineTo(1840, 560); c.fill();
   });
-  blurred(c, 2.5, () => {
+  blurred(c, 2.5, c => {
     c.fillStyle = 'rgba(70,130,150,.85)'; c.beginPath(); c.moveTo(-560, 560);
     for (let x = -560; x <= 1840; x += 40) c.lineTo(x, 450 - R() * 50); c.lineTo(1840, 560); c.fill();
   });

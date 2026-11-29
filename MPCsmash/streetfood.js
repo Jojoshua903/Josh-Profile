@@ -47,13 +47,13 @@ function bgStreet(c) {
   c.fillStyle = rg(c, 640, 260, 10, 600, [[0, 'rgba(255,220,170,.9)'], [0.35, 'rgba(255,205,160,.35)'], [1, 'rgba(255,205,160,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 8, -170, 120, 'rgba(255,248,240,.8)', 'rgba(220,180,170,.4)');
   // city behind: tall blurred blocks, then shop houses
-  blurred(c, 3, () => {
+  blurred(c, 3, c => {
     for (let x = -560; x < 1840; x += 70 + R() * 60) { const h = 200 + R() * 200, w = 60 + R() * 50; c.fillStyle = ['#c9b8b0', '#b7a8a6', '#d6c4b4', '#a9a3a8'][Math.floor(R() * 4)]; c.fillRect(x, 470 - h, w, h);
       c.fillStyle = 'rgba(255,240,200,.55)'; for (let yy = 470 - h + 10; yy < 450; yy += 18) for (let xx = x + 6; xx < x + w - 8; xx += 14) if (R() < 0.5) c.fillRect(xx, yy, 7, 9); }
   });
   haze(c, 150, 470, 'rgba(255,220,190,.55)');
   let x = -560; const R2 = rng(77);
-  blurred(c, 1, () => { while (x < 1840) { const w = 60 + Math.floor(R2() * 46), h = 120 + Math.floor(R2() * 70); facade(c, x, 470, w, h, R2, { lit: 0.45 }); x += w; } });
+  blurred(c, 1, c => { while (x < 1840) { const w = 60 + Math.floor(R2() * 46), h = 120 + Math.floor(R2() * 70); facade(c, x, 470, w, h, R2, { lit: 0.45 }); x += w; } });
   // pavement + street
   c.fillStyle = lg(c, 0, 468, 0, 500, [[0, '#cfc6b8'], [1, '#b3a999']]); c.fillRect(-560, 468, 2400, 32);
   c.fillStyle = lg(c, 0, 500, 0, 800, [[0, '#8a8d91'], [1, '#5f6266']]); c.fillRect(-560, 500, 2400, 300);

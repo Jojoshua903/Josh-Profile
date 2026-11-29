@@ -237,9 +237,10 @@ function drawStagePreview(canvas, s, t) {
 const flakes = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, s: 0.3 + Math.random() * 0.9, p: Math.random() * 6 }));
 function drawWeather(c, t, kind) {
   if (kind === 'none') return;
+  const n = typeof WX_STEPS === 'number' ? Math.min(4, WX_STEPS) : 1; // flakes move by game ticks, not by drawn frames
   for (const f of flakes) {
     const up = kind === 'bubbles';
-    f.y += up ? -f.s * 1.2 : f.s; f.x += Math.sin(t * 0.01 + f.p) * (kind === 'petals' ? 1 : 0.4);
+    f.y += (up ? -f.s * 1.2 : f.s) * n; f.x += Math.sin(t * 0.01 + f.p) * (kind === 'petals' ? 1 : 0.4) * n;
     if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
     if (f.y < -5) { f.y = H + 5; f.x = Math.random() * W; }
     if (kind === 'bubbles') { c.beginPath(); c.arc(f.x, f.y, f.r * 1.8, 0, Math.PI * 2); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 1.2; c.stroke(); }

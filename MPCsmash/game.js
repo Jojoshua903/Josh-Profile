@@ -1,12 +1,26 @@
 // ===== Canvas & input =====
-const cv = document.getElementById('game'), cx = cv.getContext('2d');
+const cv = document.getElementById('game'), cx = cv.getContext('2d', { alpha: false });
 let DPR = 1, SC = 1, OX = 0, OY = 0;
+// Sharpness steps: canvas pixels per screen pixel. A Retina screen used to get 2 (four times the pixels of 1).
+// During a fight the game drops a step when frames come in late and climbs back once it runs smoothly again.
+const QUALITY = [1.5, 1.25, 1, 0.85, 0.7];
+const QKEY = 'mpc_quality';
+let qLevel = Math.max(0, Math.min(QUALITY.length - 1, +localStorage.getItem(QKEY) || 0));
+const qScale = l => Math.min(window.devicePixelRatio || 1, QUALITY[l]);
+let needDraw = true; // resizing wipes the canvas, so the next frame must always draw
 function resize() {
-  DPR = Math.min(2, window.devicePixelRatio || 1);
-  cv.width = innerWidth * DPR; cv.height = innerHeight * DPR;
+  DPR = qScale(qLevel);
+  cv.width = Math.round(innerWidth * DPR); cv.height = Math.round(innerHeight * DPR);
   SC = Math.min(cv.width / W, cv.height / H); OX = (cv.width - W * SC) / 2; OY = (cv.height - H * SC) / 2;
+  needDraw = true;
 }
 addEventListener('resize', resize); resize();
+function setQuality(l) {
+  l = Math.max(0, Math.min(QUALITY.length - 1, l));
+  if (l === qLevel) return;
+  qLevel = l; resize();
+  try { localStorage.setItem(QKEY, String(l)); } catch (e) { }
+}
 
 const keys = {}, pressed = {};
 const MAPS = [
@@ -363,45 +377,66 @@ function drawParts() {
 
 const hudCanvas = {};
 function dmgColor(d) { const k = Math.min(1, d / 150); return `rgb(${Math.round(255 - k * 80)},${Math.round(250 - k * 210)},${Math.round(240 - k * 200)})`; }
+// Each player's card is drawn into its own little picture and only redrawn when something on it changes
+// (damage, stocks, charge, getting hit); the portrait's idle animation updates 15 times a second.
+const hudCache = [{}, {}], HUD_PAD = 14;
 function drawHUD() {
   game.fighters.forEach((f, i) => {
-    const x = i === 0 ? 24 : W - 324, y = 20, w = 300, h = 92;
-    const pc = f.brain ? '#6b7280' : (i === 0 ? '#e63946' : '#2a6fdb');
-    cx.save(); cx.translate(x, y); cx.rotate(i === 0 ? -0.015 : 0.015);
-    cx.fillStyle = '#1d2340'; cx.beginPath(); cx.roundRect(5, 5, w, h, 18); cx.fill();
-    cx.fillStyle = '#fffaf1'; cx.beginPath(); cx.roundRect(0, 0, w, h, 18); cx.fill();
-    cx.strokeStyle = '#1d2340'; cx.lineWidth = 3; cx.stroke();
-    cx.fillStyle = pc; cx.beginPath(); cx.roundRect(0, 0, 92, h, [18, 0, 0, 18]); cx.fill();
-    cx.save(); cx.beginPath(); cx.roundRect(0, 0, 92, h, [18, 0, 0, 18]); cx.clip();
-    cx.translate(46, h - 6); const s = portraitScale(f.def); cx.scale(s, s);
-    cx.filter = f.def.skins[f.skin].f;
-    f.def.draw(cx, { t: frame, atk: null, hurt: f.hitstun > 0 }); cx.restore(); cx.filter = 'none';
-    if (f.act && f.act.kind === 'charge') { // smash charge meter
-      const k = f.act.charge / 60;
-      cx.fillStyle = '#eadfcb'; cx.beginPath(); cx.roundRect(104, 80, 120, 7, 3.5); cx.fill();
-      cx.fillStyle = k >= 1 ? (frame % 8 < 4 ? '#e63946' : '#f4b41a') : '#f4b41a'; cx.beginPath(); cx.roundRect(104, 80, Math.max(7, 120 * k), 7, 3.5); cx.fill();
+    const x = i === 0 ? 24 : W - 324, y = 20;
+    const ch = f.act && f.act.kind === 'charge' ? f.act.charge / 60 : -1;
+    const key = [SC, Math.floor(f.dmg), f.stocks, cfg.stocks, f.hitstun > 0, f.shakeDmg > 0 ? frame : 0,
+      ch < 0 ? -1 : ch >= 1 ? 'max' + (frame % 8 < 4) : Math.round(ch * 40), frame >> 2, f.skin, f.def.id, f.tag, !!f.brain].join('|');
+    const hc = hudCache[i];
+    if (!hc.cv) hc.cv = document.createElement('canvas');
+    if (hc.key !== key) {
+      hc.key = key;
+      const cw = Math.ceil((305 + HUD_PAD * 2) * SC), chh = Math.ceil((97 + HUD_PAD * 2) * SC);
+      if (hc.cv.width !== cw || hc.cv.height !== chh) { hc.cv.width = cw; hc.cv.height = chh; }
+      const c = hc.cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cw, chh);
+      c.setTransform(SC, 0, 0, SC, HUD_PAD * SC, HUD_PAD * SC);
+      drawHUDCard(c, f, i);
     }
-    cx.fillStyle = '#1d2340'; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
-    cx.font = 'bold 13px Bahnschrift, "Trebuchet MS", sans-serif';
-    const who = f.brain ? 'CPU' : f.tag ? f.tag.toUpperCase() : 'PLAYER ' + (i + 1);
-    if (f.def.cardName) { // long double names are stacked on the right: HappyPing / & / Chabwick
-      cx.fillText(who, 104, 22);
-      cx.textAlign = 'right'; cx.font = 'bold 12px Bahnschrift, "Trebuchet MS", sans-serif';
-      f.def.cardName.replace(/&amp;/g, '&').split('<br>').forEach((ln, k) => cx.fillText(ln.toUpperCase(), 292, 22 + k * 14));
-      cx.textAlign = 'left';
-    } else cx.fillText(who + '  ·  ' + f.def.name.toUpperCase(), 104, 22);
-    const js = f.shakeDmg > 0 ? (Math.random() - 0.5) * 5 : 0;
-    cx.font = '48px "Cooper Black", "Rockwell Extra Bold", Georgia, serif';
-    cx.lineWidth = 6; cx.strokeStyle = '#1d2340'; cx.lineJoin = 'round';
-    const txt = Math.floor(f.dmg) + '%';
-    cx.strokeText(txt, 104 + js, 70 + js); cx.fillStyle = dmgColor(f.dmg); cx.fillText(txt, 104 + js, 70 + js);
-    for (let k = 0; k < cfg.stocks; k++) {
-      const alive = k < f.stocks;
-      ell(cx, 280 - k * 22, 76, 8, 8, alive ? f.def.color : '#e2d7c3');
-      if (alive) ell(cx, 280 - k * 22, 76, 3, 3, f.def.accent);
-    }
-    cx.restore();
+    cx.drawImage(hc.cv, x - HUD_PAD, y - HUD_PAD, hc.cv.width / SC, hc.cv.height / SC);
   });
+}
+function drawHUDCard(c, f, i) {
+  const w = 300, h = 92;
+  const pc = f.brain ? '#6b7280' : (i === 0 ? '#e63946' : '#2a6fdb');
+  c.save(); c.rotate(i === 0 ? -0.015 : 0.015);
+  c.fillStyle = '#1d2340'; c.beginPath(); c.roundRect(5, 5, w, h, 18); c.fill();
+  c.fillStyle = '#fffaf1'; c.beginPath(); c.roundRect(0, 0, w, h, 18); c.fill();
+  c.strokeStyle = '#1d2340'; c.lineWidth = 3; c.stroke();
+  c.fillStyle = pc; c.beginPath(); c.roundRect(0, 0, 92, h, [18, 0, 0, 18]); c.fill();
+  c.save(); c.beginPath(); c.roundRect(0, 0, 92, h, [18, 0, 0, 18]); c.clip();
+  c.translate(46, h - 6); const s = portraitScale(f.def); c.scale(s, s);
+  c.filter = f.def.skins[f.skin].f;
+  f.def.draw(c, { t: frame, atk: null, hurt: f.hitstun > 0 }); c.restore(); c.filter = 'none';
+  if (f.act && f.act.kind === 'charge') { // smash charge meter
+    const k = f.act.charge / 60;
+    c.fillStyle = '#eadfcb'; c.beginPath(); c.roundRect(104, 80, 120, 7, 3.5); c.fill();
+    c.fillStyle = k >= 1 ? (frame % 8 < 4 ? '#e63946' : '#f4b41a') : '#f4b41a'; c.beginPath(); c.roundRect(104, 80, Math.max(7, 120 * k), 7, 3.5); c.fill();
+  }
+  c.fillStyle = '#1d2340'; c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.font = 'bold 13px Bahnschrift, "Trebuchet MS", sans-serif';
+  const who = f.brain ? 'CPU' : f.tag ? f.tag.toUpperCase() : 'PLAYER ' + (i + 1);
+  if (f.def.cardName) { // long double names are stacked on the right: HappyPing / & / Chabwick
+    c.fillText(who, 104, 22);
+    c.textAlign = 'right'; c.font = 'bold 12px Bahnschrift, "Trebuchet MS", sans-serif';
+    f.def.cardName.replace(/&amp;/g, '&').split('<br>').forEach((ln, k) => c.fillText(ln.toUpperCase(), 292, 22 + k * 14));
+    c.textAlign = 'left';
+  } else c.fillText(who + '  ·  ' + f.def.name.toUpperCase(), 104, 22);
+  const js = f.shakeDmg > 0 ? (Math.random() - 0.5) * 5 : 0;
+  c.font = '48px "Cooper Black", "Rockwell Extra Bold", Georgia, serif';
+  c.lineWidth = 6; c.strokeStyle = '#1d2340'; c.lineJoin = 'round';
+  const txt = Math.floor(f.dmg) + '%';
+  c.strokeText(txt, 104 + js, 70 + js); c.fillStyle = dmgColor(f.dmg); c.fillText(txt, 104 + js, 70 + js);
+  for (let k = 0; k < cfg.stocks; k++) {
+    const alive = k < f.stocks;
+    ell(c, 280 - k * 22, 76, 8, 8, alive ? f.def.color : '#e2d7c3');
+    if (alive) ell(c, 280 - k * 22, 76, 3, 3, f.def.accent);
+  }
+  c.restore();
 }
 
 function drawOffscreen() {
@@ -429,12 +464,38 @@ function drawCountdown() {
 }
 
 // ===== Loop =====
-let last = performance.now(), acc = 0;
+// The game runs 60 ticks a second. A picture is only drawn when a tick has happened, so 120 Hz screens
+// no longer draw every scene twice; behind the menus the backdrop is drawn every other tick.
+let last = performance.now(), acc = 0, ticks = 0, WX_STEPS = 0;
+const speed = { avg: 1000 / 60, slow: 0, fast: 0, wait: 120, failed: [] };
+function watchSpeed(dt) {
+  if (scr !== 'fight' || document.hidden || dt > 90) { speed.slow = speed.fast = 0; speed.avg = 1000 / 60; return; }
+  speed.avg += (dt - speed.avg) * 0.05;
+  if (speed.wait > 0) { speed.wait--; return; }
+  if (speed.avg > 21) { // frames are coming in late: draw fewer pixels
+    if (++speed.slow > 45) {
+      let l = qLevel; while (l < QUALITY.length - 1 && qScale(l) >= qScale(qLevel)) l++;
+      if (qScale(l) < qScale(qLevel)) { speed.failed[qLevel] = (speed.failed[qLevel] || 0) + 1; setQuality(l); }
+      speed.slow = 0; speed.fast = 0; speed.avg = 1000 / 60; speed.wait = 120;
+    }
+  } else speed.slow = 0;
+  if (speed.avg < 17.6) { // smooth for a while: try one step sharper (not a step that already failed twice)
+    if (++speed.fast > 900 && qLevel > 0) {
+      let l = qLevel; while (l > 0 && qScale(l) <= qScale(qLevel)) l--;
+      if (qScale(l) > qScale(qLevel) && (speed.failed[l] || 0) < 2) setQuality(l);
+      speed.fast = 0; speed.wait = 120;
+    }
+  } else speed.fast = 0;
+}
 function loop(now) {
-  acc += Math.min(100, now - last); last = now;
+  const dt = now - last;
+  acc += Math.min(100, dt); last = now;
   let steps = 0; // never try to catch up more than 2 steps at once (avoids a slow-down spiral)
   while (acc >= 1000 / 60 && steps < 2) { if (scr !== 'paused') step(); acc -= 1000 / 60; steps++; }
   if (acc > 1000 / 60) acc = 0;
-  render(); requestAnimationFrame(loop);
+  watchSpeed(dt);
+  if (steps) { ticks++; WX_STEPS += steps; }
+  if (needDraw || steps && (scr === 'fight' || ticks % 2 === 0)) { needDraw = false; render(); WX_STEPS = 0; }
+  requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

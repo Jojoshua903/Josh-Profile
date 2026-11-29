@@ -62,7 +62,7 @@ Object.assign(DOWN_SPC, {
         fx(f, { x: f.x, y: f.y - 16, vy: -3, g: 0.4, life: 50, drawFn(c, p) { c.rotate(p.t * 0.2); c.fillStyle = '#8a5a2b'; c.beginPath(); c.roundRect(-16, -6, 32, 12, 5); c.fill(); ell(c, 16, 0, 4, 6, '#c8955c'); ell(c, 16, 0, 2, 3.5, '#8a5a2b'); } });
         floatText(f.x, f.y - f.h - 30, 'Substitution!', '#3a6fc4');
         const s = atk.facing || 1;
-        f.x = atk.x - s * (atk.w / 2 + 30); f.y = atk.y; f.ground = atk.ground; f.vx = f.vy = 0; f.facing = s; f.inv = 20; f.act = null; f.cool = 50;
+        f.x = atk.x - s * (atk.w / 2 + 30); f.y = atk.y; f.ground = atk.ground; f.vx = f.vy = 0; f.facing = s; f.inv = 20; f.act = null; f.cool = Math.round(50 * COOL_SCALE);
         burst(f.x, f.y - 28, '#b8b8c8', 14, 3, 6);
         hitDirect(atk, f, { dmg: 10, kb: 7, growth: 0.1, ang: 40 }, s);
         return true;

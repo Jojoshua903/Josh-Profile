@@ -2,11 +2,28 @@
 function rng(seed) { let s = seed % 2147483647; if (s <= 0) s += 2147483646; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 function lg(c, x0, y0, x1, y1, stops) { const g = c.createLinearGradient(x0, y0, x1, y1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
 function rg(c, x, y, r0, r1, stops) { const g = c.createRadialGradient(x, y, r0, x, y, r1); stops.forEach(([o, col]) => g.addColorStop(o, col)); return g; }
-function blurred(c, px, fn) { c.save(); c.filter = `blur(${px}px)`; fn(); c.restore(); }
+// Blurring every little shape on its own is very slow (a big background has thousands of them).
+// Instead the shapes are drawn sharp onto a spare layer (passed to fn), and that whole layer is blurred once.
+const BLUR_LAYER = { cv: null, busy: false };
+function blurred(c, px, fn) {
+  if (BLUR_LAYER.busy) { c.save(); c.filter = `blur(${px}px)`; fn(c); c.restore(); return; }
+  const w = c.canvas.width, h = c.canvas.height;
+  let L = BLUR_LAYER.cv;
+  if (!L) L = BLUR_LAYER.cv = document.createElement('canvas');
+  if (L.width !== w || L.height !== h) { L.width = w; L.height = h; }
+  const l = L.getContext('2d');
+  l.setTransform(1, 0, 0, 1, 0, 0); l.clearRect(0, 0, w, h);
+  l.setTransform(c.getTransform());
+  for (const k of ['fillStyle', 'strokeStyle', 'lineWidth', 'lineCap', 'lineJoin', 'font', 'textAlign', 'textBaseline', 'globalAlpha']) l[k] = c[k];
+  l.filter = 'none'; l.globalCompositeOperation = 'source-over';
+  BLUR_LAYER.busy = true;
+  try { l.save(); fn(l); l.restore(); } finally { BLUR_LAYER.busy = false; }
+  c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = `blur(${px}px)`; c.drawImage(L, 0, 0); c.restore();
+}
 function haze(c, y0, y1, col) { c.fillStyle = lg(c, 0, y0, 0, y1, [[0, 'rgba(0,0,0,0)'], [1, col]]); c.fillRect(-560, y0, 2400, y1 - y0); }
 
 function clouds(c, R, n, y0, y1, lit, shade) {
-  blurred(c, 10, () => {
+  blurred(c, 10, c => {
     for (let i = 0; i < n; i++) {
       const x = -560 + R() * 2400, y = y0 + R() * (y1 - y0), w = 120 + R() * 220;
       for (let k = 0; k < 7; k++) {
@@ -102,11 +119,11 @@ function bgVrijthofReal(c) {
   c.fillStyle = lg(c, 0, -200, 0, 520, [[0, '#86afd0'], [0.45, '#c8dbe6'], [0.8, '#f4dcc4'], [1, '#f6c9a2']]); c.fillRect(-560, -200, 2400, 1000);
   c.fillStyle = rg(c, 1000, 330, 10, 520, [[0, 'rgba(255,226,180,.95)'], [0.3, 'rgba(255,210,160,.45)'], [1, 'rgba(255,200,150,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 9, -150, 180, 'rgba(255,250,245,.75)', 'rgba(214,190,190,.45)');
-  blurred(c, 2.5, () => { servaasReal(c, 1040); sintJanReal(c, 860, R); });
+  blurred(c, 2.5, c => { servaasReal(c, 1040); sintJanReal(c, 860, R); });
   haze(c, 200, 500, 'rgba(246,214,186,.55)');
   // facades around the square
   let x = -560; const R2 = rng(7);
-  blurred(c, 0.8, () => {
+  blurred(c, 0.8, c => {
     while (x < 1840) { const w = 64 + Math.floor(R2() * 50), h = 130 + Math.floor(R2() * 90); if (x + w > 850 && x < 1270) { x = 1270; continue; } facade(c, x, 500, w, h, R2, { lit: 0.3 }); x += w; }
   });
   // christmas market chalets
@@ -159,17 +176,19 @@ function bgBridgeReal(c) {
   c.fillStyle = rg(c, 260, 60, 10, 420, [[0, 'rgba(255,248,220,.95)'], [0.25, 'rgba(255,245,210,.4)'], [1, 'rgba(255,245,210,0)']]); c.fillRect(-560, -200, 2400, 1000);
   clouds(c, R, 12, -170, 220, 'rgba(255,255,255,.85)', 'rgba(170,190,210,.45)');
   // far bank: hills + skyline (blurred, hazy)
-  blurred(c, 3, () => {
+  blurred(c, 3, c => {
     c.fillStyle = '#9fb7a8'; c.beginPath(); c.moveTo(-560, 470); for (let x = -560; x <= 1840; x += 30) c.lineTo(x, 330 - Math.sin(x * 0.003) * 30 - R() * 6); c.lineTo(1840, 470); c.fill();
     sintJanReal(c, 1180, R); servaasReal(c, 1320);
   });
   haze(c, 200, 470, 'rgba(225,236,240,.6)');
   let x = -560; const R2 = rng(11);
-  blurred(c, 1, () => { while (x < 1840) { const w = 56 + Math.floor(R2() * 44), h = 90 + Math.floor(R2() * 70); if (x + w > 1170 && x < 1560) { x = 1560; continue; } facade(c, x, 470, w, h, R2, { lit: 0.1 }); x += w; } });
+  blurred(c, 1, c => { while (x < 1840) { const w = 56 + Math.floor(R2() * 44), h = 90 + Math.floor(R2() * 70); if (x + w > 1170 && x < 1560) { x = 1560; continue; } facade(c, x, 470, w, h, R2, { lit: 0.1 }); x += w; } });
   // quay wall
   c.fillStyle = lg(c, 0, 455, 0, 475, [[0, '#a89880'], [1, '#7d6d58']]); c.fillRect(-560, 455, 2400, 20);
-  // trees along the quay
-  for (let k = 0; k < 14; k++) { const tx = -540 + k * 180 + R2() * 40; line(c, tx, 456, tx, 400, '#5a4a3c', 5); blurred(c, 1.5, () => { ell(c, tx, 385, 34, 30, 'rgba(110,140,90,.9)'); ell(c, tx - 14, 395, 22, 18, 'rgba(90,120,75,.9)'); }); }
+  // trees along the quay (all crowns blurred together in one go)
+  const crowns = [];
+  for (let k = 0; k < 14; k++) { const tx = -540 + k * 180 + R2() * 40; line(c, tx, 456, tx, 400, '#5a4a3c', 5); crowns.push(tx); }
+  blurred(c, 1.5, c => crowns.forEach(tx => { ell(c, tx, 385, 34, 30, 'rgba(110,140,90,.9)'); ell(c, tx - 14, 395, 22, 18, 'rgba(90,120,75,.9)'); }));
   // river with reflections
   const top = 475;
   const snap = document.createElement('canvas'); snap.width = 2400; snap.height = 300;

@@ -49,10 +49,28 @@ function pollPad() {
       if (em('l')) send('KeyA'); if (em('r')) send('KeyD');
       return;
     }
+    if (scr === 'select') { // stick picks the fighter (up / down jumps a row), D-pad changes the skin
+      if (e('l')) send(M.l); if (e('r')) send(M.r);
+      if (e('u')) rosterRow(p, -1); if (e('d')) rosterRow(p, 1);
+      if (e('dpU') || e('dpL')) send(M.u); if (e('dpD') || e('dpR')) send(M.d);
+      if (e('atk')) send(M.atk); if (e('spc')) send(M.spc);
+      if (e('plus')) send('Escape');
+      return;
+    }
     ['l', 'r', 'u', 'd', 'atk', 'spc'].forEach(k => { if (em(k)) send(M[k]); });
     if (e('plus')) send('Escape');
     if (e('jump') && scr === 'results') send('KeyR');
   });
+}
+// move a player's cursor one row up or down the fighter grid
+function rosterRow(p, dir) {
+  const s = cfg.mode === 'bot' ? (p === 0 ? (sel.ready[0] ? 1 : 0) : -1) : p; // in Vs Bot, P1 also picks the CPU
+  if (s < 0 || sel.ready[s]) return;
+  const r = document.getElementById('roster'), n = CHARS.length, cols = Math.max(1, +(r && r.dataset.cols) || 1);
+  let i = sel.cur[s] + dir * cols;
+  if (i >= n) { if (Math.floor(sel.cur[s] / cols) < Math.floor((n - 1) / cols)) i = n - 1; else return; } // short last row: land on its last fighter
+  if (i < 0) return;
+  sel.cur[s] = i; sel.skin[s] = 0; refreshSelect();
 }
 {
   const base = step;
