@@ -1,32 +1,34 @@
-import { LOOK, applyEnvironment, canNight } from './stage.js?v=20261129f';
-import { masteryOf } from './mastery.js?v=20261129f';
+import { LOOK, applyEnvironment, canNight } from './stage.js?v=20261129i';
+import { masteryOf } from './mastery.js?v=20261129i';
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { HEROES, ALL_HEROES, ARCHETYPES, archOf } from './heroes.js?v=20261129f';
-import './personality.js?v=20261129f';
-import { MAPS, DIFFICULTY } from './data.js?v=20261129f';
-import { BOSS_LIST, bossOf } from './raid.js?v=20261129f';
-import { enterHeroes, stepHeroes } from './herodex.js?v=20261129f';
-import { storyMissions, storyDone, storyCount, GOAL, TYPE_ICON, MEDALS, MEDAL_ICON, medalOf, bestTime, parOf, medalCount, fmtTime } from './story.js?v=20261129f';
-import { THEMES } from './scenery.js?v=20261129f';
-import { cfg, save, resetSettings, QUALITY } from './settings.js?v=20261129f';
-import { ACTIONS, FIXED, kb, keyLabel, rebind, resetBinds } from './keys.js?v=20261129f';
-import { pad, PAD_LAYOUT, PAD_MENU, padLabel } from './pad.js?v=20261129f';
-import { enterTrophies, trophyCount } from './trophies.js?v=20261129f';
-import { ACH } from './achieve.js?v=20261129f';
-import { enterRanked, leaveRanked, rankedDrafting } from './rankedui.js?v=20261129f';
-import { ranked, RANKS, RANK_REWARDS, DIV } from './ranked.js?v=20261129f';
-import { splash, headshot, mapArt } from './portraits.js?v=20261129f';
-import { initOnline, enterOnline } from './online.js?v=20261129f';
-import { enterSlots } from './slotmachine.js?v=20261129f';
-import { initVault, enterVault, leaveVault, clipCount } from './vault.js?v=20261129f';
-import { openHub } from './social.js?v=20261129f';
-import { tokens as slotTokens, SEASON_HEROES } from './slots.js?v=20261129f';
-import { playerLevel } from './level.js?v=20261129f';
-import { openHowTo } from './howto.js?v=20261129f';
-import { XH_STYLES, XH_COLORS, applyCrosshair } from './crosshair.js?v=20261129f';
-import { CONTRACTS, contractOf, taskFrac, taskDone, statOf, tasksDone, openContracts, contractsLeft, contractUnlocked, contractDone } from './contracts.js?v=20261129f';
+import { HEROES, ALL_HEROES, ARCHETYPES, archOf } from './heroes.js?v=20261129i';
+import './personality.js?v=20261129i';
+import { MAPS, DIFFICULTY } from './data.js?v=20261129i';
+import { BOSS_LIST, bossOf } from './raid.js?v=20261129i';
+import { enterHeroes, stepHeroes } from './herodex.js?v=20261129i';
+import { storyMissions, storyDone, storyCount, GOAL, TYPE_ICON, MEDALS, MEDAL_ICON, medalOf, bestTime, parOf, medalCount, fmtTime } from './story.js?v=20261129i';
+import { THEMES } from './scenery.js?v=20261129i';
+import { cfg, save, resetSettings, QUALITY } from './settings.js?v=20261129i';
+import { ACTIONS, FIXED, kb, keyLabel, rebind, resetBinds } from './keys.js?v=20261129i';
+import { pad, PAD_LAYOUT, PAD_MENU, padLabel } from './pad.js?v=20261129i';
+import { enterTrophies, trophyCount } from './trophies.js?v=20261129i';
+import { enterStats } from './herostats.js?v=20261129i';
+import { showLogin, hideLogin, loginOpen, loginState } from './dailylogin.js?v=20261129i';
+import { ACH } from './achieve.js?v=20261129i';
+import { enterRanked, leaveRanked, rankedDrafting } from './rankedui.js?v=20261129i';
+import { ranked, RANKS, RANK_REWARDS, DIV } from './ranked.js?v=20261129i';
+import { splash, headshot, mapArt } from './portraits.js?v=20261129i';
+import { initOnline, enterOnline } from './online.js?v=20261129i';
+import { enterSlots } from './slotmachine.js?v=20261129i';
+import { initVault, enterVault, leaveVault, clipCount } from './vault.js?v=20261129i';
+import { openHub } from './social.js?v=20261129i';
+import { tokens as slotTokens, SEASON_HEROES } from './slots.js?v=20261129i';
+import { playerLevel } from './level.js?v=20261129i';
+import { openHowTo } from './howto.js?v=20261129i';
+import { XH_STYLES, XH_COLORS, applyCrosshair } from './crosshair.js?v=20261129i';
+import { CONTRACTS, contractOf, taskFrac, taskDone, statOf, tasksDone, openContracts, contractsLeft, contractUnlocked, contractDone } from './contracts.js?v=20261129i';
 import { SEASON, SEASONS, NEXT_SEASON, TRACKS, seasonLive, seasonTier, seasonStartLabel, skinById, TRACK, MAX_TIER, passXp, tierProgress, heroOwned, heroTier, skinOwned, skinTier, skinsFor, dressed, equip, rewardInfo,
-  COS_TYPES, cosById, cosOwned, equippedCos, equipCos, cosArt, lockShort, lockLong, isSlotItem, isContractHero } from './pass.js?v=20261129f';
+  COS_TYPES, cosById, cosOwned, equippedCos, equipCos, cosArt, lockShort, lockLong, isSlotItem, isContractHero } from './pass.js?v=20261129i';
 
 // Front end: main menu → roster select → stage select → match. Settings overlay on top.
 
@@ -183,7 +185,7 @@ function go(name) {
   if (screen === 'vault' && name !== 'vault') leaveVault();
   if (screen === 'ranked' && name !== 'ranked') leaveRanked();
   screen = name;
-  for (const s of ['main', 'roster', 'stage', 'pass', 'online', 'seasons', 'slots', 'contracts', 'vault', 'story', 'heroes', 'achievements', 'ranked']) $('scr-' + s).classList.toggle('on', s === name);
+  for (const s of ['main', 'roster', 'stage', 'pass', 'online', 'seasons', 'slots', 'contracts', 'vault', 'story', 'heroes', 'achievements', 'ranked', 'stats']) $('scr-' + s).classList.toggle('on', s === name);
   if (name === 'main') clipCount().then(n => { $('mmClips').textContent = n || ''; $('mmClips').classList.toggle('on', n > 0); });
   if (name === 'vault') enterVault({ blip: f => api?.blip?.(f) });
   $('front').classList.remove('hidden');
@@ -197,6 +199,8 @@ function go(name) {
   if (name === 'achievements') enterTrophies({ blip: f => api?.blip?.(f) });
   if (name === 'ranked') enterRanked({ blip: f => api?.blip?.(f), onRanked: s => { $('front').classList.add('hidden'); api.onRanked(s); } });
   if (name === 'main') refreshRankCard();
+  if (name === 'stats') enterStats({ blip: f => api?.blip?.(f) });
+  if (name === 'main') refreshLogin();
   if (name === 'main') $('mmAchN').textContent = `${trophyCount()}/${ACH.length}`;
   if (name === 'heroes') enterHeroes({ blip: f => api?.blip?.(f), go, practice: id => { $('front').classList.add('hidden'); api.onPractice(id); } });
   const firstLook = name === 'roster' ? mode : name === 'story' ? 'story' : null;
@@ -776,7 +780,7 @@ const SCHEMA = [
     { type: 'padmap', key: 'padmap', label: 'Layout', hint: '' },
     { key: 'padSens', label: 'Look sensitivity', hint: 'How fast the right stick turns the camera', type: 'range', min: 0.3, max: 3, step: 0.05, fmt: v => v.toFixed(2) },
     { key: 'padInvert', label: 'Invert look Y', hint: 'Push the right stick up to look down', type: 'toggle' },
-    { key: 'aimAssist', label: 'Aim assist', hint: 'Turning slows a little while your crosshair is on an enemy hero, and follows them if they strafe', type: 'toggle' },
+    { key: 'aimAssist', label: 'Aim assist', hint: 'How much turning slows and sticks while your crosshair passes over an enemy hero. 0% turns it off', type: 'range', min: 0, max: 1, step: 0.05, fmt: v => v > 0 ? Math.round(v * 100) + '%' : 'Off' },
     { key: 'padRumble', label: 'Vibration', hint: 'Rumble when you’re hit, land a knockout, use an ultimate or land hard', type: 'toggle' },
   ] },
   { id: 'crosshair', group: 'Crosshair', icon: '🎯', blurb: 'Shape, colour and size', items: [
@@ -863,6 +867,8 @@ export function initMenu(opts) {
   $('rkBack').onclick = () => { api?.blip?.(500); go('main'); };
   $('mmHeroes').onclick = () => { api?.blip?.(700); go('heroes'); };
   $('mmAch').onclick = () => { api?.blip?.(700); go('achievements'); };
+  $('mmStats').onclick = () => { api?.blip?.(700); go('stats'); };
+  $('mmLogin').onclick = () => { api?.blip?.(700); openLogin(true); };
   $('modeStory').onclick = () => { api?.blip?.(760); go('story'); };
   // How to play: the ? on each mode button (it opens the card instead of starting the mode), and the buttons on the hero, stage and story screens
   document.querySelector('.m2-modes').addEventListener('click', e => { const q = e.target.closest('[data-how]'); if (!q) return; e.stopPropagation(); e.preventDefault(); api?.blip?.(700); openHowTo(q.dataset.how); }, true);
@@ -962,6 +968,7 @@ export function initMenu(opts) {
       capturing = null; api?.blip?.(880); renderSettings(); return;
     }
     if (settingsOpen && e.code === 'Escape') { closeSettings(); return; }
+    if (loginOpen()) { if (e.code === 'Escape') { e.preventDefault(); hideLogin(); } else if (e.code === 'Enter') { e.preventDefault(); ($('lgClaim') || $('lgClose'))?.click(); } return; }
     if ($('front').classList.contains('hidden') || settingsOpen) return;
     if (screen === 'roster') {
       if (e.code === 'ArrowRight' || e.code === 'KeyD') stepHero(1);
@@ -992,6 +999,7 @@ export function initMenu(opts) {
     else if (screen === 'slots' && e.code === 'Escape') go('main');
     else if (screen === 'vault' && e.code === 'Escape') go('main');
     else if (screen === 'achievements' && e.code === 'Escape') go('main');
+    else if (screen === 'stats' && e.code === 'Escape') go('main');
     else if (screen === 'ranked' && e.code === 'Escape' && !rankedDrafting()) go('main');
     else if (screen === 'main' && e.code === 'Enter') { setMode('lane'); go('roster'); }
   });
@@ -1008,6 +1016,18 @@ function refreshRankCard() {
   const next = RANK_REWARDS.find(x => R.best < x.rank * 3 * DIV);
   $('mmRankNext').textContent = next ? `Next reward at ${RANKS[next.rank].name}: ${next.label.replace(/^Legendary skin: /, '★ ')}` : 'Every ranked reward claimed. Keep climbing!';
   el.querySelector('.rc-new').classList.toggle('hidden', R.w + R.l > 0);
+}
+// Daily login: the calendar pops up by itself the first time you reach the main menu each day
+// (not during the first-run tutorial), and the 📅 button opens it any time.
+let loginPopped = '';
+function openLogin(force) {
+  showLogin({ blip: f => api?.blip?.(f), claimed: () => { refreshLevel(); refreshPassCard(); const t = slotTokens(); $('mmTok').textContent = t || ''; $('mmTok').classList.toggle('on', t > 0); refreshLogin(); } }, force);
+}
+function refreshLogin() {
+  const st = loginState();
+  $('mmLoginN').textContent = st.ready ? '!' : ''; $('mmLoginN').classList.toggle('on', st.ready);
+  const day = new Date().toDateString();
+  if (st.ready && loginPopped !== day && cfg.tutorialDone && $('scr-main').classList.contains('on')) { loginPopped = day; setTimeout(() => { if ($('scr-main').classList.contains('on') && !$('front').classList.contains('hidden')) openLogin(false); }, 700); }
 }
 export function showMenu(name = 'main') { go(name); }
 export function menuFrame(renderer, dt) {

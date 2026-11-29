@@ -1,10 +1,10 @@
-import { HEROES, ARCHETYPES } from './heroes.js?v=20261129f';
-import { MAPS } from './data.js?v=20261129f';
-import { cfg } from './settings.js?v=20261129f';
-import { headshot } from './portraits.js?v=20261129f';
-import { dressed, heroOwned, skinById } from './pass.js?v=20261129f';
-import { canNight } from './stage.js?v=20261129f';
-import { RANKS, RANK_REWARDS, ranked, rankOf, DIV } from './ranked.js?v=20261129f';
+import { HEROES, ARCHETYPES } from './heroes.js?v=20261129i';
+import { MAPS } from './data.js?v=20261129i';
+import { cfg } from './settings.js?v=20261129i';
+import { headshot } from './portraits.js?v=20261129i';
+import { dressed, heroOwned, skinById } from './pass.js?v=20261129i';
+import { canNight } from './stage.js?v=20261129i';
+import { RANKS, RANK_REWARDS, ranked, rankOf, DIV } from './ranked.js?v=20261129i';
 
 // The Ranked screen: your rank, the reward ladder and recent results, then the match itself. A ranked
 // match rolls a random mode and stage, and both teams draft: everyone bans one hero, then everyone

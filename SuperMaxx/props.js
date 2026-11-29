@@ -1,6 +1,6 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { M, put } from './scenery.js?v=20261129f';
-import { pine, blossom, snowPine } from './backdrop.js?v=20261129f';
+import { M, put } from './scenery.js?v=20261129i';
+import { pine, blossom, snowPine } from './backdrop.js?v=20261129i';
 
 // Themed cover blocks and scattered props inside the arena. Props are placed on the blue
 // half and point-mirrored, always clear of lanes, bases, towers and cover.

@@ -1,16 +1,16 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { TUNING } from './data.js?v=20261129f';
-import { hasLOS } from './world.js?v=20261129f';
-import { fire, releaseFire, chargeLevel, startReload, eyeOf, chestOf, dirFrom, coreVulnerable } from './units.js?v=20261129f';
-import { ABIL, castSlot, canAct, canMove, moveMult, isHidden, flap } from './abilities.js?v=20261129f';
-import { survivorGoal, inStorm } from './survivor.js?v=20261129f';
-import { hillGoal } from './hill.js?v=20261129f';
-import { cartGoal } from './payload.js?v=20261129f';
-import { potatoGoal } from './potato.js?v=20261129f';
-import { ballGoal, ballAim } from './ball.js?v=20261129f';
-import { avoidGuardians } from './guardian.js?v=20261129f';
-import { raidGoal } from './raid.js?v=20261129f';
-import { storyGoal } from './story.js?v=20261129f';
+import { TUNING } from './data.js?v=20261129i';
+import { hasLOS } from './world.js?v=20261129i';
+import { fire, releaseFire, chargeLevel, startReload, eyeOf, chestOf, dirFrom, coreVulnerable } from './units.js?v=20261129i';
+import { ABIL, castSlot, canAct, canMove, moveMult, isHidden, flap } from './abilities.js?v=20261129i';
+import { survivorGoal, inStorm } from './survivor.js?v=20261129i';
+import { hillGoal } from './hill.js?v=20261129i';
+import { cartGoal } from './payload.js?v=20261129i';
+import { potatoGoal } from './potato.js?v=20261129i';
+import { ballGoal, ballAim } from './ball.js?v=20261129i';
+import { avoidGuardians } from './guardian.js?v=20261129i';
+import { raidGoal } from './raid.js?v=20261129i';
+import { storyGoal } from './story.js?v=20261129i';
 
 const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
 

@@ -1,5 +1,5 @@
-import { addTokens } from './slots.js?v=20261129f';
-import { DIFFICULTY } from './data.js?v=20261129f';
+import { addTokens } from './slots.js?v=20261129i';
+import { DIFFICULTY } from './data.js?v=20261129i';
 
 // Ranked: a ladder of rank points (RP) earned in ranked matches. Each match rolls a random mode and
 // stage, both teams draft with bans, and the bots get sharper the higher you climb. Ranked matches

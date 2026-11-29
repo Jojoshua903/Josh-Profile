@@ -1,5 +1,5 @@
-import { ACH, achGot, achWhen, achCount, achProgress, nextToken, PER_ACH_TOKEN, setStory } from './achieve.js?v=20261129f';
-import { storyClears } from './story.js?v=20261129f';
+import { ACH, achGot, achWhen, achCount, achProgress, nextToken, PER_ACH_TOKEN, setStory } from './achieve.js?v=20261129i';
+import { storyClears } from './story.js?v=20261129i';
 
 // The Achievements page: every feat and lifetime goal, grouped, with progress bars for the
 // counted ones and the date for the ones you've unlocked.

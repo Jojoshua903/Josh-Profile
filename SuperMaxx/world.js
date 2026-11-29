@@ -1,10 +1,10 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { TUNING } from './data.js?v=20261129f';
-import { THEMES, rng, buildSky, buildGround } from './scenery.js?v=20261129f';
-import { buildBackdrop } from './backdrop.js?v=20261129f';
-import { styleBlock, scatterProps, laneGates } from './props.js?v=20261129f';
-import { buildAmbient } from './ambient.js?v=20261129f';
-import { buildStageSky, buildDressing, contactShadows } from './stage.js?v=20261129f';
+import { TUNING } from './data.js?v=20261129i';
+import { THEMES, rng, buildSky, buildGround } from './scenery.js?v=20261129i';
+import { buildBackdrop } from './backdrop.js?v=20261129i';
+import { styleBlock, scatterProps, laneGates } from './props.js?v=20261129i';
+import { buildAmbient } from './ambient.js?v=20261129i';
+import { buildStageSky, buildDressing, contactShadows } from './stage.js?v=20261129i';
 
 // ---------- collision primitives ----------
 // A collider is an axis-aligned box from y=0 (or bottom) to top.

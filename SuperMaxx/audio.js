@@ -1,4 +1,4 @@
-import { cfg } from './settings.js?v=20261129f';
+import { cfg } from './settings.js?v=20261129i';
 
 // Shared Web Audio graph: everything is synthesised, nothing is loaded.
 // master -> compressor -> speakers, with separate effect and music buses under it.

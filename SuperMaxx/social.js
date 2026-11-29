@@ -1,14 +1,14 @@
-import { HEROES } from './heroes.js?v=20261129f';
-import { MAPS, SURVIVOR_MAP } from './data.js?v=20261129f';
-import { cfg } from './settings.js?v=20261129f';
-import { headshot } from './portraits.js?v=20261129f';
-import { masteryOf } from './mastery.js?v=20261129f';
-import { statOf } from './contracts.js?v=20261129f';
-import { passXp, tierProgress, heroOwned, MAX_TIER } from './pass.js?v=20261129f';
-import { history } from './history.js?v=20261129f';
-import { loadFirebase, setUserChangeHook, setAccountRedraw, accountHTML, accountAct, accountEnter, accountBusy, accountOpened, myAccount, ago, esc } from './account.js?v=20261129f';
-import * as net from './net.js?v=20261129f';
-import { joinFriend } from './online.js?v=20261129f';
+import { HEROES } from './heroes.js?v=20261129i';
+import { MAPS, SURVIVOR_MAP } from './data.js?v=20261129i';
+import { cfg } from './settings.js?v=20261129i';
+import { headshot } from './portraits.js?v=20261129i';
+import { masteryOf } from './mastery.js?v=20261129i';
+import { statOf } from './contracts.js?v=20261129i';
+import { passXp, tierProgress, heroOwned, MAX_TIER } from './pass.js?v=20261129i';
+import { history } from './history.js?v=20261129i';
+import { loadFirebase, setUserChangeHook, setAccountRedraw, accountHTML, accountAct, accountEnter, accountBusy, accountOpened, myAccount, ago, esc } from './account.js?v=20261129i';
+import * as net from './net.js?v=20261129i';
+import { joinFriend } from './online.js?v=20261129i';
 
 // The Profile screen (👤 on the main menu): your profile card, match history, friends and account.
 //

@@ -1,8 +1,8 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { buildHeroModel } from './models.js?v=20261129f';
-import { poseHero } from './anim.js?v=20261129f';
-import { dirFrom, eyeOf, TEAM_COLOR } from './units.js?v=20261129f';
-import { sparks } from './vfx.js?v=20261129f';
+import { buildHeroModel } from './models.js?v=20261129i';
+import { poseHero } from './anim.js?v=20261129i';
+import { dirFrom, eyeOf, TEAM_COLOR } from './units.js?v=20261129i';
+import { sparks } from './vfx.js?v=20261129i';
 
 // Kill cam: when you're knocked out by a hero, the last few seconds play back through their eyes,
 // built from the play-of-the-game recording (replay.js keeps every hero's position, aim and shots).

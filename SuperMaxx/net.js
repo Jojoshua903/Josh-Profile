@@ -1,11 +1,11 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { FIREBASE_CONFIG } from './firebase-config.js?v=20261129f';
-import { loadFirebase, setUserChangeHook } from './account.js?v=20261129f';
-import { HEROES } from './heroes.js?v=20261129f';
-import { damage, remoteKill, netShoot, spawnHero, setBar, tickCorpse, spawnMinion, unitDown, tracer, chestOf, TEAM_COLOR } from './units.js?v=20261129f';
-import { replayCast } from './abilities.js?v=20261129f';
-import { netHill } from './hill.js?v=20261129f';
-import { poseHero } from './anim.js?v=20261129f';
+import { FIREBASE_CONFIG } from './firebase-config.js?v=20261129i';
+import { loadFirebase, setUserChangeHook } from './account.js?v=20261129i';
+import { HEROES } from './heroes.js?v=20261129i';
+import { damage, remoteKill, netShoot, spawnHero, setBar, tickCorpse, spawnMinion, unitDown, tracer, chestOf, TEAM_COLOR } from './units.js?v=20261129i';
+import { replayCast } from './abilities.js?v=20261129i';
+import { netHill } from './hill.js?v=20261129i';
+import { poseHero } from './anim.js?v=20261129i';
 
 // Online play over Firebase Realtime Database.
 //

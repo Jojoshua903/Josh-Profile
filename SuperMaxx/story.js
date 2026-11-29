@@ -1,9 +1,9 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { createHero, spawnHero, createStructure, setBar, burst, ring } from './units.js?v=20261129f';
-import { initBot } from './botbrain.js?v=20261129f';
-import { HEROES } from './heroes.js?v=20261129f';
-import { addTokens } from './slots.js?v=20261129f';
-import { initRaid, BOSSES } from './raid.js?v=20261129f';
+import { createHero, spawnHero, createStructure, setBar, burst, ring } from './units.js?v=20261129i';
+import { initBot } from './botbrain.js?v=20261129i';
+import { HEROES } from './heroes.js?v=20261129i';
+import { addTokens } from './slots.js?v=20261129i';
+import { initRaid, BOSSES } from './raid.js?v=20261129i';
 
 // Story mode: one solo mission per hero, told in a few lines before, between and after. Every
 // mission has two parts, played back to back on the same map; each part is one of a handful of

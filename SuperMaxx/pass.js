@@ -1,16 +1,16 @@
-import { ALL_HEROES as HEROES } from './heroes.js?v=20261129f';
-import { cfg, save } from './settings.js?v=20261129f';
-import { SLOT_HEROES, RETIRED_HEROES, slotOwned, isSlotItem, setSkinGate, setHeroGate } from './slots.js?v=20261129f';
-import { sprayUrl } from './sprays.js?v=20261129f';
-import { isContractHero, contractDone, tasksDone, contractUnlocked } from './contracts.js?v=20261129f';
-import { isRankedItem, rankedOwns, rankedLock } from './ranked.js?v=20261129f';
-export { isContractHero } from './contracts.js?v=20261129f';
+import { ALL_HEROES as HEROES } from './heroes.js?v=20261129i';
+import { cfg, save } from './settings.js?v=20261129i';
+import { SLOT_HEROES, RETIRED_HEROES, slotOwned, isSlotItem, setSkinGate, setHeroGate } from './slots.js?v=20261129i';
+import { sprayUrl } from './sprays.js?v=20261129i';
+import { isContractHero, contractDone, tasksDone, contractUnlocked } from './contracts.js?v=20261129i';
+import { isRankedItem, rankedOwns, rankedLock } from './ranked.js?v=20261129i';
+export { isContractHero } from './contracts.js?v=20261129i';
 
 // Season pass: XP from matches (mostly from winning) climbs a 30-tier track of hero skins,
 // cosmetics and three season heroes. Each season has its own track and its own XP; whatever
 // you earned in an old season stays yours. Progress is saved locally (and to your account).
 
-import { SEASONS, seasonLive, SEASON, NEXT_SEASON, seasonStartLabel } from './seasons.js?v=20261129f';
+import { SEASONS, seasonLive, SEASON, NEXT_SEASON, seasonStartLabel } from './seasons.js?v=20261129i';
 export { SEASONS, seasonLive, SEASON, NEXT_SEASON, seasonStartLabel };
 
 // Skins override the hero palette (and the accent colour used for art and the view model).

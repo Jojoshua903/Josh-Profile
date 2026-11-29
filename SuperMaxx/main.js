@@ -1,53 +1,54 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { initAccount } from './account.js?v=20261129f';      // first, so it sees every change to the save
-import { HEROES, MAPS, DIFFICULTY, TUNING, SURVIVOR_MAP, SURVIVOR, HILL, DUEL, CART } from './data.js?v=20261129f';
-import { initSurvivor, updateSurvivor, survivorLeaders, stormInfo, inStorm } from './survivor.js?v=20261129f';
-import { initHill, updateHill, hillVisuals, onHill } from './hill.js?v=20261129f';
-import { initCart, updateCart, nearCart, cartLead } from './payload.js?v=20261129f';
-import { initPotato, updatePotato, potatoHit, holdsPotato, POTATO } from './potato.js?v=20261129f';
-import { initBall, updateBall, BALL } from './ball.js?v=20261129f';
-import { addPlayerXp, storyXp } from './level.js?v=20261129f';
-import { initGuardians, updateGuardians, netGuardSlam, guardianOf } from './guardian.js?v=20261129f';
-import { initMapFx, updateMapFx } from './mapfx.js?v=20261129f';
-import { MISSIONS, initStory, updateStory, storyInfo, finishMission, GOAL, awardMedal, MEDALS, MEDAL_ICON, fmtTime, storyClears } from './story.js?v=20261129f';
-import { initRaid, updateRaid, raidInfo, raidAlert, RAID } from './raid.js?v=20261129f';
-import { buildWorld, mirror, hasLOS } from './world.js?v=20261129f';
+import { initAccount } from './account.js?v=20261129i';      // first, so it sees every change to the save
+import { HEROES, MAPS, DIFFICULTY, TUNING, SURVIVOR_MAP, SURVIVOR, HILL, DUEL, CART } from './data.js?v=20261129i';
+import { initSurvivor, updateSurvivor, survivorLeaders, stormInfo, inStorm } from './survivor.js?v=20261129i';
+import { initHill, updateHill, hillVisuals, onHill } from './hill.js?v=20261129i';
+import { initCart, updateCart, nearCart, cartLead } from './payload.js?v=20261129i';
+import { initPotato, updatePotato, potatoHit, holdsPotato, POTATO } from './potato.js?v=20261129i';
+import { initBall, updateBall, BALL } from './ball.js?v=20261129i';
+import { addPlayerXp, storyXp } from './level.js?v=20261129i';
+import { initGuardians, updateGuardians, netGuardSlam, guardianOf } from './guardian.js?v=20261129i';
+import { initMapFx, updateMapFx } from './mapfx.js?v=20261129i';
+import { MISSIONS, initStory, updateStory, storyInfo, finishMission, GOAL, awardMedal, MEDALS, MEDAL_ICON, fmtTime, storyClears } from './story.js?v=20261129i';
+import { initRaid, updateRaid, raidInfo, raidAlert, RAID } from './raid.js?v=20261129i';
+import { buildWorld, mirror, hasLOS } from './world.js?v=20261129i';
 import { PRISM, createHero, spawnHero, createStructure, spawnMinion, fire, releaseFire, chargeLevel, startReload, tickHero, tickCorpse, chestOf,
-  updateMinions, updateStructures, updateProjectiles, updateFx, dirFrom, eyeOf, TEAM_COLOR } from './units.js?v=20261129f';
-import { steer, initBot, updateBot } from './botbrain.js?v=20261129f';
-import { castSlot, updateAbilities } from './abilities.js?v=20261129f';
-import { floatText, poseHero } from './anim.js?v=20261129f';
-import { cfg, applyGraphics } from './settings.js?v=20261129f';
-import { initMenu, showMenu, menuFrame, openSettings, settingsVisible } from './menu.js?v=20261129f';
-import { dressed, heroOwned, wear, myCosIds, resolveCos, matchXp, award, rewardInfo, tierProgress, SEASON, MAX_TIER, cosById, cosOwned, equippedCos, skinById } from './pass.js?v=20261129f';
-import { aimSpray, placeSpray, SPRAY_CD } from './sprays.js?v=20261129f';
-import { EMOTES, EMOTE_CD, BOT_EMOTES, startEmote, stopEmote, wheelEmotes } from './emotes.js?v=20261129f';
-import { headshot } from './portraits.js?v=20261129f';
-import './personality.js?v=20261129f';
-import { openSession, tickPuppet, myUid, lobbyState, leaveRoom, onLobby } from './net.js?v=20261129f';
-import { initAudio, applyVolume, tone, noise, ABIL_SFX, audioTap } from './audio.js?v=20261129f';
-import { startClipRec, saveClip, sendClip } from './clips.js?v=20261129f';
-import { playMusic } from './music.js?v=20261129f';
-import { sparks, castFx, lightFlash } from './vfx.js?v=20261129f';
-import { castCue, clearCastCue } from './castcue.js?v=20261129f';
-import { applyEnvironment, canNight } from './stage.js?v=20261129f';
-import { perfFrame } from './perf.js?v=20261129f';
-import { gainMastery } from './mastery.js?v=20261129f';
-import { recordMatch, tasksDone } from './contracts.js?v=20261129f';
-import { recordDaily } from './daily.js?v=20261129f';
-import { kb, keyOf, padGlyph } from './keys.js?v=20261129f';
-import { initPad, padFrame, pad, padMode, rumble } from './pad.js?v=20261129f';
-import { recordHistory } from './history.js?v=20261129f';
-import { hitStop, timeScale, shotBloom, crossScale, landDust, resetJuice, juiceFrame, killIcon } from './juice.js?v=20261129f';
-import { updateOutlines } from './outline.js?v=20261129f';
-import { applyCrosshair } from './crosshair.js?v=20261129f';
-import { victoryOf, poseVictory } from './victory.js?v=20261129f';
-import { publishCard } from './social.js?v=20261129f';
-import { startTutorial, stopTutorial, tickTutorial, tutorialCast, tutorialKill, onTutorialPass } from './tutorial.js?v=20261129f';
-import { initReplay, recFrame, recEvent, recKill, finalClip, startPlayback, tickPlayback, stopPlayback } from './replay.js?v=20261129f';
-import { startKillCam, tickKillCam, endKillCam, killCamRender } from './killcam.js?v=20261129f';
-import { feat, bumpAndCheck, endMatch as achEndMatch, setStory, onAchievement } from './achieve.js?v=20261129f';
-import { ranked as rankedState, recordRanked, botSkill, botDiffKey } from './ranked.js?v=20261129f';
+  updateMinions, updateStructures, updateProjectiles, updateFx, dirFrom, eyeOf, TEAM_COLOR } from './units.js?v=20261129i';
+import { steer, initBot, updateBot } from './botbrain.js?v=20261129i';
+import { castSlot, updateAbilities } from './abilities.js?v=20261129i';
+import { floatText, poseHero } from './anim.js?v=20261129i';
+import { cfg, applyGraphics } from './settings.js?v=20261129i';
+import { initMenu, showMenu, menuFrame, openSettings, settingsVisible } from './menu.js?v=20261129i';
+import { dressed, heroOwned, wear, myCosIds, resolveCos, matchXp, award, rewardInfo, tierProgress, SEASON, MAX_TIER, cosById, cosOwned, equippedCos, skinById } from './pass.js?v=20261129i';
+import { aimSpray, placeSpray, SPRAY_CD } from './sprays.js?v=20261129i';
+import { EMOTES, EMOTE_CD, BOT_EMOTES, startEmote, stopEmote, wheelEmotes } from './emotes.js?v=20261129i';
+import { headshot } from './portraits.js?v=20261129i';
+import './personality.js?v=20261129i';
+import { openSession, tickPuppet, myUid, lobbyState, leaveRoom, onLobby } from './net.js?v=20261129i';
+import { initAudio, applyVolume, tone, noise, ABIL_SFX, audioTap } from './audio.js?v=20261129i';
+import { startClipRec, saveClip, sendClip } from './clips.js?v=20261129i';
+import { playMusic } from './music.js?v=20261129i';
+import { sparks, castFx, lightFlash } from './vfx.js?v=20261129i';
+import { castCue, clearCastCue } from './castcue.js?v=20261129i';
+import { applyEnvironment, canNight } from './stage.js?v=20261129i';
+import { perfFrame } from './perf.js?v=20261129i';
+import { gainMastery } from './mastery.js?v=20261129i';
+import { recordMatch, tasksDone } from './contracts.js?v=20261129i';
+import { recordDaily } from './daily.js?v=20261129i';
+import { kb, keyOf, padGlyph } from './keys.js?v=20261129i';
+import { initPad, padFrame, pad, padMode, rumble } from './pad.js?v=20261129i';
+import { recordHistory } from './history.js?v=20261129i';
+import { statKill, statDeath, statMatch } from './herostats.js?v=20261129i';
+import { hitStop, timeScale, shotBloom, crossScale, landDust, resetJuice, juiceFrame, killIcon } from './juice.js?v=20261129i';
+import { updateOutlines } from './outline.js?v=20261129i';
+import { applyCrosshair } from './crosshair.js?v=20261129i';
+import { victoryOf, poseVictory } from './victory.js?v=20261129i';
+import { publishCard } from './social.js?v=20261129i';
+import { startTutorial, stopTutorial, tickTutorial, tutorialCast, tutorialKill, onTutorialPass } from './tutorial.js?v=20261129i';
+import { initReplay, recFrame, recEvent, recKill, finalClip, startPlayback, tickPlayback, stopPlayback } from './replay.js?v=20261129i';
+import { startKillCam, tickKillCam, endKillCam, killCamRender } from './killcam.js?v=20261129i';
+import { feat, bumpAndCheck, endMatch as achEndMatch, setStory, onAchievement } from './achieve.js?v=20261129i';
+import { ranked as rankedState, recordRanked, botSkill, botDiffKey } from './ranked.js?v=20261129i';
 let envRT = null;
 
 const $ = id => document.getElementById(id);
@@ -553,6 +554,8 @@ function showPassGain(win) {
       <div class="pg-parts">Try Lane Breaker, Survivor or Hill Rush from the main menu. Matches earn season pass and hero mastery XP.</div>`;
     return;
   }
+  // your stats page: lifetime numbers for this hero
+  statMatch({ hero: P.def.id, win, kills: P.kills, deaths: P.deaths, assists: P.assists || 0, dmg: P.dmgDealt, heal: P.healDone || 0, secs: G.time, mode: G.mode, map: G.map.id });
   // achievements: everything this match counts towards
   achEndMatch({ win, mode: G.mode, map: G.map.id, night: !!G.map.night, online: !!G.net, hero: P.def.id, arch: P.def.arch, kills: P.kills, deaths: P.deaths,
     heal: P.healDone || 0, goals: P.goals || 0, ownGoal: !!G.ownGoal, heads: P._heads || 0,
@@ -754,7 +757,7 @@ function deathRecap(src) {
   // follow the killer for most of the respawn wait (up to 5s); in Survivor and Duel there is no respawn, so the full 5s
   const rt = P.respawnT, camT = Number.isFinite(rt) && rt > 2.5 ? Math.min(KILLCAM_T, rt - 1.4) : KILLCAM_T;
   endKillCam(G, G.killCam?.rp);
-  G.killCam = killer && killer !== P ? { who: killer, t: camT, gone: 0, rp: startKillCam(G, killer, P, Math.min(KILLCAM_LEN, camT - 1.2)) } : null;
+  G.killCam = killer && killer !== P ? { who: killer, t: camT, gone: 0, rp: null } : null;
   // everything that hurt you this life, grouped by who dealt it, shown as a share of the total
   const by = new Map();
   for (const e of (P._log || [])) {
@@ -785,7 +788,7 @@ const KILLCAM_T = 5.5, KILLCAM_AFTER = 0.5, KILLCAM_LEN = 4.2;   // seconds for 
 function killCamera(dt) {
   const kc = G.killCam;
   if (!kc) return false;
-  // the replay through the killer's eyes; if there's no recording to show, follow them live instead
+  // follow the killer live from over their shoulder (the replay through their eyes is switched off)
   if (kc.rp) { if (tickKillCam(G, kc.rp, dt, camera)) return true; kc.rp = null; kc.t = 0; return false; }
   if (kc.t <= 0) return false;
   if (!kc.who.alive && (kc.gone += dt) > KILLCAM_AFTER) return false;
@@ -989,6 +992,11 @@ const events = {
         if (P.alive && P.hp < P.maxHp * 0.1) feat('clutch');
         if (P.def.id === 'pinball' && t.bankT > G.time - 0.05) feat('bank');
       } else if (t.kind === 'tower') bumpAndCheck('towers');
+    }
+    if (!G.tutorial && t.kind === 'hero') {                                     // your stats: who you beat, and who beats you
+      const by = src?.kind === 'hero' ? src : src?.owner?.kind === 'hero' ? src.owner : null;
+      if (src === P && t !== P) statKill(P.def.id, t.def.id);
+      if (t === P && by && by !== P) statDeath(P.def.id, by.def.id);
     }
     recKill(G, t, src);
     // bots celebrate now and then (online, only the machine running that bot decides)
@@ -1321,7 +1329,7 @@ function wishDir() {
 // while your crosshair is on an enemy, and drifts with them if they strafe.
 let padBoost = 0;
 const AIM = { turn: 3.2, pitch: 0.72, curve: 1.8, boost: 0.75, slow: 0.6, pull: 2.4 };
-function assistTarget() {
+function assistTarget(wide = 1) {
   const eye = eyeOf(P), dir = dirFrom(P.yaw, P.pitch), range = Math.min(80, P.def.weapon.range || 40);
   let best = null, bs = Infinity;
   for (const h of G.heroes) {
@@ -1329,23 +1337,26 @@ function assistTarget() {
     const c = chestOf(h), to = c.clone().sub(eye), d = to.length();
     if (d > range || d < 1) continue;
     const along = to.dot(dir); if (along <= 0) continue;
-    const side = Math.sqrt(Math.max(0, d * d - along * along)), lim = 1.2 + d * 0.035;     // how far off the crosshair, in metres
+    const side = Math.sqrt(Math.max(0, d * d - along * along)), lim = (1.2 + d * 0.035) * wide;     // how far off the crosshair, in metres
     if (side > lim || side / lim >= bs || !hasLOS(eye, c, G.colliders)) continue;
     bs = side / lim; best = c;
   }
   return best;
 }
+// Aim assist strength (0-1, from settings; 0.5 is the old "on"). Slows turning over a target, follows
+// them a little as they strafe, and at higher settings the crosshair sticks a bit harder.
 function padAim(dt) {
-  const m = Math.hypot(pad.rx, pad.ry);
+  const m = Math.hypot(pad.rx, pad.ry), A = Math.max(0, Math.min(1, +cfg.aimAssist || 0));
   padBoost = m > 0.94 ? Math.min(1, padBoost + dt * 2.5) : 0;
-  const t = cfg.aimAssist !== false ? assistTarget() : null;
-  const k = AIM.turn * cfg.padSens * (1 - zoomA * 0.5) * (1 + padBoost * AIM.boost) * (t ? AIM.slow : 1) * dt, c = m ? Math.pow(m, AIM.curve) / m : 0;
+  const t = A > 0 ? assistTarget(0.6 + A * 0.8) : null;
+  const slowK = t ? 1 - (1 - AIM.slow) * A * 2 * 0.85 : 1;              // 50%: the old 0.6, 100%: about 0.3
+  const k = AIM.turn * cfg.padSens * (1 - zoomA * 0.5) * (1 + padBoost * AIM.boost) * Math.max(0.25, slowK) * dt, c = m ? Math.pow(m, AIM.curve) / m : 0;
   P.yaw -= pad.rx * c * k;
   P.pitch = Math.max(-1.5, Math.min(1.5, P.pitch - pad.ry * c * k * AIM.pitch * (cfg.padInvert ? -1 : 1)));
   if (t && (m > 0.08 || Math.hypot(pad.lx, pad.ly) > 0.2)) {           // only while you're aiming or moving: it never aims for you
     const e = eyeOf(P), dx = t.x - e.x, dy = t.y - e.y, dz = t.z - e.z;
     let dyaw = Math.atan2(-dx, -dz) - P.yaw; dyaw = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
-    const dpitch = Math.atan2(dy, Math.hypot(dx, dz)) - P.pitch, s = Math.min(1, dt * AIM.pull);
+    const dpitch = Math.atan2(dy, Math.hypot(dx, dz)) - P.pitch, s = Math.min(1, dt * AIM.pull * A * 2);
     P.yaw += dyaw * s; P.pitch += dpitch * s * 0.5;
   }
 }

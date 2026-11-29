@@ -1,6 +1,6 @@
-import { MAPS } from './data.js?v=20261129f';
-import { ARCHETYPES } from './heroes.js?v=20261129f';
-import { addTokens } from './slots.js?v=20261129f';
+import { MAPS } from './data.js?v=20261129i';
+import { ARCHETYPES } from './heroes.js?v=20261129i';
+import { addTokens } from './slots.js?v=20261129i';
 
 // Achievements: one-off feats ("Knock out an enemy with a ball that bounced first") and lifetime
 // goals ("Play on every stage"). Each one unlocks once, for good; every 5 unlocked pays a slot

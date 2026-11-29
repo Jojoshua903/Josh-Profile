@@ -1,7 +1,7 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { poseHero } from './anim.js?v=20261129f';
-import { castFx, sparks } from './vfx.js?v=20261129f';
-import { dirFrom, eyeOf } from './units.js?v=20261129f';
+import { poseHero } from './anim.js?v=20261129i';
+import { castFx, sparks } from './vfx.js?v=20261129i';
+import { dirFrom, eyeOf } from './units.js?v=20261129i';
 
 // Play of the game. Every hero's position, aim and status is recorded 20 times a second into
 // a rolling 12-second buffer. Each elimination is scored (multi-kills, ultimates, towers);

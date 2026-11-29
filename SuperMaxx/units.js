@@ -1,12 +1,12 @@
 import * as THREE from 'https://artifactcdn.diabrowser.engineering/ajax/libs/three.js/three.module.js';
-import { TUNING, HILL, CART } from './data.js?v=20261129f';
-import { buildHeroModel } from './models.js?v=20261129f';
-import { makeBox, moveBody, resolveXZ, rayBox, raySphere, rayWorld, rayFace, hasLOS } from './world.js?v=20261129f';
+import { TUNING, HILL, CART } from './data.js?v=20261129i';
+import { buildHeroModel } from './models.js?v=20261129i';
+import { makeBox, moveBody, resolveXZ, rayBox, raySphere, rayWorld, rayFace, hasLOS } from './world.js?v=20261129i';
 import { resetStatus, tickStatus, afterMove, wallClimb, takenMult, fireMult, canAct, breakInvis, isHidden, slow as applySlow, stun as applyStun, knock as applyKnock, dropBlobs,
-  dealtMult, onDealt, onHurt, onKill, mend, thaw, swapPlaces } from './abilities.js?v=20261129f';
-import { poseHero, rubble } from './anim.js?v=20261129f';
-import { onEliminated, survivorPreMove, survivorPostMove } from './survivor.js?v=20261129f';
-import { tickVfx, tickLight, blast, sparks } from './vfx.js?v=20261129f';
+  dealtMult, onDealt, onHurt, onKill, mend, thaw, swapPlaces } from './abilities.js?v=20261129i';
+import { poseHero, rubble } from './anim.js?v=20261129i';
+import { onEliminated, survivorPreMove, survivorPostMove } from './survivor.js?v=20261129i';
+import { tickVfx, tickLight, blast, sparks } from './vfx.js?v=20261129i';
 
 // Survivor teams are per-hero ids; anything that isn't blue reads as an enemy red.
 export const TEAM_COLOR = new Proxy({ blue: 0x2f5bff, red: 0xff5a36 }, { get: (t, k) => (k in t ? t[k] : 0xff5a36) });

@@ -3,7 +3,7 @@
 const KEY = 'supermaxx';
 const DEFAULTS = {
   hero: 'vanguard', map: 'plaza', diff: 'normal',
-  sens: 1, invertY: false, fov: 90, padSens: 1, padInvert: false, aimAssist: true, padRumble: true,
+  sens: 1, invertY: false, fov: 90, padSens: 1, padInvert: false, aimAssist: 0.5, padRumble: true,
   volume: 0.8, music: 0.6, sfx: 1, perf: false, tutorialDone: false, quality: 'high', shadows: true, dmgNumbers: true, voiceLines: true, screenShake: true, hitStop: true, idleReload: true, objPins: true, speedLines: true, deathFade: true, killIcons: true, castCues: true, outlines: true, xhStyle: 'cross', xhColor: 'white', xhSize: 1, xhThick: 2, xhGap: 0, xhDot: false, xhOutline: true, xhAlpha: 1, skins: {}, cos: {}, name: '',
 };
 
@@ -15,6 +15,7 @@ function load() {
 }
 
 export const cfg = load();
+if (typeof cfg.aimAssist === 'boolean') cfg.aimAssist = cfg.aimAssist ? 0.5 : 0;     // old saves had an on/off switch
 export function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch {} }
 export function resetSettings() {
   const keep = { hero: cfg.hero, map: cfg.map, skins: cfg.skins, cos: cfg.cos, name: cfg.name };
