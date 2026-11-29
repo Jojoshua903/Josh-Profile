@@ -92,7 +92,7 @@ function rosterRow(p, dir) {
   };
 }
 
-// ----- title screen choice per player: Keyboard or Nintendo controller -----
+// ----- title screen choice per player: Keyboard or controller -----
 function renderCtrlPick() {
   readPads();
   document.querySelectorAll('#ctrlPick .ctrlRow').forEach(row => {
@@ -103,7 +103,7 @@ function renderCtrlPick() {
       : p === 1 && both && PAD.count === 1 ? 'Connect a second controller' : 'Connect the controller and press any button';
     $('p' + (p + 1) + 'Keys').style.display = on ? 'none' : '';
     $('p' + (p + 1) + 'Pad').style.display = on ? '' : 'none';
-    $('p' + (p + 1) + 'Head').textContent = 'Player ' + (p + 1) + (on ? ' · Nintendo controller' : '');
+    $('p' + (p + 1) + 'Head').textContent = 'Player ' + (p + 1) + (on ? ' · Controller' : '');
   });
 }
 document.querySelectorAll('#ctrlPick .ctrlRow').forEach(row => row.querySelectorAll('.chip').forEach(b => b.onclick = () => {

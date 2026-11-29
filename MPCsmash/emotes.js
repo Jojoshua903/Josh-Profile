@@ -61,7 +61,14 @@ const FIGHTER_EMOTES = {
   happyping: [['🪅', '¡Fiesta!', 'jingle'], ['🌮', 'Taco time', 'chomp'], ['😠', 'Chabwick, go!', 'drum'], ['🎶', '¡Olé!', 'sparkle']],
   xping: [['🎅', 'Ho ho ho!', 'jingle'], ['🍬', 'Candy cane!', 'sparkle'], ['😤', 'Naughty list!', 'angry'], ['🛷', 'Sleigh ya!', 'jingle']],
   brocodun: [['🥦', 'Eat your greens', 'chomp'], ['💪', 'Floret flex', 'cool'], ['😡', 'Not a tree!', 'angry'], ['🌱', 'Sprout out!', 'wave']],
-  trexie: [['🦖', 'RAWR!', 'roar'], ['🦴', 'Extinct? Nope', 'cool'], ['😤', 'Tiny arm rage', 'roar'], ['👋', '*tiny wave*', 'wave']]
+  trexie: [['🦖', 'RAWR!', 'roar'], ['🦴', 'Extinct? Nope', 'cool'], ['😤', 'Tiny arm rage', 'roar'], ['👋', '*tiny wave*', 'wave']],
+  plattetys: [['🧸', 'Ty-ny but mighty', 'giggle'], ['🦉', 'Hoo hoo!', 'ooh'], ['🐓', 'COCK-A-DOODLE!', 'cluck'], ['💖', 'Collect us all!', 'sparkle']],
+  heyman: [['👽', 'Hey man!', 'boing'], ['🛸', 'Beam me up', 'whistle'], ['😠', 'Not cool, man', 'angry'], ['🖖', 'Peace, man', 'wave']],
+  artis: [['🤸', 'Stretchy!', 'boing'], ['🎨', 'A true Artis-t', 'sparkle'], ['😤', 'Too short!', 'angry'], ['👋', '*long wave*', 'wave']],
+  cptdodo: [['🦸', 'Never fear!', 'jingle'], ['🥚', 'Egg-cellent!', 'cluck'], ['😡', 'Not extinct!', 'angry'], ['🫡', 'Hero out!', 'cool']],
+  simo: [['🧀', 'Squeak squeak!', 'squeak'], ['🐀', 'Too quick', 'giggle'], ['😾', 'Hiss!', 'angry'], ['👋', 'Tiny hi!', 'squeak']],
+  hope: [['🥋', 'Hai!', 'drum'], ['🙇', 'Respect.', 'cool'], ['😤', 'Focus!', 'angry'], ['🌸', 'Arigatou!', 'sparkle']],
+  pongo: [['⚽', 'GOAL!', 'whistle'], ['🏆', 'Champion!', 'jingle'], ['😤', 'Foul!!', 'whistle'], ['🏀', 'Swish!', 'boing']],
 };
 // anyone without their own set (a fighter added later) gets the classic four
 const EMOTES = [['😂', 'Ha ha!', 'laugh'], ['😎', 'Too easy', 'cool'], ['😡', 'Grr!', 'angry'], ['👋', 'Hi!', 'wave']];

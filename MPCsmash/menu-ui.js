@@ -38,7 +38,7 @@ addEventListener('resize', () => requestAnimationFrame(layoutRoster));
 // controller players see controller buttons in their slot's hint line
 {
   const base = refreshSelect;
-  const PAD_HINT = 'stick fighter · <kbd>D-pad</kbd> skin · <kbd>A</kbd> lock';
+  const PAD_HINT = 'stick fighter · <kbd>D-pad</kbd> skin · <kbd>A</kbd> lock · <kbd>X</kbd> options';
   refreshSelect = function () {
     base();
     [0, 1].forEach(s => {
@@ -110,3 +110,27 @@ movesHTML = function (f) {
   return `<div class="mcol" style="--fc:${d.color}"><div class="mhead"><canvas width="128" height="128" data-i="${f.idx}"></canvas>` +
     `<div><span style="color:${col}">${who}</span><b>${d.name}</b>${d.tag ? `<em>${d.tag}</em>` : ''}</div></div><div class="sgrid">${tiles}</div></div>`;
 };
+
+// ----- fighter stats live inside each player panel, for whichever fighter that player is on -----
+function slotStatsHTML(c) {
+  if (isLocked(c)) return `<div class="slock">🔒 ${c.lock.text}</div>`;
+  const st = c.stats || {}, bar = (k, v) => `<div class="srow"><span>${k}</span><i><b style="width:${(v || 0) * 20}%;background:${c.color}"></b></i><em>${v || 0}/5</em></div>`;
+  const side = SIDE_SPC[c.id], down = DOWN_SPC[c.id], mv = (k, n) => n ? `<div class="smv"><b>${k}</b>${n}</div>` : '';
+  return bar('Power', st.power) + bar('Speed', st.speed) + bar('Weight', st.weight) +
+    mv('Special', c.specialName) + mv('Side', side && side.name) + mv('Up', c.upName) + mv('Down', down && down.name);
+}
+{
+  const base = refreshSelect;
+  refreshSelect = function () {
+    base();
+    [0, 1].forEach(s => {
+      const slot = $('slot' + (s + 1)); if (!slot) return;
+      let box = slot.querySelector('.sStats');
+      if (!box) { box = document.createElement('div'); box.className = 'sStats'; slot.appendChild(box); }
+      const c = CHARS[sel.ready[s] ? sel.pick[s] : sel.cur[s]];
+      const hidden = !c || (s === 1 && cfg.mode === 'bot' && !sel.ready[0]) || isHidden(s);
+      const html = hidden ? '' : slotStatsHTML(c);
+      if (box.innerHTML !== html) box.innerHTML = html;
+    });
+  };
+}
