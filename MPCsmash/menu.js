@@ -38,6 +38,20 @@ function recordMatch(g) {
   if ((save.hardWins || 0) >= 3) unlock('happyping');
   if (save.matches >= 25) unlock('xping');
   if (champ === 'pumpkindun') unlock('brocodun');
+  // the newest secret fighters (Platte Tys to Celeste)
+  if (champ === 'owen') unlock('plattetys');
+  if (save.matches >= 10) unlock('heyman');
+  if (save.kos >= 25) unlock('artis');
+  if (champ && STAGE.id === 'koefort') unlock('cptdodo');
+  if (champ === 'minnie' || champ === 'mickey') unlock('simo');
+  if (champ && STAGE.id === 'cherry') unlock('hope');
+  if (save.matches >= 20) unlock('pongo');
+  if (champ === 'heyman') unlock('celeste');
+  // Fonjum & Adelie, Leon, Slalie and Ben
+  if (save.matches >= 30) unlock('fonjum');
+  if (champ === 'bagheera') unlock('leon');
+  if (champ === 'hope') unlock('slalie');
+  if (champ && STAGE.id === 'street') unlock('ben');
   // stats for each in-game name
   save.nameStats = save.nameStats || {};
   g.fighters.forEach(f => {
@@ -363,7 +377,6 @@ function movesHTML(f) {
     ${row(k(K.u) + ' + ' + k(K.atk), 'Uppercut', 'Launches upward')}
     ${row(k(K.d) + ' + ' + k(K.atk) + ' in air', 'Spike', 'Slams opponents downward')}
     ${row('hold ' + k(K.smash), 'Smash attack', 'Longer hold = more damage (up to about 2×). Add ' + k(K.u) + ' or ' + k(K.d) + ' to aim')}
-    ${row('hold ' + k(K.smash) + ' in the air', 'Aerial smash', 'Hover while charging. ' + k(K.l) + k(K.r) + ' Comet Dash · none Cyclone · ' + k(K.u) + ' Sky Splitter · ' + k(K.d) + ' Meteor Slam')}
     ${grp('Specials')}
     ${row(k(K.spc), d.specialName, SPC_DESC[d.special])}
     ${row(k(K.u) + ' + ' + k(K.spc), d.upName, (d.upDesc || UP_DESC[d.upSpecial]) + ' (recovery)')}

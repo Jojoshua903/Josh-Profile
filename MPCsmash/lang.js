@@ -360,8 +360,12 @@ TR_RX[1][1].push('$1 é o vencedor!', '$1 — победитель!', 'Kazanan $
 // emote help text, all languages at once: [fr, es, nl, zh, ja, ko, de, ar, sw, id, pt, ru, tr]
 Object.assign(TR, {
   'emotes': ['émotes', 'emotes', 'emotes', '表情', 'エモート', '이모트', 'Emotes', 'تعبيرات', 'vikaragosi', 'emote', 'emotes', 'эмоции', 'ifadeler'],
-  'left stick move ·': ['stick gauche : bouger ·', 'stick izquierdo: mover ·', 'linkerstick bewegen ·', '左搖桿 移動 ·', '左スティック 移動 ·', '왼쪽 스틱 이동 ·', 'linker Stick bewegen ·', 'العصا اليسرى: تحرك ·', 'kijiti cha kushoto songa ·', 'stik kiri gerak ·', 'analógico esquerdo mover ·', 'левый стик движение ·', 'sol çubuk hareket ·']
+  'left stick move ·': ['stick gauche : bouger ·', 'stick izquierdo: mover ·', 'linkerstick bewegen ·', '左搖桿 移動 ·', '左スティック 移動 ·', '왼쪽 스틱 이동 ·', 'linker Stick bewegen ·', 'العصا اليسرى: تحرك ·', 'kijiti cha kushoto songa ·', 'stik kiri gerak ·', 'analógico esquerdo mover ·', 'левый стик движение ·', 'sol çubuk hareket ·'],
+  // pause menu: restart
+  'Restart match': ['Recommencer le match', 'Reiniciar partida', 'Wedstrijd opnieuw', '重新開始比賽', '試合をやり直す', '경기 다시 시작', 'Match neu starten', 'إعادة المباراة', 'Anza mechi upya', 'Ulangi pertandingan', 'Reiniciar partida', 'Начать заново', 'Maçı yeniden başlat'],
+  'restart': ['recommencer', 'reiniciar', 'opnieuw', '重新開始', 'やり直す', '다시 시작', 'neu starten', 'إعادة', 'anza upya', 'ulangi', 'reiniciar', 'заново', 'yeniden başlat']
 });
+if (TR['all moves']) TR['all moves ·'] = TR['all moves'].map(s => s && s + ' ·'); // the pause hint now goes on after "all moves"
 function trText(s) {
   if (LANG === 'en') return s;
   const k = LANG_ORDER.indexOf(LANG), m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), t = m[2];

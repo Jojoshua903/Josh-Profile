@@ -425,7 +425,6 @@ function applyHit(t, h, atk, dirX) {
   t.lag = lag; atk.lag = Math.max(atk.lag, lag); t.shakeDmg = 14;
   const hx = t.x, hy = t.y - t.h / 2;
   burst(hx, hy, atk.def.accent, 10 + h.dmg, 4 + kb * 0.2, 4); ring(hx, hy, '#ffffff', 26 + kb * 2);
-  floatText(hx, hy - 30, h.dmg + '%', atk.def.accent);
   shake = Math.max(shake, Math.min(16, kb * 0.6)); sfx.hit(kb);
 }
 

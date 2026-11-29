@@ -76,7 +76,7 @@ const follow = (f, dx, dy) => p => { p.x = f.x + f.facing * dx; p.y = f.y + dy; 
     }
     if (t.armor > 0 && !t.shielding) { // takes the damage but doesn't budge
       t.dmg = Math.min(999, t.dmg + h.dmg); atk.dealt += h.dmg; t.lastHitBy = atk; t.shakeDmg = 10;
-      floatText(t.x, t.y - t.h / 2 - 30, h.dmg + '%', atk.def.accent); ring(t.x, t.y - t.h / 2, '#ffd23f', 36); sfx.block();
+      ring(t.x, t.y - t.h / 2, '#ffd23f', 36); sfx.block();
       return;
     }
     const blocked = t.shielding;
@@ -91,7 +91,7 @@ const follow = (f, dx, dy) => p => { p.x = f.x + f.facing * dx; p.y = f.y + dy; 
     if (this.dead) { this.boost = this.slow = this.burn = this.armor = this.powerUp = this.bubbled = 0; return base.call(this, inp); }
     if (this.burn > 0 && --this.burn % 30 === 0) {
       this.dmg = Math.min(999, this.dmg + 1); if (this.burnBy) this.burnBy.dealt += 1;
-      floatText(this.x, this.y - this.h - 10, '1%', '#ff8c1a');
+      this.shakeDmg = Math.max(this.shakeDmg, 6);
     }
     if (this.armor > 0) this.armor--;
     if (this.powerUp > 0) this.powerUp--;

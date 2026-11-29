@@ -2,7 +2,8 @@
 const V_IN_END = 60; // the entrance runs this long, then the victory pose loops
 {
   const st = document.createElement('style');
-  st.textContent = `#winStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;cursor:pointer}
+  // "#results #winStage" so the small-portrait rule "#results canvas" in index.html can't shrink the full-screen canvas
+  st.textContent = `#results #winStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;cursor:pointer}
 #results.victory{background:none;justify-content:flex-end;padding-right:4vw}
 #results.victory .box{position:relative;z-index:1;max-width:min(440px,36vw);animation:vPanel .45s cubic-bezier(.2,1.4,.4,1) both}
 #results.victory #winCanvas,#results.victory #winText{display:none}
@@ -46,9 +47,10 @@ function vicLoop(now, run) {
   const n = Math.min(4, Math.floor((now - VIC.last) / (1000 / 60)));
   if (n > 0) { VIC.last += n * 1000 / 60; for (let i = 0; i < n; i++) vicTick(); }
   if (now - VIC.last > 200) VIC.last = now;
-  vicDraw();
+  if (n > 0 || VIC.dirty) { VIC.dirty = false; vicDraw(); } // nothing moved since the last picture: don't draw it again (fast screens)
   requestAnimationFrame(now2 => vicLoop(now2, run));
 }
+addEventListener('resize', () => { VIC.dirty = true; });
 
 // the winner's pose at time t: movement plus an attack pose now and then
 function vicPose(V, t, h) {
@@ -59,17 +61,44 @@ function vicPose(V, t, h) {
   else if (t >= V_IN_END && V.beat && V.beat[0] && V.beat[1]) { const lt = (t - V_IN_END) % V.beat[0]; if (lt < 22) { atk = V.beat[1]; atkT = lt; } }
   return [m || {}, { t, run: !!(m && m.run), air: !!(m && m.air), atk, atkT, actT: atkT, hurt: false }];
 }
-function vicFighter(c, f, x, y, S, m, p, extraFilter) {
+// Skins use a canvas filter, which gets slow on a big picture. The fighter is drawn into its own picture at the size it
+// shows on screen (never bigger than V_MAX pixels) and the filter goes on in one go; the clapping fighters behind are
+// dimmed with a dark wash over that picture instead of a second filter.
+const V_SPR = document.createElement('canvas'), V_SX = V_SPR.getContext('2d'), V_MAX = 1600;
+function vicSprite(c, d, p, flt, dim) {
+  const m = c.getTransform(), bx = d.h * 1.2 + 30, top = d.h * 1.6 + 30, bot = d.h * 0.4 + 12;
+  const s = Math.min(Math.max(0.5, Math.hypot(m.a, m.b), Math.hypot(m.c, m.d)), V_MAX / (bx * 2), V_MAX / (top + bot));
+  const w = Math.ceil(bx * 2 * s), hh = Math.ceil((top + bot) * s);
+  if (V_SPR.width < w) V_SPR.width = w; if (V_SPR.height < hh) V_SPR.height = hh;
+  V_SX.setTransform(1, 0, 0, 1, 0, 0); V_SX.clearRect(0, 0, w, hh); V_SX.filter = 'none'; V_SX.globalAlpha = 1;
+  V_SX.setTransform(s, 0, 0, s, bx * s, top * s);
+  p.mirror = m.a * m.d - m.b * m.c < 0; // drawings with writing on them (Hope) need to know the picture gets flipped
+  d.draw(V_SX, p);
+  if (dim) { V_SX.setTransform(1, 0, 0, 1, 0, 0); V_SX.globalCompositeOperation = 'source-atop'; V_SX.fillStyle = 'rgba(16,20,44,.42)'; V_SX.fillRect(0, 0, w, hh); V_SX.globalCompositeOperation = 'source-over'; }
+  c.filter = flt || 'none'; c.drawImage(V_SPR, 0, 0, w, hh, -bx, -top, bx * 2, top + bot); c.filter = 'none';
+}
+function vicFighter(c, f, x, y, S, m, p, dim) {
   const d = f.def;
   c.save(); c.translate(x + (m.x || 0) * S, y + (m.y || 0) * S);
   if (m.rot) { c.translate(0, -d.h * S / 2); c.rotate(m.rot); c.translate(0, d.h * S / 2); }
   const sx = m.sx === undefined ? 1 : m.sx;
   c.scale(S * (Math.abs(sx) < 0.05 ? 0.05 : sx), S * (m.sy === undefined ? 1 : m.sy));
   c.globalAlpha *= m.alpha === undefined ? 1 : m.alpha;
-  const sk = d.skins[f.skin] ? d.skins[f.skin].f : 'none';
-  c.filter = ((sk && sk !== 'none' ? sk : '') + (extraFilter || '')) || 'none';
-  try { d.draw(c, p); } catch (e) { }
+  const sk = d.skins[f.skin] ? d.skins[f.skin].f : 'none', flt = sk && sk !== 'none' ? sk : '';
+  try { if (flt || dim) vicSprite(c, d, p, flt, dim); else d.draw(c, p); } catch (e) { }
   c.restore();
+}
+// falling emoji are drawn once per size into a little picture and reused (drawing emoji text every frame is slow)
+const V_EMO = {};
+function vicEmoji(e, size) {
+  const s = Math.max(12, Math.round(size / 6) * 6), key = e + '|' + s;
+  if (V_EMO[key]) return V_EMO[key];
+  const cv2 = document.createElement('canvas'), px = Math.ceil(s * 1.5) * 2;
+  cv2.width = cv2.height = px;
+  const g = cv2.getContext('2d'); g.scale(2, 2);
+  g.font = `${s}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(e, px / 4, px / 4);
+  return (V_EMO[key] = cv2);
 }
 function vicWrap(c, text, maxW) {
   const out = []; let line = '';
@@ -106,7 +135,7 @@ function vicDraw() {
     const lx = wx + side * (hp * 1.2 + (wide ? i : Math.floor(i / 2)) * H * 0.17 + H * 0.12), ly = wy - H * 0.05;
     const clap = Math.floor((t + i * 7) / 9) % 2;
     c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(lx, ly + 3, l.def.w * LS * 0.6, 8, 0, 0, Math.PI * 2); c.fill();
-    vicFighter(c, l, lx, ly, LS, { y: clap ? -2 : 0, sx: lx > wx ? -1 : 1 }, { t, atk: clap ? 'fwd' : null, atkT: 3, actT: 3, hurt: false }, ' brightness(0.6) saturate(0.7)');
+    vicFighter(c, l, lx, ly, LS, { y: clap ? -2 : 0, sx: lx > wx ? -1 : 1 }, { t, atk: clap ? 'fwd' : null, atkT: 3, actT: 3, hurt: false }, true);
   });
   // the winner, with any effect
   const fx = VFX[V.fx] || VFX.none;
@@ -118,14 +147,14 @@ function vicDraw() {
   c.save(); c.textAlign = 'center'; c.textBaseline = 'middle';
   for (const q of VIC.rain) {
     c.save(); c.translate(q.x, q.y); c.rotate(q.r);
-    if (q.e) { c.font = `${Math.round(q.s)}px sans-serif`; c.fillText(q.e, 0, 0); }
+    if (q.e) { const im = vicEmoji(q.e, q.s), d2 = im.width / 2; c.drawImage(im, -d2 / 2, -d2 / 2, d2, d2); }
     else { c.fillStyle = q.col; c.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); }
     c.restore();
   }
   c.restore();
   // banner: THE WINNER IS … NAME
   if (t >= 50) {
-    const k = ease((t - 50) / 12), bx = wx, by = H * (wide ? 0.2 : 0.12);
+    const k = vEase((t - 50) / 12), bx = wx, by = H * (wide ? 0.2 : 0.12);
     const name = d.name.toUpperCase(), size = Math.min(H * 0.13, (wide ? W * 0.55 : W * 0.9) / Math.max(4, name.length * 0.62));
     c.save(); c.translate(bx, by); c.scale(1 + (1 - k) * 2.2, 1 + (1 - k) * 2.2); c.globalAlpha = k;
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';

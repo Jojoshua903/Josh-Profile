@@ -14,6 +14,7 @@
       if (SPR.width < w) SPR.width = w; if (SPR.height < h) SPR.height = h;
       SX.setTransform(1, 0, 0, 1, 0, 0); SX.clearRect(0, 0, w, h); SX.filter = 'none'; SX.globalAlpha = 1;
       SX.setTransform(s, 0, 0, s, -BOX.x * s, -BOX.y * s);
+      if (p.mirror === undefined) p.mirror = m.a * m.d - m.b * m.c < 0; // drawings with writing on them (Hope) need to know the picture gets flipped
       orig(SX, p);
       c.drawImage(SPR, 0, 0, w, h, BOX.x, BOX.y, BOX.w, BOX.h);
     };

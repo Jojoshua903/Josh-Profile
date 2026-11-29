@@ -491,11 +491,14 @@ function loop(now) {
   const dt = now - last;
   acc += Math.min(100, dt); last = now;
   let steps = 0; // never try to catch up more than 2 steps at once (avoids a slow-down spiral)
-  while (acc >= 1000 / 60 && steps < 2) { if (scr !== 'paused') step(); acc -= 1000 / 60; steps++; }
+  // while paused the fight stands still, but controllers still have to be read so they can drive the pause menu
+  while (acc >= 1000 / 60 && steps < 2) { if (scr !== 'paused') step(); else if (typeof pollPad === 'function') pollPad(); acc -= 1000 / 60; steps++; }
   if (acc > 1000 / 60) acc = 0;
   watchSpeed(dt);
   if (steps) { ticks++; WX_STEPS += steps; }
-  if (needDraw || steps && (scr === 'fight' || ticks % 2 === 0)) { needDraw = false; render(); WX_STEPS = 0; }
+  // the victory celebration covers the whole window with its own picture, so the stage behind it isn't drawn
+  const hidden = scr === 'results' && typeof VIC !== 'undefined' && VIC.on;
+  if (!hidden && (needDraw || steps && (scr === 'fight' || ticks % 2 === 0))) { needDraw = false; render(); WX_STEPS = 0; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);

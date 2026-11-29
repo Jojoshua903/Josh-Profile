@@ -43,7 +43,7 @@ const FIGHTER_EMOTES = {
   sheppard: [['🤫', '...', 'whistle'], ['🌀', 'Too fluffy', 'poof'], ['🐑', 'BAA!', 'baa'], ['💨', '*poof*', 'poof']],
   travelpen: [['😴', 'Zzz...', 'snore'], ['✈️', 'Next stop: you', 'whistle'], ['😪', 'Five more min', 'snore'], ['🧳', 'Bon voyage!', 'wave']],
   cocodun: [['🥥', 'Coco loco!', 'cluck'], ['🐔', 'Bawk bawk!', 'cluck'], ['😤', 'Crack me? No.', 'angry'], ['🌴', 'Aloha!', 'wave']],
-  bagheera: [['🐾', 'Pounce time', 'growl'], ['😼', 'Purrfect.', 'cool'], ['😾', 'Grrr...', 'growl'], ['🌿', 'To the jungle', 'whistle']],
+  bagheera: [['🐾', 'Pounce time!', 'growl'], ['😺', 'Mrrp!', 'ooh'], ['😾', 'Hssss!', 'growl'], ['💤', 'Catnap time...', 'snore']],
   griella: [['😉', '*wink*', 'moo'], ['🌙', 'Over the moon!', 'sparkle'], ['🐮', 'MOOO!', 'moo'], ['🥛', 'Got milk?', 'slurp']],
   holliedee: [['🏁', 'On your marks!', 'engine'], ['😎', 'Mom wins.', 'cool'], ['😠', 'Room. Now.', 'angry'], ['🤗', 'Group hug!', 'wave']],
   owa: [['🍌', 'Banana plan!', 'ooh'], ['🐒', 'Ooh ooh aah!', 'ooh'], ['😡', 'MINE!', 'angry'], ['🌴', "Swingin'!", 'whistle']],
@@ -64,11 +64,17 @@ const FIGHTER_EMOTES = {
   trexie: [['🦖', 'RAWR!', 'roar'], ['🦴', 'Extinct? Nope', 'cool'], ['😤', 'Tiny arm rage', 'roar'], ['👋', '*tiny wave*', 'wave']],
   plattetys: [['🧸', 'Ty-ny but mighty', 'giggle'], ['🦉', 'Hoo hoo!', 'ooh'], ['🐓', 'COCK-A-DOODLE!', 'cluck'], ['💖', 'Collect us all!', 'sparkle']],
   heyman: [['👽', 'Hey man!', 'boing'], ['🛸', 'Beam me up', 'whistle'], ['😠', 'Not cool, man', 'angry'], ['🖖', 'Peace, man', 'wave']],
-  artis: [['🤸', 'Stretchy!', 'boing'], ['🎨', 'A true Artis-t', 'sparkle'], ['😤', 'Too short!', 'angry'], ['👋', '*long wave*', 'wave']],
+  artis: [['🎤', 'Welcome to the show!', 'jingle'], ['👏', 'Give it up, folks!', 'laugh'], ['😤', 'Cut to commercial!', 'angry'], ['👋', 'Goodnight, everybody!', 'wave']],
   cptdodo: [['🦸', 'Never fear!', 'jingle'], ['🥚', 'Egg-cellent!', 'cluck'], ['😡', 'Not extinct!', 'angry'], ['🫡', 'Hero out!', 'cool']],
   simo: [['🧀', 'Squeak squeak!', 'squeak'], ['🐀', 'Too quick', 'giggle'], ['😾', 'Hiss!', 'angry'], ['👋', 'Tiny hi!', 'squeak']],
-  hope: [['🥋', 'Hai!', 'drum'], ['🙇', 'Respect.', 'cool'], ['😤', 'Focus!', 'angry'], ['🌸', 'Arigatou!', 'sparkle']],
+  hope: [['🥋', 'Hai-yah!', 'drum'], ['🙇', 'Respect.', 'cool'], ['🔴', 'Hope for Japan!', 'sparkle'], ['🐧', 'Crane stance!', 'whistle']],
   pongo: [['⚽', 'GOAL!', 'whistle'], ['🏆', 'Champion!', 'jingle'], ['😤', 'Foul!!', 'whistle'], ['🏀', 'Swish!', 'boing']],
+  celeste: [['🔭', 'Look up!', 'sparkle'], ['🌠', 'Make a wish', 'whistle'], ['😤', 'Hoo-mph!', 'angry'], ['🦉', 'Hoo hoo, hi!', 'ooh']],
+  fonjum: [['🎶', 'One, two, three, four!', 'jingle'], ['🎸', 'Guitar solo!', 'bass'], ['😤', 'Off-key!', 'angry'], ['🐧', 'Hello, MPC!', 'wave']],
+  leon: [['🦎', 'Now you see me...', 'slurp'], ['🌈', 'Colour me cool', 'sparkle'], ['😤', 'Seeing red!', 'angry'], ['👀', '*eyes roll around*', 'ooh']],
+  slalie: [['💡', 'Big idea!', 'sparkle'], ['🧠', 'Galaxy brain', 'cool'], ['😤', 'Head-ache!', 'angry'], ['🐧', 'Hi hi!', 'wave']],
+  ben: [['🥧', 'Pie for you!', 'chomp'], ['🍮', 'Jelly good!', 'boing'], ['😡', 'Dam it!', 'angry'], ['👋', 'Dinner is served!', 'wave']],
+  koeguy: [['🐄', 'MOOOO!', 'moo'], ['🔦', 'Lights on!', 'sparkle'], ['😠', 'Down with the MPC!', 'angry'], ['👋', '*squeak squeak*', 'squeak']],
 };
 // anyone without their own set (a fighter added later) gets the classic four
 const EMOTES = [['😂', 'Ha ha!', 'laugh'], ['😎', 'Too easy', 'cool'], ['😡', 'Grr!', 'angry'], ['👋', 'Hi!', 'wave']];
