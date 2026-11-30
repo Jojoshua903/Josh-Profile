@@ -1017,6 +1017,7 @@ function step() {
         a.act.hit.add(t);
         if (b.grab) { if (t.ground && !t.grabbing) a.startGrab(t); break; }
         applyHit(t, b, a, b.both ? Math.sign(t.x - a.x) || a.facing : a.facing);
+        if (!a.act) break; // a counter (like Sheppard's Substitution) knocked the attacker out of their move
         if (a.act.smash) { shake = Math.max(shake, 10 + a.act.k * 14); hitstop = Math.round(4 + a.act.k * 8); ring(t.x, t.y - t.h / 2, a.def.accent, 90); }
       }
     }
@@ -1423,13 +1424,14 @@ function loop(now) {
   acc += Math.min(100, dt); last = now;
   let steps = 0; // never try to catch up more than 2 steps at once (avoids a slow-down spiral)
   // while paused the fight stands still, but controllers still have to be read so they can drive the pause menu
-  while (acc >= 1000 / 60 && steps < 2) { if (scr !== 'paused') step(); else if (typeof pollPad === 'function') pollPad(); acc -= 1000 / 60; steps++; }
+  // an error inside one tick is logged instead of stopping the loop, so the game can never freeze on it
+  while (acc >= 1000 / 60 && steps < 2) { try { if (scr !== 'paused') step(); else if (typeof pollPad === 'function') pollPad(); } catch (e) { console.error(e); } acc -= 1000 / 60; steps++; }
   if (acc > 1000 / 60) acc = 0;
   watchSpeed(dt);
   if (steps) { ticks++; WX_STEPS += steps; }
   // the victory celebration covers the whole window with its own picture, so the stage behind it isn't drawn
   const hidden = scr === 'results' && typeof VIC !== 'undefined' && VIC.on;
-  if (!hidden && (needDraw || steps && (scr === 'fight' || ticks % 2 === 0))) { needDraw = false; render(); WX_STEPS = 0; }
+  if (!hidden && (needDraw || steps && (scr === 'fight' || ticks % 2 === 0))) { needDraw = false; try { render(); } catch (e) { console.error(e); } WX_STEPS = 0; }
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
