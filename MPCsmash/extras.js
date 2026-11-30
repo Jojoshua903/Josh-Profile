@@ -743,3 +743,10 @@ const WEATHER_NAME = { snow: '❄ Snow', petals: '🌸 Petals', bubbles: '🫧 B
   };
 }
 
+
+;// ==================== fit.js ====================
+// ===== The "Maastrichtse Penguin Club presents" line sits next to the language picker, so the title has room to fit =====
+{
+  const top = $('topLeft'), pick = $('langPick');
+  if (top && pick) top.insertBefore(pick, top.firstChild);
+}
