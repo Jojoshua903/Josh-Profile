@@ -449,7 +449,7 @@ function fsGain(f, n) {
     // a Final Smash can't be countered, absorbed or tanked: the target's move (counter, shell) and armour are cancelled first
     if (atk && atk.act && atk.act.final && t !== atk) { t.act = null; t.armor = 0; t.shielding = false; }
     const blocked = t.shielding, before = t.dmg, r = base(t, h, atk, dirX), dealt = t.dmg - before;
-    if (!blocked && dealt > 0 && atk !== t) { fsGain(atk, dealt * 0.25); fsGain(t, dealt * 0.15); } // half as fast again
+    if (!blocked && dealt > 0 && atk !== t) { const x = cfg.fsBall === false ? 2 : 1; fsGain(atk, dealt * 0.25 * x); fsGain(t, dealt * 0.15 * x); } // half as fast again; twice as fast with Smash Balls off
     return r;
   };
 }

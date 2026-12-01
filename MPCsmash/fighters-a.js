@@ -145,7 +145,7 @@ function drawOwen(c, p) {
   ell(c, -12 + fs, -3, 10, 4.5, '#f4a261'); ell(c, 12 - fs, -3, 10, 4.5, '#f4a261');
   c.save(); c.translate(0, bob);
   const flap = p.air ? Math.sin(p.t * 0.5) * 0.7 : 0;
-  flipper(c, -26, -50, 0.5 + flap, 11, 22, '#6a4c93');
+  flipper(c, -30, -46, 0.5 + flap, 9, 19, '#6a4c93'); // out from behind the body, so it shows as big as the front wing
   // rainbow body
   c.save(); c.beginPath(); c.arc(0, -38, 35, 0, Math.PI * 2); c.clip();
   const bh = 70 / OWEN_BANDS.length;

@@ -63,6 +63,50 @@ if (typeof layoutRoster === 'function') {
     return base(p, idle);
   };
 }
+// victory screen and fighter select: the front (right) flipper of these fighters sits further out to the right, off the belly;
+// on fighter select Owen's and Celeste's back wing is drawn in front of the body too
+const onShowcase = () => scr === 'select' || (typeof VIC !== 'undefined' && VIC.on && scr === 'results');
+const FLIP_OUT = { // id: [x, y of the front flipper, new x, new y, angle while not attacking (optional)]
+  owen: [18, -46, 36, -42], peanut: [9, -30, 15, -30], eierwarmio: [11, -28, 16, -28, -0.3]
+};
+const FLIP_BACK = { owen: [-30, -46, -30, -42] }; // back wing [x, y, new x, new y]: level with the moved front wing
+const FLIP_FRONT = { owen: [-30, -42, 18, -46], celeste: [-22, -36, 20, -32] }; // back wing [x, y], drawn right before the front wing [x, y]
+Object.keys(Object.assign({}, FLIP_OUT, FLIP_FRONT)).forEach(id => {
+  const d = CHARS.find(c => c.id === id); if (!d) return;
+  const draw = d.draw, out = FLIP_OUT[id], fr = FLIP_FRONT[id], bk = FLIP_BACK[id];
+  d.draw = function (c, p) {
+    if (!onShowcase()) return draw(c, p);
+    const sel = scr === 'select' && fr, fl = flipper, xf = xFlip; let back = null;
+    const hook = orig => function (c2, x, y, a, ...rest) {
+      if (bk && x === bk[0] && y === bk[1]) { x = bk[2]; y = bk[3]; }
+      if (sel && x === fr[0] && y === fr[1]) { back = [c2, x, y, a, ...rest]; return; }
+      if (sel && back && x === fr[2] && y === fr[3]) { const b = back; back = null; fl(...b); }
+      if (out && x === out[0] && y === out[1]) { x = out[2]; y = out[3]; if (out[4] !== undefined && !p.atk) a = out[4]; }
+      return orig(c2, x, y, a, ...rest);
+    };
+    flipper = hook(fl); xFlip = hook(xf);
+    try { draw(c, p); if (back) fl(...back); } finally { flipper = fl; xFlip = xf; }
+  };
+});
+// Slalie: flippers hang straight down and the eyes are half shut
+{
+  const d = CHARS.find(c => c.id === 'slalie');
+  if (d) {
+    const draw = d.draw;
+    d.draw = function (c, p) {
+      const fl = flipper, ey = eye, swing = p.atk && !p.anim;
+      flipper = function (c2, x, y, a, rx, ry, col) { if (y === -22 && (x === -11 || (x === 9 && !swing))) a = 0; return fl(c2, x, y, a, rx, ry, col); };
+      eye = function (c2, x, y, r, pp, iris) {
+        ey(c2, x, y, r, pp, iris);
+        if (pp.hurt || r !== 4.6) return;
+        c2.save(); c2.beginPath(); c2.ellipse(x, y, r * 1.05, r * 1.15, 0, 0, Math.PI * 2); c2.clip();
+        c2.fillStyle = '#1c2030'; c2.fillRect(x - r * 1.2, y - r * 1.3, r * 2.4, r * 1.4); c2.restore();
+        line(c2, x - r * 0.95, y + r * 0.1, x + r * 0.95, y + r * 0.1, '#111111', 1.3);
+      };
+      try { return draw(c, p); } finally { flipper = fl; eye = ey; }
+    };
+  }
+}
 
 // ----- Fonjum & Adelie: Adelie gets six strands of hair standing straight up -----
 function drawDuoHair(c, p) {
@@ -144,7 +188,6 @@ function drawArtisHost(c, p) {
   c.fillStyle = lg(c, -4, -106, 20, -94, [[0, '#14251a'], [0.45, '#2f6b3c'], [1, '#62c66f']]);
   c.beginPath(); c.ellipse(8, -99, 11, 9.5, -0.1, 0, Math.PI * 2); c.fill();
   ell(c, 12, -103, 3.2, 2, 'rgba(255,255,255,.3)', -0.3);
-  ell(c, 15.5, -96, 1.6, 1.1, 'rgba(10,20,12,.6)');
   // two black eyes on top of the nose
   if (p.hurt) { eye(c, 3, -112, 2.2, p); eye(c, 9, -112, 2.2, p); }
   else if (((p.t + 70) % 230) < 6) { line(c, 1.5, -112, 4.5, -112, '#111', 1.4); line(c, 7.5, -112, 10.5, -112, '#111', 1.4); }
@@ -634,6 +677,11 @@ function makeGroundPound(f) {
   const base = Fighter.prototype.update;
   Fighter.prototype.update = function (inp) {
     const a = this.act;
+    if (inp && inp.gpP && a && a.gp && !a.boom && !this.ground && !this.dead) { // pressed again in the air: cancel the slam
+      this.act = null; this.vy = Math.min(this.vy, 2); tone(520, 0.06, 'triangle', 0.04, -200);
+      burst(this.x, this.y - this.h / 2, '#ffffff', 6, 2, 3);
+      return base.call(this, Object.assign({}, inp, { gpP: false }));
+    }
     if (inp && inp.gpP && !this.ground && !this.dead &&!this.hold && !this.lag && !(this.hitstun > 0) && !(this.stun > 0) && !this.grabbing && !this.grabbedBy && !this.helpless
       && (!a || a.kind === 'charge' && a.t < 12)) { this.shielding = false; this.act = makeGroundPound(this); }
     return base.call(this, inp);
@@ -685,12 +733,14 @@ DOWN_SPC.owen = { name: 'Feather Fan', desc: 'Fan out five rainbow feathers up a
 // ----- pause menu: an "Attack" screen showing how to do every move, for each player's own keys or controller -----
 {
   const st = document.createElement('style');
-  st.textContent = '#pause #attackBox{width:min(1000px,96vw)}#attackCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(10px,2vw,22px);width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;text-align:left}' +
+  st.textContent = '#pause.atkOpen{padding:8px}#pause #attackBox{width:min(1600px,99vw);max-height:calc(100vh - 16px);gap:6px;padding:10px 16px}#pause #attackBox .mvHead h2{font-size:clamp(22px,4vh,34px)}' +
+    '#attackCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:clamp(10px,1.4vw,18px);width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;text-align:left}' +
+    '.atkBody{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));column-gap:4px}.atkBody table{align-self:start}' +
     '.atkCol{border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink);overflow:hidden}' +
     '.atkCol h4{margin:0;padding:7px 14px;font-family:var(--display);font-weight:normal;font-size:20px;color:#fff;text-shadow:2px 2px 0 var(--ink);border-bottom:3px solid var(--ink)}' +
     '.atkCol h4 small{font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;opacity:.9}' +
-    '.atkCol table{width:100%;border-collapse:collapse;font-size:12.5px}.atkCol td{padding:2px 10px;vertical-align:middle}.atkCol td:first-child{white-space:nowrap;width:1%}' +
-    '.atkCol tr.grp td{padding:6px 10px 2px;font-weight:700;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}' +
+    '.atkCol table{width:100%;border-collapse:collapse;font-size:clamp(11px,1.8vh,13.5px)}.atkCol td{padding:1px 10px;vertical-align:middle}.atkCol td:first-child{white-space:nowrap;width:1%}' +
+    '.atkCol tr.grp td{padding:4px 10px 1px;font-weight:700;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}' +
     '.atkCol td i{font-style:normal;opacity:.6;font-size:11.5px}.atkCol kbd{font-size:11px;padding:0 4px}';
   document.head.appendChild(st);
   const box = document.createElement('div'); box.className = 'box sticker mvBox'; box.id = 'attackBox'; box.style.display = 'none';
@@ -713,27 +763,27 @@ function attackColHTML(p) {
   const G = t => `<tr class="grp"><td colspan="2">${t}</td></tr>`, row = (keys, what) => `<tr><td>${keys}</td><td>${what}</td></tr>`;
   const emo = pad ? k('D-pad') : EMOTE_KEYS[p].map(c => k(c.replace('Digit', ''))).join('');
   const who = f && f.brain ? 'CPU' : 'Player ' + (p + 1), col = p ? 'var(--p2)' : 'var(--p1)';
-  return `<div class="atkCol"><h4 style="background:${col}">${who}${f ? ' · ' + f.def.name : ''}<small>${pad ? 'Controller (arrows = left stick)' : 'Keyboard'}</small></h4><table>` +
+  return `<div class="atkCol"><h4 style="background:${col}">${who}${f ? ' · ' + f.def.name : ''}<small>${pad ? 'Controller (arrows = left stick)' : 'Keyboard'}</small></h4><div class="atkBody"><table>` +
     G('Moving') + row(LR, 'Walk / run') + row(J, 'Jump (again in the air: double jump)') + row(D, 'Drop through a platform / fast fall') +
     G('Attacks on the ground') + row(A, 'Jab') + row(LR + '+' + A, 'Side attack') + row(U + '+' + A, 'Up tilt <i>· counters a Ground Pound</i>') + row(D + '+' + A, 'Down attack') +
     G('Smash attacks · hold to charge, the longer the harder') + row(smash('→'), 'Side smash') + row(smash('↑'), 'Up smash <i>· counters a Ground Pound</i>') + row(smash('↓'), 'Down smash') +
     G('Attacks in the air') + row(A, 'Neutral air: hits all around') + row(k('toward') + '+' + A, 'Forward air') + row(k('away') + '+' + A, 'Back air') + row(U + '+' + A, 'Up air') + row(D + '+' + A, 'Down air <i>· sends foes down</i>') +
-    G('Specials') + row(B, 'Neutral special' + nm(sp.neutral)) + row(LR + '+' + B, 'Side special' + nm(sp.side)) + row(U + '+' + B, 'Up special: recovery' + nm(sp.up)) + row(D + '+' + B, 'Down special' + nm(sp.down)) +
+    '</table><table>' + G('Specials') + row(B, 'Neutral special' + nm(sp.neutral)) + row(LR + '+' + B, 'Side special' + nm(sp.side)) + row(U + '+' + B, 'Up special: recovery' + nm(sp.up)) + row(D + '+' + B, 'Down special' + nm(sp.down)) +
     (cfg.finalSmash ? row(B, 'Final Smash, while you glow' + nm(f && fsOf(f.def).name)) : '') +
     G('Ground Pound') + row(pad ? k('ZL') + '+' + k('ZR') : k(K.gp), 'In the air only: a super fast slam down that spikes. An up tilt or up smash counters it') +
     G('Defence & grabs') + row(SH, 'Hold to shield') + row(SH, 'In the air: air dodge') + row(GR, 'Grab') +
     G('Other') + row(emo, 'Emotes') + row(pad ? k('+') : k('Esc'), 'Pause') +
-    '</table></div>';
+    '</table></div></div>';
 }
 function showAttacks() {
   const ps = game ? [0, 1].filter(p => game.fighters[p] && !game.fighters[p].brain) : [0];
   $('attackCols').innerHTML = (ps.length ? ps : [0]).map(attackColHTML).join('');
   ['pauseMain', 'movesBox', 'allMovesBox'].forEach(id => { $(id).style.display = 'none'; });
-  $('attackBox').style.display = ''; tone(660, 0.05, 'triangle', 0.04);
+  $('attackBox').style.display = ''; $('pause').classList.add('atkOpen'); tone(660, 0.05, 'triangle', 0.04);
 }
 {
   const base = togglePausePanel;
-  togglePausePanel = function (moves) { $('attackBox').style.display = 'none'; base(moves); };
+  togglePausePanel = function (moves) { $('attackBox').style.display = 'none'; $('pause').classList.remove('atkOpen'); base(moves); };
   $('btnAttacks').onclick = showAttacks;
   $('btnAttackBack').onclick = () => togglePausePanel(false);
   $('btnResume4').onclick = () => { togglePausePanel(false); resumeFight(); };
@@ -750,4 +800,96 @@ function showAttacks() {
     mk(code);
   };
   $('pauseKeysTip').innerHTML += ' · <kbd>B</kbd> attack';
+}
+
+// ----- Controllers: each player claims their own controller by pressing a button on it -----
+// A controller that belongs to one player can't be picked by the other (also when the browser lists the same controller twice).
+// The title screen says what kind of controller each player has.
+PAD.slot = [null, null]; PAD.twin = [[], []]; PAD.mute = [false, false];
+function padName(gp) {
+  const raw = (gp && gp.id) || '', id = raw.toLowerCase();
+  const m = id.match(/vendor:\s*([0-9a-f]{4}).*product:\s*([0-9a-f]{4})/) || id.match(/^([0-9a-f]{1,4})-([0-9a-f]{1,4})-/);
+  const v = m ? m[1].padStart(4, '0') : '', pr = m ? m[2].padStart(4, '0') : '';
+  if (v === '057e') return { '2009': 'Nintendo Switch Pro Controller', '2006': 'Joy-Con (L)', '2007': 'Joy-Con (R)', '200e': 'Joy-Con pair' }[pr] || 'Nintendo controller';
+  if (v === '054c') return { '0ce6': 'PlayStation DualSense', '0df2': 'PlayStation DualSense Edge', '05c4': 'PlayStation DualShock 4', '09cc': 'PlayStation DualShock 4', '0268': 'PlayStation DualShock 3' }[pr] || 'PlayStation controller';
+  if (v === '045e' || /xbox|xinput/.test(id)) return 'Xbox controller';
+  if (v === '2dc8' || /8bitdo/.test(id)) return '8BitDo controller';
+  if (/pro controller/.test(id)) return 'Nintendo Switch Pro Controller';
+  if (/joy-con/.test(id)) return 'Joy-Con';
+  if (/dualsense/.test(id)) return 'PlayStation DualSense';
+  if (/dualshock/.test(id)) return 'PlayStation DualShock';
+  const name = raw.replace(/\(.*$/, '').replace(/^[0-9a-f]{1,4}-[0-9a-f]{1,4}-/i, '').trim();
+  return name || 'Controller';
+}
+const padPressed = g => g.buttons.some(b => b.pressed);
+const padSig = g => g.buttons.map(b => b.pressed ? 1 : 0).join('');
+function padClaim(list) {
+  [0, 1].forEach(p => { // let go of a controller when it is unplugged or the player switches to keyboard
+    if (PAD.slot[p] !== null && (!PAD.use[p] || !list.some(g => g.index === PAD.slot[p]))) { PAD.slot[p] = null; PAD.twin[p] = []; PAD.mute[p] = false; }
+  });
+  [0, 1].forEach(p => {
+    if (!PAD.use[p] || PAD.slot[p] !== null) return;
+    const o = 1 - p, oPad = PAD.use[o];
+    if (p === 1 && PAD.use[0] && PAD.slot[0] === null) return; // Player 1 picks first
+    const mine = PAD.slot[o] !== null ? list.find(g => g.index === PAD.slot[o]) : null;
+    const taken = PAD.slot[o] !== null ? [PAD.slot[o], ...PAD.twin[o]] : [];
+    // a free controller that isn't just echoing the other player's buttons
+    const free = list.filter(g => !taken.includes(g.index) && !(mine && padPressed(g) && padSig(g) === padSig(mine)));
+    let gp = free.find(padPressed);
+    if (!gp && !oPad && free.length) gp = free[0]; // only one player on a controller: just take the first one
+    if (!gp) return;
+    PAD.slot[p] = gp.index; PAD.mute[p] = padPressed(gp); // the button used to claim doesn't also press something
+    PAD.twin[p] = padPressed(gp) ? list.filter(g => g !== gp && padPressed(g) && padSig(g) === padSig(gp)).map(g => g.index) : [];
+    tone(p ? 660 : 880, 0.08, 'triangle', 0.05);
+  });
+}
+padFor = function (p, list) {
+  if (!PAD.use[p] || PAD.slot[p] === null) return null;
+  return list.find(g => g.index === PAD.slot[p]) || null;
+};
+{
+  const base = readPads;
+  readPads = function () {
+    padClaim(padList());
+    const r = base(), list = padList();
+    [0, 1].forEach(p => {
+      if (!PAD.mute[p]) return;
+      const gp = padFor(p, list);
+      if (gp && padPressed(gp)) r[p] = {}; else PAD.mute[p] = false;
+    });
+    return r;
+  };
+}
+{
+  const base = renderCtrlPick;
+  renderCtrlPick = function () {
+    base();
+    const list = padList();
+    [0, 1].forEach(p => {
+      if (!PAD.use[p]) return;
+      const el = $(p ? 'padStatus2' : 'padStatus'), gp = padFor(p, list), o = 1 - p;
+      const free = list.filter(g => g.index !== PAD.slot[o] && !PAD.twin[o].includes(g.index)).length;
+      el.textContent = gp ? '✓ ' + padName(gp) + ' connected'
+        : p === 1 && PAD.use[0] && PAD.slot[0] === null ? 'Player 1 first: press a button on your controller'
+        : PAD.use[o] && PAD.slot[o] !== null && !free ? 'Connect a second controller (that one is Player ' + (o + 1) + "'s)"
+        : list.length ? 'Press a button on your controller' : 'Connect the controller and press any button';
+    });
+  };
+  addEventListener('gamepadconnected', () => renderCtrlPick());
+  addEventListener('gamepaddisconnected', () => renderCtrlPick());
+  let was = '';
+  setInterval(() => { // refresh the title screen when someone claims a controller
+    if (scr !== 'title' || !(PAD.use[0] || PAD.use[1])) return;
+    const now = PAD.slot.join() + '|' + padList().length;
+    if (now !== was) { was = now; renderCtrlPick(); }
+  }, 250);
+}
+// the Attack screen names the controller too
+{
+  const base = attackColHTML;
+  attackColHTML = function (p) {
+    const gp = PAD.use[p] && padFor(p, padList());
+    const html = base(p);
+    return gp ? html.replace('Controller (arrows = left stick)', padName(gp) + ' (arrows = left stick)') : html;
+  };
 }

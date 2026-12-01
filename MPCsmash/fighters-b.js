@@ -2931,8 +2931,8 @@ Object.assign(UPS, {
     return {
       dur: 40, anim: 'elevator', update(f, t) {
         if (t < 8) { f.vx *= 0.6; f.vy = Math.min(f.vy, 1); if (t === 2) tone(180, 0.35, 'square', 0.04, 300); }
-        if (t === 8) { sfx.up(); f.vy = -16; f.vx = f.facing * 2; tone(1400, 0.2, 'sine', 0.05); }
-      }, box: t => t >= 8 && t < 18 ? { ox: 0, oy: -124, w: 72, h: 40, dmg: 10, kb: 7, growth: 0.1, ang: 85 } : null, ctrl: true
+        if (t === 8) { sfx.up(); f.vy = -19; f.vx = f.facing * 3; tone(1400, 0.2, 'sine', 0.05); }
+      }, box: t => t >= 8 && t < 20 ? { ox: 0, oy: -126, w: 84, h: 48, dmg: 10, kb: 7, growth: 0.1, ang: 85 } : null, ctrl: true
     };
   }
 });
