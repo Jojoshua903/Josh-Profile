@@ -97,7 +97,7 @@ function readOne(gp) {
   const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), rOn = Math.hypot(rx, ry) > 0.55;
   return { // the D-pad is only for emotes in a fight (dpU/dpR/dpD/dpL); the left stick moves
     l: lx < -DZ, r: lx > DZ, u: ly < -DZ, d: ly > DZ, dpU: b(12), dpD: b(13), dpL: b(14), dpR: b(15),
-    jump: b(2) || b(3), atk: b(1), spc: b(0), shield: b(6) || b(7), grab: b(4) || b(5), plus: b(9), minus: b(8),
+    jump: b(2) || b(3), atk: b(1), spc: b(0), shield: b(6) || b(7), zl: b(6), zr: b(7), grab: b(4) || b(5), plus: b(9), minus: b(8),
     smash: rOn, sl: rOn && rx < -0.4, sr: rOn && rx > 0.4, su: rOn && ry < -0.4, sd: rOn && ry > 0.4
   };
 }
@@ -230,14 +230,15 @@ const EMOTE_SND = {
   cluck: p => [0, 1, 2].forEach(k => later(k * 100, () => tone((620 - k * 40) * p, 0.05, 'square', 0.04, -120))),
   growl: p => { tone(85 * p, 0.5, 'sawtooth', 0.06, 20); noise(0.45, 0.06, 300); },
   ooh: p => [0, 1, 2].forEach(k => later(k * 150, () => tone((k < 2 ? 500 : 820) * p, k < 2 ? 0.1 : 0.2, 'sine', 0.06, k < 2 ? 80 : 200))),
-  poof: p => { noise(0.25, 0.1, 600); tone(700 * p, 0.1, 'sine', 0.02, -300); }
+  poof: p => { noise(0.25, 0.1, 600); tone(700 * p, 0.1, 'sine', 0.02, -300); },
+  oeloe: p => [0, 1, 2].forEach(k => later(k * 150, () => tone((k < 2 ? 520 : 700) * p, k < 2 ? 0.12 : 0.3, 'sine', 0.06, k < 2 ? -140 : 260))) // oe-loe-loee
 };
 // [emoji, catchphrase, sound] for slots 1 to 4
 const FIGHTER_EMOTES = {
   nono: [['😂', 'Ha! Too slow', 'honk'], ['👑', 'Bow down!', 'cool'], ['😤', 'My ice!', 'angry'], ['🐧', 'Waddle on!', 'wave']],
   minnie: [['🧀', 'Say cheese!', 'squeak'], ['🎀', 'Too cute!', 'sparkle'], ['😠', 'Hmph!', 'angry'], ['💋', 'Toodles!', 'giggle']],
   gale: [['🎁', 'Gift for you!', 'jingle'], ['🎮', 'GG EZ', 'cool'], ['😡', 'LAG!!', 'angry'], ['🎄', 'Merry brawl!', 'jingle']],
-  owen: [['🌈', 'So colourful!', 'sparkle'], ['😏', 'Round = strong', 'cool'], ['🌪️', 'Blown away!', 'whistle'], ['👋', 'Hiiii!', 'wave']],
+  owen: [['🌈', 'So colourful!', 'sparkle'], ['😏', 'Round = strong', 'cool'], ['🌪️', 'Blown away!', 'whistle'], ['🦉', 'Oeloeloee!', 'oeloe']],
   seahorse: [['🎸', 'Feel the bass', 'bass'], ['🎵', 'La la laaa', 'sparkle'], ['🫧', 'Blub blub!', 'bubble'], ['🌊', 'Ride the wave', 'splash']],
   mickey: [['😆', 'Ha-ha!', 'squeak'], ['🧀', 'Order up!', 'chomp'], ['👊', 'Kick first!', 'drum'], ['🎩', 'See ya, pal!', 'wave']],
   sheppard: [['🤫', '...', 'whistle'], ['🌀', 'Too fluffy', 'poof'], ['🐑', 'BAA!', 'baa'], ['💨', '*poof*', 'poof']],

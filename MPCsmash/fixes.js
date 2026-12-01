@@ -53,13 +53,13 @@ if (typeof layoutRoster === 'function') {
   layoutRoster = function () { base(); if (scr === 'select') fitCardNames(); };
 }
 
-// ----- victory screen: arms and flippers go up in a cheer instead of lying across the belly -----
+// ----- victory screen: arms and flippers stay up in a cheer the whole time instead of lying across the belly -----
+// (between the attack poses the normal standing angle came back, and for many fighters that rests on the belly)
 {
   const base = limbAngle;
-  const CHEER = new Set(['fwd', 'side', 'spc', 'grab']);
   limbAngle = function (p, idle) {
-    if (typeof VIC !== 'undefined' && VIC.on && scr === 'results' && !p.hurt && CHEER.has(p.atk))
-      return -2.55 + Math.sin(p.t * 0.25 + (p.atkT || 0) * 0.3) * 0.3;
+    if (typeof VIC !== 'undefined' && VIC.on && scr === 'results' && !p.hurt && p.atk !== 'up' && p.atk !== 'upspc')
+      return p.atk ? -2.55 + Math.sin(p.t * 0.25 + (p.atkT || 0) * 0.3) * 0.3 : -2.45 + Math.sin(p.t * 0.16) * 0.35; // a waving cheer
     return base(p, idle);
   };
 }
@@ -198,9 +198,26 @@ let pauseLock = 0; // ignore controllers for a moment after pausing, so a button
     base(); pauseLock = 10; NAV.rep = [{}, {}]; navClear();
     const L = navLayer(); if (L) navSet(navCands(L).find(e => e.id === 'btnResume') || null);
   };
-  $('pauseKeysTip').innerHTML = '<kbd>W</kbd><kbd>S</kbd> / <kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> / <kbd>F</kbd> select · <kbd>G</kbd> back · <kbd>Esc</kbd> move on · <kbd>M</kbd> moves · <kbd>N</kbd> all moves · <kbd>R</kbd> restart';
+  $('pauseKeysTip').innerHTML = '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows choose · <kbd>Enter</kbd> / <kbd>F</kbd> select · <kbd>G</kbd> back · <kbd>Esc</kbd> move on · <kbd>M</kbd> moves · <kbd>N</kbd> all moves · <kbd>R</kbd> restart';
   $('pausePadTip').innerHTML = 'Controller: stick or <kbd>D-pad</kbd> choose · <kbd>A</kbd> select · <kbd>B</kbd> back · <kbd>+</kbd> move on · <kbd>−</kbd> moves · <kbd>X</kbd>/<kbd>Y</kbd> all moves';
 }
+// the cursor walks the pause buttons in reading order: left / right go to the previous / next button (also onto the
+// next row), up / down jump a row. The old nearest-in-that-direction search couldn't get from Move on to Moves.
+function pauseStep(cands, dx, dy) {
+  if (!cands.length) return null;
+  if (!NAV.el || !cands.includes(NAV.el)) return cands[0];
+  const R = new Map(cands.map(e => [e, e.getBoundingClientRect()]));
+  const my = e => R.get(e).top + R.get(e).height / 2, mx = e => R.get(e).left + R.get(e).width / 2;
+  const rows = [];
+  [...cands].sort((a, b) => my(a) - my(b)).forEach(e => { const r = rows[rows.length - 1]; if (r && Math.abs(my(r[0]) - my(e)) < R.get(e).height / 2) r.push(e); else rows.push([e]); });
+  rows.forEach(r => r.sort((a, b) => mx(a) - mx(b)));
+  const flat = rows.flat(), i = flat.indexOf(NAV.el);
+  if (dx) return flat[(i + dx + flat.length) % flat.length];
+  const ri = rows.findIndex(r => r.includes(NAV.el)), row = rows[(ri + dy + rows.length) % rows.length];
+  if (row === rows[ri]) return null;
+  const x = mx(NAV.el); return row.reduce((b, e) => Math.abs(mx(e) - x) < Math.abs(mx(b) - x) ? e : b);
+}
+const pauseNav = (L, cands, dx, dy) => L[0].id === 'pauseMain' ? pauseStep(cands, dx, dy) : navStep(cands, dx, dy) || pauseStep(cands, dx, dy);
 const pauseResume = () => { if (settingsOpen()) closeSettings(); else { togglePausePanel(false); resumeFight(); } };
 function pausePad() {
   PAD.prev = PAD.cur; PAD.cur = PAD.use[0] || PAD.use[1] ? readPads() : [{}, {}];
@@ -219,7 +236,7 @@ function pausePad() {
       if (e('atk') || e('spc') || e('jump')) return togglePausePanel(false);
       continue;
     }
-    if (dir) { const nx = navStep(cands, dir[1], dir[2]); if (nx) { navSet(nx); tone(880, 0.03, 'triangle', 0.025); } }
+    if (dir) { const nx = pauseNav(L, cands, dir[1], dir[2]); if (nx) { navSet(nx); tone(880, 0.03, 'triangle', 0.025); } }
     if (e('atk')) return navPress(NAV.el);
     if (e('spc')) return navBack(L[0]);
     if (e('jump') && L[0].id === 'pauseMain') return onMenuKey('KeyN');
@@ -232,7 +249,7 @@ function pausePad() {
     const L = scr === 'paused' && !allMovesOpen() ? navLayer() : null;
     if (!L || !(DIR[code] || OK.includes(code) || BACK.includes(code))) return base(code);
     const cands = navSync(L);
-    if (DIR[code]) { const nx = navStep(cands, ...DIR[code]); if (nx) { navSet(nx); tone(880, 0.03, 'triangle', 0.025); } }
+    if (DIR[code]) { const nx = pauseNav(L, cands, ...DIR[code]); if (nx) { navSet(nx); tone(880, 0.03, 'triangle', 0.025); } }
     else if (OK.includes(code)) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); navPress(NAV.el); }
     else navBack(L[0]);
   };
@@ -373,7 +390,7 @@ function selectToMenu() { tone(440, 0.06, 'triangle', 0.04); show('title'); game
   refreshSelect = function () {
     base();
     const on = fightReady();
-    box.querySelector('.botKeys').style.display = cfg.mode === 'bot' ? '' : 'none';
+    const bk = box.querySelector('.botKeys'); if (bk) bk.style.display = cfg.mode === 'bot' ? '' : 'none';
     // names can't be changed on the ready screen
     document.querySelectorAll('.nameRow select, .nameRow input, .nameRow button').forEach(el => { el.disabled = on; });
     if (!on && NAV.root === go) navClear();
@@ -422,4 +439,315 @@ function readyPad() {
     }
     base(code);
   };
+}
+
+// ----- the order of the menus: main menu → stage → fighters → fight -----
+const flowStages0 = openStages;
+const flowStart = () => { if (fightReady()) startMatch(); };
+function flowStagesFor(mode) { if (mode) cfg.mode = mode; game = null; flowStages0(); }
+openStages = function () { if (scr === 'select') return flowStart(); return flowStages0(); }; // old "go to stages" paths on fighter select now start the fight
+pickStage = function () { closeMusic(); sel.stage = sel.stageCur; sfx.count(true); openSelect(); };
+const flowStagesBack = () => { closeMusic(); show('title'); game = null; };
+// B with nothing locked in goes back one step: to the stage (Arcade, which has no stage select, goes to the main menu)
+selectToMenu = function () { tone(440, 0.06, 'triangle', 0.04); if (typeof ARC !== 'undefined' && ARC.picking) { show('title'); game = null; } else flowStages0(); };
+$('btn2p').onclick = () => { ac(); flowStagesFor('2p'); };
+$('btnBot').onclick = () => { ac(); flowStagesFor('bot'); };
+$('btnStageBack').onclick = flowStagesBack;
+$('btnStageGo').innerHTML = 'Choose fighters <kbd>F</kbd>';
+{
+  const tip = document.querySelector('#stages .stBottom .tip');
+  if (tip) tip.innerHTML = tip.innerHTML.replace('</kbd> fight ·', '</kbd> choose fighters ·').replace('</kbd> back ·', '</kbd> main menu ·');
+  const base = onMenuKey;
+  onMenuKey = function (code) {
+    if (typeof settingsOpen === 'function' && settingsOpen()) return base(code);
+    if (scr === 'title' && !(typeof howOpen === 'function' && howOpen())) {
+      if (code === 'Digit1' || code === 'Enter') return flowStagesFor('2p');
+      if (code === 'Digit2') return flowStagesFor('bot');
+    }
+    if (scr === 'stages' && !musicOpen && (code === 'KeyG' || code === 'Escape' || MAPS[1].spc.includes(code))) return flowStagesBack();
+    if (scr === 'select' && (code === 'Enter' || code === 'Space')) return flowStart();
+    base(code);
+  };
+}
+// the ready box: just one line on how to start (+ on a controller, Enter on the keyboard)
+{
+  const go = $('fightGo'), hows = go.querySelectorAll('.how');
+  hows[0].innerHTML = 'Press <kbd>+</kbd> to start';
+  hows[1].innerHTML = 'Press <kbd>Enter</kbd> to start';
+  go.onclick = e => { if (e.target === go) unlockAll(); else if (!e.target.closest('button')) flowStart(); };
+  $('fightGoStart').onclick = flowStart;
+  const base = refreshSelect;
+  refreshSelect = function () {
+    base();
+    const pad = !!(PAD.use[0] || PAD.use[1]);
+    hows[0].style.display = pad ? '' : 'none'; hows[1].style.display = pad ? 'none' : '';
+  };
+}
+// controllers on the ready screen: the stick moves between the stock and bot level chips, A sets, + starts, B picks again
+readyPad = function () {
+  PAD.prev = PAD.cur; PAD.cur = readPads();
+  const go = $('fightGo'), cands = navSync([go, '.grp button']);
+  for (const p of [0, 1]) {
+    if (!PAD.use[p]) continue;
+    const c = PAD.cur[p], e = k => padEdge(k, p), DP = { l: 'dpL', r: 'dpR', u: 'dpU', d: 'dpD' };
+    const rp = k => { const n = NAV.rep[p][k] = c[k] || c[DP[k]] ? (NAV.rep[p][k] || 0) + 1 : 0; return n === 1 || n > 20 && n % 6 === 0; };
+    if (['atk', 'spc', 'jump', 'plus'].some(e) && typeof ac === 'function') ac();
+    const dir = [['l', -1, 0], ['r', 1, 0], ['u', 0, -1], ['d', 0, 1]].filter(([k]) => rp(k))[0];
+    if (dir) { const nx = navStep(cands, dir[1], dir[2]) || pauseStep(cands, dir[1], dir[2]); if (nx) { navSet(nx); tone(880, 0.03, 'triangle', 0.025); } }
+    if (e('plus')) return flowStart();
+    if (e('atk')) { navPress(NAV.el); return; }
+    if (e('spc')) return onMenuKey(cfg.mode === '2p' && p === 1 ? 'KeyL' : 'KeyG');
+  }
+};
+
+// ----- emotes during the victory celebration: the same keys as in a fight (P1 1 2 3 4, P2 6 7 8 9, controller D-pad) -----
+// the winner and the players clapping behind can all emote; a bubble pops up over their head like in a fight
+function vicEmote(i, k) {
+  const f = game && game.fighters[i];
+  if (!f || f.brain || (f.vEmo && f.vEmo.cool > 0)) return;
+  f.vEmo = { k, t: EMOTE_LIFE, cool: 30 };
+  const [, , snd] = emotesOf(f.def)[k];
+  (EMOTE_SND[snd] || EMOTE_SND.wave)(emotePitch(f.def)); VIC.dirty = true;
+}
+const vicCelebrating = () => scr === 'results' && VIC.on && !!game;
+{ // keys: the emote keys emote (they no longer skip the celebration); S also opens stage select from the results
+  const base = onMenuKey;
+  onMenuKey = function (code) {
+    if (vicCelebrating()) for (let i = 0; i < 2; i++) { const k = EMOTE_KEYS[i].indexOf(code); if (k >= 0) return vicEmote(i, k); }
+    if (scr === 'results' && code === 'KeyS' && !(VIC.on && !VIC.shown) && !settingsOpen()) return $('btnReselect').click();
+    base(code);
+  };
+}
+{ // controllers: while celebrating, the D-pad is for emotes (the stick still moves between the buttons)
+  const rp = readPads;
+  readPads = function () {
+    const r = rp();
+    if (vicCelebrating()) r.forEach(c => EMOTE_PAD.forEach((b, k) => { c['emo' + k] = c[b]; c[b] = false; }));
+    return r;
+  };
+  const base = pollPad;
+  pollPad = function () {
+    base();
+    if (vicCelebrating()) [0, 1].forEach(p => { if (PAD.use[p]) for (let k = 0; k < 4; k++) if (padEdge('emo' + k, p)) vicEmote(p, k); });
+  };
+}
+{
+  const base = vicTick;
+  vicTick = function () {
+    base();
+    if (game) game.fighters.forEach(f => { const e = f.vEmo; if (!e) return; if (e.cool > 0) e.cool--; if (--e.t <= 0) f.vEmo = null; });
+  };
+}
+function vicEmoBubble(c, f, x, y, s) {
+  const e = f.vEmo, [emoji, cap] = emotesOf(f.def)[e.k], t = EMOTE_LIFE - e.t;
+  const pop = t < 8 ? 0.4 + t / 8 * 0.75 : t < 12 ? 1.15 - (t - 8) / 4 * 0.15 : 1, F = 'bold 11px "Cooper Black", Georgia, serif';
+  c.save(); c.globalAlpha = Math.min(1, e.t / 12); c.translate(x, y + Math.sin(t * 0.15) * 2 * s); c.scale(pop * s, pop * s);
+  c.font = F; const hw = Math.max(26, c.measureText(cap).width / 2 + 10);
+  c.fillStyle = '#fffaf1'; c.strokeStyle = '#1d2340'; c.lineWidth = 3;
+  c.beginPath(); c.roundRect(-hw, -30, hw * 2, 52, 14); c.fill(); c.stroke();
+  c.beginPath(); c.moveTo(-6, 21); c.lineTo(0, 31); c.lineTo(6, 21); c.closePath(); c.fill(); c.stroke();
+  c.fillRect(-7, 18, 14, 5);
+  c.fillStyle = f.def.color || '#1d2340'; c.fillRect(-hw + 10, 1, hw * 2 - 20, 2);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '24px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(emoji, 0, -13);
+  c.font = F; c.fillStyle = '#1d2340'; c.fillText(cap, 0, 12);
+  c.restore();
+}
+{
+  const base = vicDraw;
+  vicDraw = function () {
+    base();
+    const L = VIC.L; if (!L || !game) return;
+    const c = VIC.cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1), H = innerHeight;
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const w = VIC.w;
+    if (w && w.vEmo) { const s = Math.max(1, Math.min(2.6, L.hp / 110)); vicEmoBubble(c, w, L.wx, L.wy - L.hp - 36 * s, s); }
+    VIC.losers.forEach((f, i) => {
+      const q = L.ls[i]; if (!f.vEmo || !q) return;
+      const s = Math.max(0.9, Math.min(1.8, L.hp * 0.5 / 100));
+      vicEmoBubble(c, f, q.x + q.cx, L.wy - H * 0.015 - L.hp * 0.5 - 34 * s, s);
+    });
+  };
+}
+
+// ----- the results screen: "Stage select" instead of "Character select" (you pick the fighters again after the stage) -----
+$('btnReselect').innerHTML = 'Stage select <kbd>S</kbd>';
+$('btnReselect').onclick = () => { Music.stop(); flowStagesFor(); };
+
+// ----- Artis: his microphone swing (neutral special) gets a much bigger hitbox, so it reaches short fighters too -----
+{
+  const base = SPECIALS.noodle;
+  SPECIALS.noodle = function (f) {
+    const a = base(f), b0 = a.box, hit = b0(10); // the original hit, with its "Come on down!" pull
+    a.box = t => t >= 8 && t < 20 ? Object.assign({}, hit, { ox: 92, oy: -58, w: 140, h: 104 }) : null;
+    return a;
+  };
+}
+
+// ----- Ground Pound, for every fighter: press ZL + ZR together (keyboard: X for Player 1, ' for Player 2) -----
+// A tiny pause in the air, then a super fast slam straight down: it spikes anyone below, and the landing sends out a
+// shockwave on both sides. It only works in the air.
+MAPS[0].gp = ['KeyX']; MAPS[1].gp = ['Quote']; GAMEKEYS.add('KeyX'); GAMEKEYS.add('Quote');
+KEYS[0].gp = 'X'; KEYS[1].gp = "'";
+{
+  const base = readHuman, wait = [0, 0];
+  readHuman = function (i) {
+    const r = base(i);
+    let gp = any(MAPS[i].gp, pressed);
+    if (i < 2 && PAD.use[i]) {
+      const c = PAD.cur[i], p = PAD.prev[i], both = !!(c.zl && c.zr);
+      if (both && !(p.zl && p.zr)) gp = true;
+      if (both) { r.shield = false; r.shieldP = false; wait[i] = 0; } // both triggers is the Ground Pound, not a shield
+      else if (r.shieldP && (c.zl && !p.zl || c.zr && !p.zr)) { r.shieldP = false; wait[i] = 4; } // one trigger: hold the air dodge back a few frames in case the other one follows
+      else if (wait[i] > 0 && --wait[i] === 0 && (c.zl || c.zr)) r.shieldP = true;
+    }
+    r.gpP = gp;
+    return r;
+  };
+}
+function makeGroundPound(f) {
+  return {
+    kind: 'down', gp: true, t: 0, dur: 400, hit: new Set(), ctrl: false,
+    update(f, t) {
+      if (this.boom) return;
+      if (t === 1) { f.vx = 0; f.vy = 0; tone(760, 0.06, 'triangle', 0.04, 300); }
+      if (t <= 4) { f.vx = 0; f.vy *= 0.4; return; } // the tiny pause before the slam
+      if (!f.ground) {
+        this.fall = true; f.vx = 0;
+        if (t % 2 === 0) parts.push({ x: f.x + (Math.random() - 0.5) * f.w * 0.6, y: f.y - f.h, vx: 0, vy: -4, life: 10, max: 10, col: '#ffffff', size: 4, type: 'streak' });
+        if (t > 90) this.dur = t; // fell off the stage
+        return;
+      }
+      this.boom = true; this.fall = false; this.dur = t + 12; this.hit.clear(); // landed
+      sfx.boom(); shake = Math.max(shake, 9);
+      burst(f.x, f.y, f.def.accent, 14, 5, 4); ring(f.x, f.y - 8, '#ffffff', 70);
+      [-1, 1].forEach(s => { for (let k = 0; k < 5; k++) parts.push({ x: f.x + s * (10 + k * 14), y: f.y - 2, vx: s * (3 + k), vy: -1 - Math.random() * 2, life: 22, max: 22, col: '#d8d2c4', size: 6, type: 'dust' }); });
+    },
+    box(t) {
+      if (this.fall) return { ox: 0, oy: -8, w: f.w + 14, h: 34, dmg: 10, kb: 8, growth: 0.13, ang: -85, gpSpike: true }; // spike on the way down
+      if (this.boom && t <= this.dur - 7) return { ox: 0, oy: -14, w: f.w + 130, h: 30, dmg: 7, kb: 7.5, growth: 0.1, ang: 65, both: true }; // the shockwave
+      return null;
+    }
+  };
+}
+{
+  const base = Fighter.prototype.update;
+  Fighter.prototype.update = function (inp) {
+    const a = this.act;
+    if (inp && inp.gpP && !this.ground && !this.dead &&!this.hold && !this.lag && !(this.hitstun > 0) && !(this.stun > 0) && !this.grabbing && !this.grabbedBy && !this.helpless
+      && (!a || a.kind === 'charge' && a.t < 12)) { this.shielding = false; this.act = makeGroundPound(this); }
+    return base.call(this, inp);
+  };
+  const mv = Fighter.prototype.move;
+  Fighter.prototype.move = function (inp) { if (this.act && this.act.gp && this.act.fall && !this.ground) this.vy = 28; return mv.call(this, inp); }; // really fast
+}
+{ // counters: an up tilt or up smash beats a Ground Pound. The slam can't spike someone doing (or charging) one,
+  // and getting hit by one while slamming down sends the pounder flying straight up with extra damage
+  const upMove = f => { const a = f && f.act; return !!a && (a.kind === 'up' && (a.smash || !a.air) || a.kind === 'charge' && a.dir === 'up'); };
+  const base = applyHit;
+  applyHit = function (t, h, atk, dirX) {
+    if (h && h.gpSpike && upMove(t)) return;
+    const a = atk && atk.act;
+    if (t && t.act && t.act.gp && t.act.fall && upMove(atk) && a.box && a.box(a.t) === h) {
+      floatText(t.x, t.y - t.h - 30, 'COUNTER!', '#ffd23f'); ring(t.x, t.y - t.h / 2, '#ffd23f', 70);
+      return base(t, Object.assign({}, h, { dmg: h.dmg + 5, kb: h.kb * 1.5 + 2, growth: h.growth * 1.3, ang: 88 }), atk, dirX);
+    }
+    if (h && h.gpSpike && t && !t.ground && !t.shielding) floatText(t.x, t.y - t.h - 30, 'SPIKE!', '#ff5d5d');
+    return base(t, h, atk, dirX);
+  };
+}
+{ // the CPU ground pounds when it is right above you
+  const base = Bot.prototype.think;
+  Bot.prototype.think = function (o) {
+    const inp = base.call(this, o), f = this.f;
+    if (o && !o.dead && !f.ground && !f.act && f.hitstun === 0 && Math.abs(o.x - f.x) < 36 && o.y - f.y > 50 && o.y - f.y < 420 && Math.random() < [0.03, 0.08, 0.15][this.lv]) inp.gpP = 1;
+    return inp;
+  };
+}
+// (Ground Pound isn't a tile in the moves lists: it is the same for everyone, so it is on the Attack screen instead)
+
+// ----- Owen: a new down special. His old one (Owl Drop) was already a ground pound, which every fighter has now -----
+DOWN_SPC.owen = { name: 'Feather Fan', desc: 'Fan out five rainbow feathers up and forward; they glide and hit anyone in their way', make(f) {
+  return {
+    dur: 26, update(f, t) {
+      f.vx *= 0.8; if (!f.ground) f.vy = Math.min(f.vy, 2);
+      if (t !== 8) return;
+      noise(0.2, 0.06, 4000); tone(900, 0.12, 'triangle', 0.04, 400);
+      for (let i = 0; i < 5; i++) {
+        const a = (-12 - i * 15) * Math.PI / 180, col = OWEN_BANDS[i % OWEN_BANDS.length];
+        fx(f, { x: f.x + f.facing * 18, y: f.y - 40, vx: Math.cos(a) * 9 * f.facing, vy: Math.sin(a) * 9, g: 0.12, life: 50, r: 9, dmg: 4, kb: 4.5, growth: 0.06, ang: 55,
+          drawFn(c, p) { c.rotate(Math.atan2(p.vy, p.vx)); c.globalAlpha = Math.min(1, p.life / 10); ell(c, 0, 0, 13, 4, col); line(c, -13, 0, 13, 0, '#ffffff', 1); } });
+      }
+    }, box: () => null, ctrl: true, cool: 35
+  };
+} };
+
+// ----- pause menu: an "Attack" screen showing how to do every move, for each player's own keys or controller -----
+{
+  const st = document.createElement('style');
+  st.textContent = '#pause #attackBox{width:min(1000px,96vw)}#attackCols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:clamp(10px,2vw,22px);width:100%;flex:1 1 auto;min-height:0;overflow-y:auto;text-align:left}' +
+    '.atkCol{border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:4px 4px 0 var(--ink);overflow:hidden}' +
+    '.atkCol h4{margin:0;padding:7px 14px;font-family:var(--display);font-weight:normal;font-size:20px;color:#fff;text-shadow:2px 2px 0 var(--ink);border-bottom:3px solid var(--ink)}' +
+    '.atkCol h4 small{font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-left:8px;opacity:.9}' +
+    '.atkCol table{width:100%;border-collapse:collapse;font-size:12.5px}.atkCol td{padding:2px 10px;vertical-align:middle}.atkCol td:first-child{white-space:nowrap;width:1%}' +
+    '.atkCol tr.grp td{padding:6px 10px 2px;font-weight:700;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}' +
+    '.atkCol td i{font-style:normal;opacity:.6;font-size:11.5px}.atkCol kbd{font-size:11px;padding:0 4px}';
+  document.head.appendChild(st);
+  const box = document.createElement('div'); box.className = 'box sticker mvBox'; box.id = 'attackBox'; box.style.display = 'none';
+  box.innerHTML = '<div class="mvHead"><div class="kicker">How to press every move</div><h2>Attack</h2></div><div id="attackCols"></div>' +
+    '<div class="pauseBtns"><button class="red" id="btnResume4">Move on</button><button id="btnAttackBack">Back</button></div>';
+  $('pause').appendChild(box);
+  const btn = document.createElement('button'); btn.className = 'big'; btn.id = 'btnAttacks'; btn.textContent = 'Attack';
+  $('btnAllMoves').after(btn);
+}
+const attackOpen = () => $('attackBox').style.display !== 'none';
+function attackColHTML(p) {
+  const pad = PAD.use[p], K = KEYS[p] || {}, k = s => `<kbd>${s}</kbd>`, f = game && game.fighters[p];
+  const KB = [{ atk: 'F', smash: 'C', shield: 'E', grab: 'Space' }, { atk: 'K', smash: ';', shield: 'Right Shift', grab: 'Enter' }][p];
+  const L = pad ? k('←') : k(K.l), R = pad ? k('→') : k(K.r), U = pad ? k('↑') : k(K.u), D = pad ? k('↓') : k(K.d), LR = L + R;
+  const A = pad ? k('A') : k(K.atk || KB.atk), B = pad ? k('B') : k(K.spc), J = pad ? k('X') + '/' + k('Y') : U;
+  const SH = pad ? k('ZL') + '/' + k('ZR') : k(K.shield || KB.shield), GR = pad ? k('L') + '/' + k('R') : k(K.grab || KB.grab);
+  const smash = d => pad ? 'right stick ' + k(d) : 'hold ' + k(K.smash || KB.smash) + ' + ' + k(d === '↑' ? K.u : d === '↓' ? K.d : K.l + '/' + K.r);
+  const sp = f && f.def.id !== 'random' ? Object.fromEntries(specialMoves(f).map(m => [m[0], m[3]])) : {};
+  const nm = n => n ? ` <i>· ${n}</i>` : '';
+  const G = t => `<tr class="grp"><td colspan="2">${t}</td></tr>`, row = (keys, what) => `<tr><td>${keys}</td><td>${what}</td></tr>`;
+  const emo = pad ? k('D-pad') : EMOTE_KEYS[p].map(c => k(c.replace('Digit', ''))).join('');
+  const who = f && f.brain ? 'CPU' : 'Player ' + (p + 1), col = p ? 'var(--p2)' : 'var(--p1)';
+  return `<div class="atkCol"><h4 style="background:${col}">${who}${f ? ' · ' + f.def.name : ''}<small>${pad ? 'Controller (arrows = left stick)' : 'Keyboard'}</small></h4><table>` +
+    G('Moving') + row(LR, 'Walk / run') + row(J, 'Jump (again in the air: double jump)') + row(D, 'Drop through a platform / fast fall') +
+    G('Attacks on the ground') + row(A, 'Jab') + row(LR + '+' + A, 'Side attack') + row(U + '+' + A, 'Up tilt <i>· counters a Ground Pound</i>') + row(D + '+' + A, 'Down attack') +
+    G('Smash attacks · hold to charge, the longer the harder') + row(smash('→'), 'Side smash') + row(smash('↑'), 'Up smash <i>· counters a Ground Pound</i>') + row(smash('↓'), 'Down smash') +
+    G('Attacks in the air') + row(A, 'Neutral air: hits all around') + row(k('toward') + '+' + A, 'Forward air') + row(k('away') + '+' + A, 'Back air') + row(U + '+' + A, 'Up air') + row(D + '+' + A, 'Down air <i>· sends foes down</i>') +
+    G('Specials') + row(B, 'Neutral special' + nm(sp.neutral)) + row(LR + '+' + B, 'Side special' + nm(sp.side)) + row(U + '+' + B, 'Up special: recovery' + nm(sp.up)) + row(D + '+' + B, 'Down special' + nm(sp.down)) +
+    (cfg.finalSmash ? row(B, 'Final Smash, while you glow' + nm(f && fsOf(f.def).name)) : '') +
+    G('Ground Pound') + row(pad ? k('ZL') + '+' + k('ZR') : k(K.gp), 'In the air only: a super fast slam down that spikes. An up tilt or up smash counters it') +
+    G('Defence & grabs') + row(SH, 'Hold to shield') + row(SH, 'In the air: air dodge') + row(GR, 'Grab') +
+    G('Other') + row(emo, 'Emotes') + row(pad ? k('+') : k('Esc'), 'Pause') +
+    '</table></div>';
+}
+function showAttacks() {
+  const ps = game ? [0, 1].filter(p => game.fighters[p] && !game.fighters[p].brain) : [0];
+  $('attackCols').innerHTML = (ps.length ? ps : [0]).map(attackColHTML).join('');
+  ['pauseMain', 'movesBox', 'allMovesBox'].forEach(id => { $(id).style.display = 'none'; });
+  $('attackBox').style.display = ''; tone(660, 0.05, 'triangle', 0.04);
+}
+{
+  const base = togglePausePanel;
+  togglePausePanel = function (moves) { $('attackBox').style.display = 'none'; base(moves); };
+  $('btnAttacks').onclick = showAttacks;
+  $('btnAttackBack').onclick = () => togglePausePanel(false);
+  $('btnResume4').onclick = () => { togglePausePanel(false); resumeFight(); };
+  const nl = navLayer; // the controller / keyboard cursor moves between its two buttons
+  navLayer = function () { return scr === 'paused' && attackOpen() && !settingsOpen() ? [$('attackBox'), 'button'] : nl(); };
+  const nb = navBack;
+  navBack = function (root) { if (root && root.id === 'attackBox') return togglePausePanel(false); return nb(root); };
+  const mk = onMenuKey; // B opens it from the pause menu; R doesn't restart while it is open
+  onMenuKey = function (code) {
+    if (scr === 'paused' && !settingsOpen()) {
+      if (code === 'KeyB' && !allMovesOpen()) { if (attackOpen()) togglePausePanel(false); else showAttacks(); return; }
+      if (attackOpen() && code === 'KeyR') return;
+    }
+    mk(code);
+  };
+  $('pauseKeysTip').innerHTML += ' · <kbd>B</kbd> attack';
 }
