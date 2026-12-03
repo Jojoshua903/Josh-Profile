@@ -259,7 +259,7 @@ const VICTORY = {
   koeguy: { in: 'dropIn', loop: 'flex', hit: [[40, 'spc']], beat: [90, 'side'], rain: ['🐄', '🔦', '🥛'], fx: 'flashes', snd: 'moo', heavy: true, quote: 'The MPC is finished! Koefort rules Maastricht now. MOOOO!' },
   eierwarmio: { in: 'beamIn', loop: 'float', hit: [[50, 'spc']], beat: [90, 'up'], rain: ['🚀', '🥚', '🧶', '⭐'], fx: 'sparkle', snd: 'whistle', quote: 'One small waddle for a penguin, one giant leap for the MPC!' },
   mac: { in: 'slideIn', loop: 'hop', hit: [[40, 'spc']], beat: [80, 'side'], rain: ['🍔', '🍟', '🥤'], fx: 'sandwich', snd: 'squeak', quote: 'Would you like a victory with that? Thank you, come again!' },
-  eerweer: { in: 'dropIn', loop: 'tilt', hit: [[40, 'side']], beat: [100, 'fwd'], rain: ['🧱', '🏢', '🔨'], fx: 'smoke', snd: 'roar', heavy: true, quote: 'Deeee eerweerbeer is van eerweerleer en de eerweerbeer een een eerweerpeer en die eerweerbeer heet ook eerweer!' }
+  eerweer: { in: 'dropIn', loop: 'tilt', hit: [[40, 'side']], beat: [100, 'fwd'], rain: ['🧱', '🏢', '🔨'], fx: 'smoke', snd: 'roar', heavy: true, quote: 'Deeee eerweerbeer is van eerweerleer en de eerweerbeer eet een eerweerpeer en die eerweerbeer heet ook eerweer!' }
 };
 // a fallback for any fighter added later
 const VICTORY_DEFAULT = { in: 'dropIn', loop: 'hop', hit: [[40, 'up']], beat: [80, 'fwd'], rain: ['⭐', '🎉'], fx: 'fireworks', snd: 'sparkle', quote: 'Too easy!' };

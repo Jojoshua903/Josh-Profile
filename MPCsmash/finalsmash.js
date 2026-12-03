@@ -2,19 +2,65 @@
 ;// ==================== finalsmash.js ====================
 // ===== Final Smash: turn it on at stage select. Break the Smash Ball, then press neutral special while glowing =====
 const FS = { ball: null, next: 600, banner: null };
-const fsEmoji = (c, e, s) => { c.font = s + 'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, 0, 0); };
+// Big emoji are slow to draw as text, so each one is drawn once per size into a little picture and that picture is reused
+const FS_EMO = new Map(), FS_FONT = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+const fsEmoji = (c, e, s) => {
+  if (!/\p{Extended_Pictographic}/u.test(e)) { c.font = s + 'px ' + FS_FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(e, 0, 0); return; } // plain symbols keep the fill colour
+  const m = c.getTransform(), px = Math.min(480, Math.max(24, Math.ceil(s * (Math.hypot(m.a, m.b) || 1) / 24) * 24)), key = e + '|' + px;
+  let pic = FS_EMO.get(key);
+  if (!pic) {
+    if (FS_EMO.size > 200) FS_EMO.clear();
+    pic = document.createElement('canvas'); pic.width = pic.height = Math.ceil(px * 1.3);
+    const g = pic.getContext('2d'); g.font = px + 'px ' + FS_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, pic.width / 2, pic.height / 2);
+    FS_EMO.set(key, pic);
+  }
+  c.drawImage(pic, -s * 0.65, -s * 0.65, s * 1.3, s * 1.3);
+};
+// A skin filter on every shape of a fighter is slow; this draws the fighter plainly first, then filters the finished picture once
+const FS_OFF = document.createElement('canvas');
+function fsFiltered(c, filter, f, draw) {
+  if (!filter || filter === 'none') { draw(c); return; }
+  const m = c.getTransform(), k = Math.min(4, Math.hypot(m.a, m.b) || 1), w = Math.max(120, f.w * 2 + 60), top = f.h * 1.6 + 60, bot = 30;
+  const pw = Math.ceil(w * 2 * k), ph = Math.ceil((top + bot) * k);
+  if (FS_OFF.width < pw || FS_OFF.height < ph) { FS_OFF.width = Math.max(FS_OFF.width, pw); FS_OFF.height = Math.max(FS_OFF.height, ph); }
+  const g = FS_OFF.getContext('2d');
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw, ph); g.setTransform(k, 0, 0, k, w * k, top * k);
+  draw(g);
+  c.save(); c.filter = filter; c.drawImage(FS_OFF, 0, 0, pw, ph, -w, -top, w * 2, top + bot); c.restore();
+}
 const fsHold = f => { f.inv = Math.max(f.inv, 20); };
 const fsHit = (o, f, h, dir) => { o.shielding = false; return hitDirect(o, f, h, dir || Math.sign(o.x - f.x) || f.facing); };
 const FIN = { dmg: 14, kb: 11.5, growth: 0.17, ang: 45 };
 // Normal: every Final Smash goes after one player, the nearest foe still in the fight.
 // Hard: it only goes after a foe who was right next to you, on the side you face, when you started it (f.fsL.lock).
 // Anyone else can't be hit by it, so if nobody was there it misses.
+// 3 or more fighters: you aim it at one foe (the crosshair while you glow) and it can only hit that one foe (f.fsL.multi)
 const fsHardOn = f => !!(f.fsL && f.fsL.hard);
+const fsOne = f => !!(f.fsL && (f.fsL.hard || f.fsL.multi));
+const fsMulti = () => !!(game && game.fighters.length >= 3);
 const fsTarget = f => {
-  if (fsHardOn(f)) { const o = f.fsL.lock; return o && !o.dead ? o : null; }
+  if (fsOne(f)) { const o = f.fsL.lock; return o && !o.dead ? o : null; }
   const o = nearestFoe(f); return o && !o.dead ? o : null;
 };
-const fsFoes = f => fsHardOn(f) ? (fsTarget(f) ? [fsTarget(f)] : []) : foesOf(f);
+const fsFoes = f => fsOne(f) ? (fsTarget(f) ? [fsTarget(f)] : []) : foesOf(f);
+// the foe that lies most in the direction (dx, dy), within 60 degrees of it; null if nobody is that way
+function fsPick(f, dx, dy) {
+  const l = Math.hypot(dx, dy) || 1; let best = null, bs = 1e9;
+  for (const o of foesOf(f)) {
+    const vx = o.x - f.x, vy = (o.y - o.h / 2) - (f.y - f.h / 2), d = Math.hypot(vx, vy) || 1;
+    const a = Math.acos(Math.max(-1, Math.min(1, (vx * dx + vy * dy) / (d * l))));
+    if (a > 1.05) continue;
+    const s = a + d / 3000; if (s < bs) { bs = s; best = o; }
+  }
+  return best;
+}
+// while glowing: point the stick / direction keys at a foe to put the crosshair on them; it stays there until you point at someone else
+function fsAimSel(f, inp) {
+  if (!fsMulti() || !f.fsReady || f.dead) { f.fsSel = null; return; }
+  const i = inp || {}, dx = (i.r ? 1 : 0) - (i.l ? 1 : 0), dy = (i.d ? 1 : 0) - (i.u ? 1 : 0);
+  if ((dx || dy) && !f.brain) { const o = fsPick(f, dx, dy); if (o) f.fsSel = o; } // CPUs pick their target themselves
+  if (!f.fsSel || f.fsSel.dead || !game.fighters.includes(f.fsSel)) f.fsSel = fsPick(f, f.facing, 0) || nearestFoe(f) || null;
+}
 const fsInReach = (f, o) => { const dx = (o.x - f.x) * f.facing; return !o.dead && dx > -15 && dx < 230 && Math.abs(o.y - f.y) < 120; };
 // aiming: the stick / direction keys point it; with nothing held it points straight at the target (Hard: always straight ahead)
 function fsAim(f) {
@@ -228,7 +274,10 @@ const fsHue = (k = 0) => `hsl(${(frame * 5 + k) % 360},95%,65%)`;
 // ----- neutral special while glowing starts the Final Smash -----
 function makeFinal(f) {
   const d = fsOf(f.def);
-  f.fsL = { hard: !!cfg.fsHard, lock: cfg.fsHard ? foesOf(f).find(o => fsInReach(f, o)) || null : null }; // Hard: who it can hit
+  const multi = fsMulti(), sel = f.fsSel && !f.fsSel.dead ? f.fsSel : null;
+  f.fsL = { hard: !!cfg.fsHard, multi, lock: cfg.fsHard ? foesOf(f).find(o => fsInReach(f, o) && (!multi || !sel || o === sel)) || null : multi ? sel : null }; // who it can hit
+  f.fsSel = null;
+  if (multi && !f.fsL.lock) floatText(f.x, f.y - f.h - 40, 'NO TARGET!', '#ffffff');
   FS.banner = { name: d.name, who: f.def.name, col: f.def.color, t: 120 };
   parts.push({ life: 12, max: 12, col: '#ffffff', type: 'flash' }); EMOTE_SND.jingle(1); rumble(f, 0.6, 250);
   return Object.assign({ ctrl: false }, FS_TYPES[d.type](f, d), { kind: 'spc', final: true, t: 0, hit: new Set() });
@@ -237,6 +286,7 @@ function makeFinal(f) {
   const base = Fighter.prototype.update;
   Fighter.prototype.update = function (inp) {
     this.fsInp = inp; // the held direction aims the Final Smash
+    try { fsAimSel(this, inp); } catch (e) { }
     if (this.fsReady && inp && inp.spcP && !inp.u && !inp.d && scr === 'fight' && !this.dead && !this.act && !this.helpless && !this.grabbing && !this.grabbedBy &&
       !(this.hitstun > 0) && !(this.stun > 0) && !(this.lag > 0) && !(this.hold > 0)) {
       const dir = (inp.r ? 1 : 0) - (inp.l ? 1 : 0); if (dir) this.facing = dir;
@@ -250,8 +300,10 @@ function makeFinal(f) {
   const base = Bot.prototype.think;
   Bot.prototype.think = function (o) {
     const inp = base.call(this, o), f = this.f, b = FS.ball;
-    if (f.fsReady && o && !o.dead && (cfg.fsHard ? Math.abs(o.x - f.x) < 200 && Math.abs(o.y - f.y) < 110 : Math.abs(o.x - f.x) < 420 && Math.abs(o.y - f.y) < 220) && Math.random() < (cfg.fsHard ? 0.2 : 0.06))
+    if (f.fsReady && o && !o.dead && (cfg.fsHard ? Math.abs(o.x - f.x) < 200 && Math.abs(o.y - f.y) < 110 : Math.abs(o.x - f.x) < 420 && Math.abs(o.y - f.y) < 220) && Math.random() < (cfg.fsHard ? 0.2 : 0.06)) {
+      f.fsSel = o; // with 3 or more fighters it aims at the foe it is fighting
       Object.assign(inp, { spcP: 1, u: 0, d: 0, l: o.x < f.x ? 1 : 0, r: o.x > f.x ? 1 : 0 }); // Hard: turns to face them first
+    }
     else if (b && !f.fsReady && f.ground && !f.act && Math.abs(b.x - f.x) < 140 && b.y > f.y - f.h - 120 && Math.random() < 0.08)
       Object.assign(inp, { atkP: 1, u: b.y < f.y - f.h ? 1 : 0, l: b.x < f.x ? 1 : 0, r: b.x > f.x ? 1 : 0 });
     return inp;
@@ -386,7 +438,7 @@ function setFs(v) {
   bar.innerHTML = '<span>Final Smash:</span> <span id="fsChips" style="display:flex;gap:6px"></span> <kbd>3</kbd>';
   $('btnMusic').closest('.musicBar').after(bar); renderFsChips();
   const tip = document.querySelector('#stages .stBottom .tip'); if (tip) tip.innerHTML += ' · <kbd>3</kbd> Final Smash';
-  const how = document.querySelector('#howTo .tip'); if (how) how.innerHTML += ' With <b>Final Smash</b> on (stage select), break the Smash Ball and press neutral special while you glow. On <b>Hard</b> you have to be right next to your foe and facing them, or it misses.';
+  const how = document.querySelector('#howTo .tip'); if (how) how.innerHTML += ' With <b>Final Smash</b> on (stage select), break the Smash Ball and press neutral special while you glow. On <b>Hard</b> you have to be right next to your foe and facing them, or it misses. With 3 or more fighters, point the stick at a foe to put the crosshair on them: the Final Smash only hits that one foe.';
   const base = onMenuKey;
   onMenuKey = function (code) {
     if (scr === 'stages' && !musicOpen && code === 'Digit3' && !settingsOpen()) return setFs((fsMode() + 1) % 3);
@@ -470,6 +522,43 @@ function fsGain(f, n) {
 { // used Final Smash: the meter starts again from zero (losing a stock empties it too, see above)
   const mk = makeFinal;
   makeFinal = function (f) { f.fsMeter = 0; return mk(f); };
+}
+// ----- 3 or more fighters: a Final Smash only ever hits the one foe it was aimed at -----
+{ // everything a Final Smash throws out remembers who it is aimed at, even after the move itself is over
+  const base = fx;
+  fx = function (f, o) { if (f && f.act && f.act.final && f.fsL && f.fsL.multi) o = Object.assign({ fsL: f.fsL }, o); return base(f, o); };
+}
+{
+  const base = applyHit;
+  applyHit = function (t, h, atk, dirX) {
+    const L = h && h.fsL || (atk && atk.act && atk.act.final ? atk.fsL : null);
+    if (L && L.multi && t !== atk && t !== L.lock) return; // anyone else is left alone
+    return base(t, h, atk, dirX);
+  };
+}
+// the crosshair: on the foe you are aiming at while you glow, and on your target while the Final Smash is going
+{
+  const PCOL = ['#e63946', '#2a6fdb', '#f4b41a', '#2a9d58'];
+  const base = drawParts;
+  drawParts = function () {
+    base();
+    if (!game || !cfg.finalSmash || !fsMulti()) return;
+    for (const f of game.fighters) {
+      if (f.dead) continue;
+      const going = f.act && f.act.final, o = going ? (f.fsL && f.fsL.lock) : f.fsReady ? f.fsSel : null;
+      if (!o || o.dead) continue;
+      const col = PCOL[f.idx % 4] || '#ffffff', x = o.x, y = o.y - o.h / 2, r = Math.max(34, o.h * 0.6) + Math.sin(frame * 0.2) * 3;
+      cx.save(); cx.strokeStyle = col; cx.lineWidth = 4; cx.globalAlpha = 0.9;
+      if (!going && !f.brain) { // a dashed line from you to them while you are still aiming
+        cx.setLineDash([10, 10]); cx.lineDashOffset = -frame; cx.lineWidth = 2.5; cx.globalAlpha = 0.5;
+        cx.beginPath(); cx.moveTo(f.x, f.y - f.h / 2); cx.lineTo(x, y); cx.stroke(); cx.setLineDash([]); cx.lineWidth = 4; cx.globalAlpha = 0.9;
+      }
+      cx.translate(x, y); cx.rotate(going ? 0 : frame * 0.03);
+      cx.beginPath(); cx.arc(0, 0, r, 0, 6.283); cx.stroke();
+      for (let k = 0; k < 4; k++) { cx.rotate(Math.PI / 2); cx.beginPath(); cx.moveTo(r - 10, 0); cx.lineTo(r + 12, 0); cx.stroke(); }
+      cx.restore();
+    }
+  };
 }
 // ----- a bigger player card at the top, with the Final Smash bar along its bottom edge -----
 // The cards go on their own layer over the game at the screen's full sharpness, so they stay crisp even when the
@@ -621,9 +710,9 @@ function fsCutFx(c, d, t, X, Y, Wd, Hd) { // the moving background of the cut-in
     cx.lineWidth = 6; cx.strokeStyle = '#1d2340'; cx.stroke();
     // the fighter, big, zooming in a little
     const px = side > 0 ? W * 0.27 : W * 0.73, s = 3.1 + t / dur * 0.5;
-    cx.save(); cx.translate(px, by + bh * 0.95); cx.scale(s * side, s); cx.filter = f.def.skins[f.skin].f;
-    f.def.draw(cx, { t: frame + t, run: false, air: false, atk: 'spc', atkT: 8, actT: t, anim: null, hurt: false });
-    cx.restore(); cx.filter = 'none';
+    cx.save(); cx.translate(px, by + bh * 0.95); cx.scale(s * side, s);
+    fsFiltered(cx, f.def.skins[f.skin].f, f, g => f.def.draw(g, { t: frame + t, run: false, air: false, atk: 'spc', atkT: 8, actT: t, anim: null, hurt: false }));
+    cx.restore();
     // the name, on the other side
     const tx = side > 0 ? W * 0.5 : W * 0.08, tw = W * 0.42;
     cx.textAlign = 'left'; cx.textBaseline = 'middle';
@@ -1168,7 +1257,7 @@ Object.assign(FS_TYPES, {
       for (let i = 0; i < (fin ? 6 : 1); i++) {
         const a = fin ? i / 6 * 6.283 : Math.random() * 6.283;
         fx(f, { x: c0.x - Math.cos(a) * 320, y: c0.y - Math.sin(a) * 320, vx: Math.cos(a) * 24, vy: Math.sin(a) * 24, life: 28, r: 34, pierce: true, fsKill: fin, dmg: 3, kb: fin ? 11.5 : 2, growth: fin ? 0.17 : 0, ang: fin ? 70 : 30,
-          drawFn(c, p) { c.globalAlpha = 0.75; c.scale(Math.sign(p.vx) || 1, 1); c.translate(0, f.h / 2); c.filter = f.def.skins[f.skin].f; f.def.draw(c, Object.assign(f.pose(), { atk: 'side', atkT: 6, run: true, air: true })); c.filter = 'none'; } });
+          drawFn(c, p) { c.globalAlpha = 0.75; c.scale(Math.sign(p.vx) || 1, 1); c.translate(0, f.h / 2); fsFiltered(c, f.def.skins[f.skin].f, f, g => f.def.draw(g, Object.assign(f.pose(), { atk: 'side', atkT: 6, run: true, air: true }))); } });
       }
     } };
   },
