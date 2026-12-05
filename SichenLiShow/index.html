@@ -201,6 +201,13 @@
 .bp-logo i{display:inline-block;font-style:normal;background:var(--teal);color:#fff;border:3px solid var(--ink);border-radius:10px;padding:0 14px;font-size:clamp(16px,3vw,34px);transform:rotate(-3deg)}
 .bp-mw{position:absolute;bottom:14%;font-family:"Marker Felt",cursive;font-size:clamp(16px,3vw,34px);color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:2px 18px;animation:placard .6s .5s cubic-bezier(.3,1.6,.5,1) both}
 @media (prefers-reduced-motion:reduce){.ambient *,.obj *,.bp-burst,.bp-logo{animation:none!important}}
+
+/* ===== wearables ===== */
+.wear{pointer-events:none}
+.wear .wobble-slow{transform-box:fill-box;transform-origin:50% 100%;animation:wobslow 2.4s ease-in-out infinite alternate}
+@keyframes wobslow{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.talking .wear-bookhead .wobble-slow{animation-duration:.6s}
+.frozen .wear *{animation:none!important}
 </style>
 <style>
 :root{--cream:#fbf1dc;--ink:#1b1b1b;--orange:#ff5a1f;--yellow:#ffd21f;--teal:#1aa39a;--paper:#fffaf0;--pink:#ff4fa0}
@@ -340,33 +347,17 @@ h1 em{font-style:normal;color:var(--orange);-webkit-text-stroke:1.5px var(--ink)
 /* arm body-language (origin = shoulder in local units) */
 .arm{transition:transform .3s cubic-bezier(.4,1.5,.5,1)}
 .armL{transform-origin:-46px -132px}.armR{transform-origin:46px -132px}
-/* poses only while talking or briefly reacting; idle = arms relaxed */
-/* arms stay low for almost everyone; only a couple of signature raises remain */
-:is(.talking,.react) .ex-o .armL{transform:rotate(26deg)}:is(.talking,.react) .ex-o .armR{transform:rotate(-26deg)}
-:is(.talking,.react) .ex-a .armL{transform:rotate(12deg)}:is(.talking,.react) .ex-a .armR{transform:rotate(-12deg)}
-:is(.talking,.react) .ex-s .armL{transform:rotate(-28deg)}
-:is(.talking,.react) .ex-l .armL{transform:rotate(-30deg)}:is(.talking,.react) .ex-l .armR{transform:rotate(30deg)}
-:is(.talking,.react) .ex-h .armR{transform:rotate(-20deg)}
-:is(.talking,.react) .ex-c .armR{transform:rotate(-40deg)}
-:is(.talking,.react) .ex-sad .armL{transform:rotate(-6deg)}:is(.talking,.react) .ex-sad .armR{transform:rotate(6deg)}
+/* arms never raise: emotions only use small, low gestures while talking */
+:is(.talking,.react) .ex-o .armL{transform:rotate(10deg)}:is(.talking,.react) .ex-o .armR{transform:rotate(-10deg)}
+:is(.talking,.react) .ex-a .armL{transform:rotate(6deg)}:is(.talking,.react) .ex-a .armR{transform:rotate(-6deg)}
+:is(.talking,.react) .ex-s .armL{transform:rotate(-12deg)}
+:is(.talking,.react) .ex-l .armL{transform:rotate(-14deg)}:is(.talking,.react) .ex-l .armR{transform:rotate(14deg)}
 .armL{transform:rotate(-3deg)}.armR{transform:rotate(3deg)}
-.talking .ex-n .armR,.talking .ex-s .armR,.talking .ex-sad .armR,.talking .ex-c .armR{animation:gest 1.1s ease-in-out infinite alternate}
-@keyframes gest{from{transform:rotate(-6deg)}to{transform:rotate(-34deg)}}
-.talking .ex-h .armR{animation:gest2 .5s ease-in-out infinite alternate}
-@keyframes gest2{from{transform:rotate(-12deg)}to{transform:rotate(-38deg)}}
+.talking :is(.ex-n,.ex-s,.ex-sad,.ex-c,.ex-h) .armR{animation:gest 1.1s ease-in-out infinite alternate}
+@keyframes gest{from{transform:rotate(-2deg)}to{transform:rotate(-12deg)}}
 .talking .ex-a .armL{animation:fistL .16s ease-in-out infinite alternate}.talking .ex-a .armR{animation:fistR .16s ease-in-out infinite alternate}
-@keyframes fistL{from{transform:rotate(6deg)}to{transform:rotate(18deg)}}
-@keyframes fistR{from{transform:rotate(-6deg)}to{transform:rotate(-18deg)}}
-.talking .ex-o .armL{animation:shockL .5s ease-in-out infinite alternate}.talking .ex-o .armR{animation:shockR .5s ease-in-out infinite alternate}
-@keyframes shockL{from{transform:rotate(18deg)}to{transform:rotate(32deg)}}
-@keyframes shockR{from{transform:rotate(-18deg)}to{transform:rotate(-32deg)}}
-/* signature raises: hot-headed Daniel shakes his fists, eager Thomas waves */
-:is(.talking,.react) .char[data-id="D"].ex-a .armL{transform:rotate(60deg)}:is(.talking,.react) .char[data-id="D"].ex-a .armR{transform:rotate(-60deg)}
-.talking .char[data-id="D"].ex-a .armL{animation:fistLup .16s ease-in-out infinite alternate}.talking .char[data-id="D"].ex-a .armR{animation:fistRup .16s ease-in-out infinite alternate}
-@keyframes fistLup{from{transform:rotate(55deg)}to{transform:rotate(75deg)}}
-@keyframes fistRup{from{transform:rotate(-55deg)}to{transform:rotate(-75deg)}}
-.talking .char[data-id="T"].ex-h .armR{animation:wave .35s ease-in-out infinite alternate}
-@keyframes wave{from{transform:rotate(-120deg)}to{transform:rotate(-150deg)}}
+@keyframes fistL{from{transform:rotate(3deg)}to{transform:rotate(9deg)}}
+@keyframes fistR{from{transform:rotate(-3deg)}to{transform:rotate(-9deg)}}
 /* small per-character body language */
 .char[data-id="Z"] .head{transform:none!important}
 .char[data-id="F"].ex-s .head{transform:rotate(-9deg) translateY(-4px)}
@@ -783,7 +774,7 @@ const M={
   h1:`<path d="M-24,-158 Q0,-124 24,-158 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-21,-157 L21,-157 L18,-151 L-18,-151 Z" fill="${T}"/>`,
   h2:`<path d="M-20,-157 Q0,-138 20,-157" ${LN()}/><path d="M-22,-159 l-3,-3 M22,-159 l3,-3" ${LN(3)}/>`,
   h3:`<path d="M-18,-152 Q2,-132 24,-160 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-15,-151 L22,-158 L20,-153 L-12,-148 Z" fill="${T}"/>`,
-  h4:`<path d="M-26,-160 Q0,-118 26,-160 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-22,-159 L22,-159 L19,-153 L-19,-153 Z" fill="${T}"/><ellipse cx="2" cy="-135" rx="11" ry="6" fill="#e0606a"/>`,
+  h4:`<path d="M-26,-160 Q0,-118 26,-160 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-22,-159 L22,-159 L19,-153 L-19,-153 Z" fill="${T}"/>`,
   h5:`<path d="M-22,-158 Q0,-128 22,-158 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-19,-157 L-4,-157 L-4,-151 L-17,-152 Z M4,-157 L19,-157 L17,-152 L4,-151 Z" fill="${T}"/>`,
   h6:`<path d="M-14,-154 Q-7,-146 0,-153 Q7,-146 14,-154" ${LN(3.5)}/>`,
   h7:`<path d="M-12,-151 Q0,-145 12,-151" ${LN(3.5)}/><path d="M14,-153 q3,2 2,5" ${LN(2.5)}/>`,
@@ -791,11 +782,11 @@ const M={
   a1:`<rect x="-20" y="-162" width="40" height="15" rx="4" fill="${T}" stroke="${K}" stroke-width="3"/><path d="M-20,-154.5 H20 M-10,-162 V-147 M0,-162 V-147 M10,-162 V-147" stroke="${K}" stroke-width="2"/>`,
   a2:`<path d="M-22,-148 Q-10,-162 4,-158 Q16,-164 22,-154 Q8,-146 -22,-148 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-16,-152 L18,-156 M-4,-158 l3,8 M8,-160 l2,8" stroke="${T}" stroke-width="3"/><path d="M12,-158 l3,7 l3,-7 Z" fill="${T}" stroke="${K}" stroke-width="1.5"/>`,
   a3:`<path d="M-12,-146 Q0,-156 12,-146" ${LN(4.5)}/><path d="M-4,-142 h8" ${LN(2.5)}/>`,
-  a4:`<path d="M-22,-164 H22 L16,-134 H-16 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-20,-162 H20 L19,-157 H-19 Z" fill="${T}"/><ellipse cy="-140" rx="9" ry="4" fill="#e0606a"/>`,
+  a4:`<path d="M-22,-164 H22 L16,-134 H-16 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><path d="M-20,-162 H20 L19,-157 H-19 Z" fill="${T}"/>`,
   a5:`<path d="M-18,-150 l6,-5 l6,5 l6,-5 l6,5 l6,-5" ${LN(3.5)}/>`,
   // shocked
   o1:`<ellipse cx="0" cy="-148" rx="11" ry="15" fill="${DK}" stroke="${K}" stroke-width="3"/>`,
-  o2:`<path d="M-16,-160 Q0,-166 16,-160 L13,-116 Q0,-110 -13,-116 Z" fill="${DK}" stroke="${K}" stroke-width="3"/><ellipse cy="-122" rx="8" ry="4" fill="#e0606a"/>`,
+  o2:`<path d="M-16,-160 Q0,-166 16,-160 L13,-116 Q0,-110 -13,-116 Z" fill="${DK}" stroke="${K}" stroke-width="3"/>`,
   o3:`<circle cx="0" cy="-149" r="5.5" fill="${DK}" stroke="${K}" stroke-width="2.5"/>`,
   o4:`<path d="M-16,-156 q4,-6 8,0 q4,-6 8,0 q4,-6 8,0 q4,-6 8,0 L14,-138 q-4,4 -7,0 q-4,4 -7,0 q-4,4 -7,0 q-4,4 -7,0 Z" fill="${DK}" stroke="${K}" stroke-width="2.5"/>`,
   o5:`<path d="M0,-162 L14,-138 H-14 Z" fill="${DK}" stroke="${K}" stroke-width="3" stroke-linejoin="round"/>`,
@@ -1387,6 +1378,7 @@ EPISODE.push({
 EPISODE.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 1: "Talent Night"']] });
 
 EPISODE.push({
+  wear:[['N','cap']],
   title:'The Cafeteria', bg:'cafeteria', zoom:0.82,
   cast:[['N',150],['L',270],['C',390],['J',510],['F',630],['D',750],['R',870],['M',990],['G',1090],['Z',1200,1]],
   lines:[
@@ -1476,6 +1468,7 @@ EPISODE.push({
 /* ===== script2.js ===== */
 // part 2
 EPISODE.push({
+  wear:[['N','cap'],['D','capback']],
   title:"Milo's Garage", bg:'garage', zoom:0.82,
   cast:[['M',180],['G',290],['R',420],['D',560],['C',700],['L',830],['N',960],['F',1080],['Z',1200,1]],
   lines:[
@@ -1522,6 +1515,7 @@ EPISODE.push({
 });
 
 EPISODE.push({
+  wear:[['N','cap'],['F','shades']],
   title:'Operation: Ice Breaker', bg:'street',
   cast:[['N',160],['F',300],['Z',440]],
   props:[['bush',230]],
@@ -1554,6 +1548,7 @@ EPISODE.push({
 });
 
 EPISODE.push({
+  wear:[['N','cap'],['D','capback'],['P','helmet'],['K','bowtie']],
   title:'Wombat Talent Night', bg:'stage', zoom:0.82,
   cast:[['K',640]],
   props:[['mic',640]],
@@ -1588,7 +1583,7 @@ EPISODE.push({
     ['', 'Sichen walks out. One spotlight. One mic.', 'enter:S:640'],
     ['S', 'I asked the lunch lady what was in the mystery casserole.'],
     ['S', 'She said, "Kid, if I knew, it wouldn\'t be a mystery. It\'d be a crime."', 'laugh'],
-    ['', 'The gym erupts. Teachers are crying. Principal Hare falls off his chair.', 'laugh|shake'],
+    ['', 'The gym erupts. Teachers are crying. Principal Hare falls off his chair.', 'laugh|shake|wear:crown:S'],
     ['K', 'The winner of Wombat Talent Night... SICHEN LI!', 'prop:trophy:820|confetti'],
     ['N', 'WHAT?! ONE JOKE?! WHO IS THAT GUY?!', 'enter:N:1100|shake'],
     ['S', 'Nathan. Buddy. It\'s my show. It\'s literally in the title.', 'rim'],
@@ -1596,6 +1591,7 @@ EPISODE.push({
 });
 
 EPISODE.push({
+  wear:[['N','cap']],
   title:'Monday Again', bg:'hallway', zoom:0.85,
   cast:[['N',180],['F',320],['J',460],['S',640],['L',820],['C',960],['Z',1120,1]],
   lines:[
@@ -1687,6 +1683,7 @@ EPISODE2.push({
 });
 
 EPISODE2.push({
+  wear:[['W','headset']],
   title:'The Tech Closet', bg:'techroom',
   cast:[['W',380]],
   lines:[
@@ -1720,6 +1717,7 @@ EPISODE2.push({
 /* ===== script_ep2_2.js ===== */
 // THE SICHEN LI SHOW: S1E2 "The Duke Smiles" (part 2)
 EPISODE2.push({
+  wear:[['U','deerstalker']],
   title:"Julie's Office", bg:'office',
   cast:[['U',470],['F',790,1],['C',960,1]],
   lines:[
@@ -1749,6 +1747,7 @@ EPISODE2.push({
 });
 
 EPISODE2.push({
+  wear:[['U','deerstalker']],
   title:'The Stakeout', bg:'cafeteria',
   cast:[['U',150],['F',290],['C',430],['Z',820,1]],
   lines:[
@@ -1787,6 +1786,7 @@ EPISODE2.push({
 });
 
 EPISODE2.push({
+  wear:[['U','deerstalker'],['W','headset']],
   title:'Enhance', bg:'techroom', zoom:0.86,
   cast:[['W',120],['J',250],['U',380],['F',510]],
   lines:[
@@ -1901,6 +1901,7 @@ EPISODE3.push({
 EPISODE3.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 3: "Lina"']] });
 
 EPISODE3.push({
+  wear:[['M','beret']],
   title:'Hey, Not Hi', bg:'courtyard',
   cast:[['J',260],['M',420],['G',530],['R',680],['I',1080,1]],
   props:[['bench',1080],['hedge',880]],
@@ -1917,7 +1918,7 @@ EPISODE3.push({
     ['J', 'Thanks, Reshman. Very helpful.', '', 'J:a,R:l'],
     ['M', 'Rule two: walk like you\'ve already won. Shoulders back. Chin up. Go.', '', 'M:s'],
     ['', 'Josh walks toward Lina. Shoulders back. Chin up. He cannot see the ground.', 'move:J:560', 'J:s'],
-    ['', 'He trips over a backpack.', 'shake|faint:J', 'J:o,ALL:o,I:n'],
+    ['', 'He trips over a backpack.', 'shake|faint:J|wear:bandage:J', 'J:o,ALL:o,I:n'],
     ['R', 'Oh no. Oh no no no. That\'s the glass door video.', 'phone:R:Man walks into glass door (again)', 'R:o'],
     ['', 'Lina turns a page. She didn\'t look up.', 'sfx:pop', 'I:n,M:o'],
     ['J', 'She didn\'t see. She didn\'t see. That doesn\'t count.', 'unfaint:J', 'J:sad'],
@@ -1942,6 +1943,7 @@ EPISODE3.push({
 });
 
 EPISODE3.push({
+  wear:[['D','bookhead']],
   title:'Inner Peace', bg:'hallway',
   cast:[['D',800]],
   props:[['vending',1010]],
@@ -1974,6 +1976,7 @@ EPISODE3.push({
 /* ===== script_ep3_2.js ===== */
 // THE SICHEN LI SHOW: S1E3 "Lina" (part 2)
 EPISODE3.push({
+  wear:[['M','beret'],['J','bandage']],
   title:'Rehearsal', bg:'garage',
   cast:[['M',220],['G',340],['J',580],['R',820,1]],
   lines:[
@@ -2009,6 +2012,7 @@ EPISODE3.push({
 });
 
 EPISODE3.push({
+  wear:[['D','bookhead'],['A','volunteer'],['J','bandage']],
   title:'The Quiet Zone', bg:'library', zoom:0.86,
   cast:[['Z',110],['D',230],['I',700],['S',820,1],['A',1120,1]],
   props:[['table',740],['desk',1120]],
@@ -2071,6 +2075,7 @@ EPISODE3.push({
 });
 
 EPISODE3.push({
+  wear:[['J','bandage']],
   title:'The Note', bg:'house',
   cast:[['J',640]],
   lines:[
@@ -2133,6 +2138,7 @@ EPISODE4.push({
 EPISODE4.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 4: "Correction"']] });
 
 EPISODE4.push({
+  wear:[['F','paperhat']],
   title:'Academic War', bg:'hallway',
   cast:[['F',420],['C',600,1]],
   lines:[
@@ -2168,6 +2174,7 @@ EPISODE4.push({
 });
 
 EPISODE4.push({
+  wear:[['N','cap'],['N','whistle'],['F','sweatband']],
   title:'Training Day', bg:'courtyard',
   cast:[['N',320],['F',580,1]],
   props:[['bench',1080]],
@@ -2237,6 +2244,7 @@ EPISODE4.push({
 });
 
 EPISODE4.push({
+  wear:[['K','bowtie']],
   title:'The Quiz Bowl', bg:'quizhall', zoom:0.92,
   cast:[['F',380],['K',640],['Q',900,1]],
   props:[['podiumF',380],['podiumQ',900]],
@@ -2301,6 +2309,7 @@ EPISODE4.push({
 });
 
 EPISODE4.push({
+  wear:[['F','medal']],
   title:'Rematch', bg:'hallway',
   cast:[['F',460]],
   lines:[
@@ -2359,6 +2368,7 @@ EPISODE5.push({
 EPISODE5.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 5: "Full Court"']] });
 
 EPISODE5.push({
+  wear:[['P','sash']],
   title:'Detention', bg:'detention',
   cast:[['D',330],['T',620],['P',900,1]],
   props:[['schooldesk',330],['schooldesk2',620],['tank',1110]],
@@ -2395,6 +2405,7 @@ EPISODE5.push({
 });
 
 EPISODE5.push({
+  wear:[['N','sweatband'],['K','whistle']],
   title:'Tryouts', bg:'gym',
   cast:[['S',120],['E',300],['N',520],['K',900,1]],
   props:[['wombatsuit',120]],
@@ -2436,11 +2447,12 @@ EPISODE5.push({
 /* ===== script_ep5_2.js ===== */
 // THE SICHEN LI SHOW: S1E5 "Full Court" (part 2)
 EPISODE5.push({
+  wear:[['P','sash']],
   title:'Detention, Hour Two', bg:'detention',
   cast:[['D',330],['T',620],['P',900,1]],
   props:[['schooldesk',330],['schooldesk2',620],['tank',1110]],
   lines:[
-    ['', 'Detention. Minute thirty-eight. Maciej has fallen asleep on "Tanks of the World."', 'sfx:snore', 'P:sad,D:n,T:n'],
+    ['', 'Detention. Minute thirty-eight. Maciej has fallen asleep on "Tanks of the World."', 'sfx:snore|wear:sleepmask:P', 'P:sad,D:n,T:n'],
     ['T', '(whispering) Daniel. The tryouts. Nathan\'s scrimmage is right now. I can hear the gym.', '', 'T:c'],
     ['D', '(whispering) We can\'t leave. It\'s detention.', '', 'D:n'],
     ['T', '(whispering) Nathan\'s your friend, right?', '', 'T:c'],
@@ -2455,7 +2467,7 @@ EPISODE5.push({
     ['P', 'KTO TO?! CO SIĘ DZIEJE?! WRACAĆ NA MIEJSCA!', 'jump:P|shake', 'P:a,D:o,T:o'],
     ['', '[Translation: "Who\'s that?! What\'s going on?! Back to your seats!"]', '', 'P:a'],
     ['T', 'Maciej! Quick question! Who would win: a T-Rex or a tank?', '', 'T:h,P:o'],
-    ['', 'Maciej freezes. This is the most important question anyone has ever asked him.', 'sfx:noir', 'P:o'],
+    ['', 'Maciej freezes. This is the most important question anyone has ever asked him.', 'sfx:noir|unwear:sleepmask:P', 'P:o'],
     ['P', '...That depends. Which tank? Heavy? Light? And is the T-Rex... angry?', '', 'P:c'],
     ['T', 'Very angry.', '', 'T:s'],
     ['P', 'Then we must first consider the bite force of the Tyrannosaurus, which is—', '', 'P:h'],
@@ -2469,6 +2481,7 @@ EPISODE5.push({
 });
 
 EPISODE5.push({
+  wear:[['N','sweatband'],['K','whistle']],
   title:'The Scrimmage', bg:'gym',
   cast:[['S',140],['E',340],['N',560],['K',1000,1]],
   props:[['wombatsuit',140]],
@@ -2487,7 +2500,7 @@ EPISODE5.push({
     ['N', 'This one\'s for you, Eldgie!', '', 'N:h'],
     ['', 'Nathan throws. Way too high. Way too far. Straight toward the gym doors.', 'ball:580,520;930,300', 'N:o,ALL:o'],
     ['', 'The doors swing open. Daniel and Thomas run in.', 'enter:D:930|enter:T:1150|sfx:slam', 'D:h,T:h,ALL:o'],
-    ['', 'The ball bounces off Daniel\'s head—', 'ball:930,300;940,450;1120,290|shake|sfx:thud', 'D:o,ALL:o'],
+    ['', 'The ball bounces off Daniel\'s head—', 'ball:930,300;940,450;1120,290|shake|sfx:thud|wear:bandage:D', 'D:o,ALL:o'],
     ['', '—and drops straight through the hoop.', 'swish|sfx:cheer|confetti', 'ALL:o,D:o'],
     ['', 'Silence.', 'sfx:cricket', 'ALL:o'],
     ['K', '...Does that count?', '', 'K:c'],
@@ -2515,6 +2528,7 @@ EPISODE5.push({
 });
 
 EPISODE5.push({
+  wear:[['D','bandage']],
   title:'Lunch', bg:'cafeteria',
   cast:[['N',420],['D',620,1]],
   lines:[
@@ -2545,6 +2559,7 @@ EPISODE5.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on 
 const EPISODE6 = [];
 
 EPISODE6.push({
+  wear:[['M','beret']],
   title:'Cold Open', bg:'garage',
   cast:[['M',220],['G',340],['R',820,1]],
   lines:[
@@ -2568,6 +2583,7 @@ EPISODE6.push({
 EPISODE6.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 6: "Method"']] });
 
 EPISODE6.push({
+  wear:[['M','beret']],
   title:'Auditions', bg:'garage',
   cast:[['M',170],['W',330]],
   props:[['chair',170],['camera',560]],
@@ -2613,6 +2629,7 @@ EPISODE6.push({
 });
 
 EPISODE6.push({
+  wear:[['B','shades']],
   title:'Chaperone', bg:'skatepark',
   cast:[['J',360],['I',560,1],['B',1050,1]],
   lines:[
@@ -2624,7 +2641,7 @@ EPISODE6.push({
     ['B', '(into walkie) Eagle to Mom. Eagle to Mom. Josh has made contact. Over.', 'sfx:radio', 'B:s'],
     ['A', '(over walkie) Report, Eagle. Is he wearing a helmet? Over.', 'sfx:radio', 'B:c'],
     ['B', '(into walkie) ...Yes. Over.', '', 'B:s,J:o'],
-    ['', 'Josh is not wearing a helmet. Josh puts a helmet on very, very fast.', 'sfx:pop', 'J:o'],
+    ['', 'Josh is not wearing a helmet. Josh puts a helmet on very, very fast.', 'wear:skatehelmet:J', 'J:o'],
     ['J', 'RBI! Why are you here?!', '', 'J:a'],
     ['B', 'Mom said I\'m your chaperone. I\'m eight. I\'m very responsible.', '', 'B:s'],
     ['I', 'He\'s cute. Hi, RBI.', '', 'I:h,B:h'],
@@ -2649,6 +2666,7 @@ EPISODE6.push({
 /* ===== script_ep6_2.js ===== */
 // THE SICHEN LI SHOW: S1E6 "Method" (part 2)
 EPISODE6.push({
+  wear:[['M','beret']],
   title:'Method', bg:'rooftop',
   cast:[['M',170],['Z',640],['W',1000,1]],
   props:[['camera',880]],
@@ -2695,6 +2713,7 @@ EPISODE6.push({
 });
 
 EPISODE6.push({
+  wear:[['M','beret'],['J','skatehelmet'],['B','shades']],
   title:'Golden Hour', bg:'skatepark', zoom:0.82,
   cast:[['M',170],['W',290],['Z',420],['O',540],['J',800],['I',930,1],['B',1110,1]],
   lines:[
@@ -2738,6 +2757,7 @@ EPISODE6.push({
 });
 
 EPISODE6.push({
+  wear:[['M','beret'],['R','partyhat'],['W','partyhat']],
   title:'Premiere', bg:'cafeteria',
   cast:[['M',300],['R',460],['O',640],['Z',820,1],['W',990,1]],
   lines:[
@@ -2799,6 +2819,7 @@ EPISODE7.push({
 EPISODE7.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 7: "Bronia Has Gone Missing"']] });
 
 EPISODE7.push({
+  wear:[['U','deerstalker']],
   title:'The Detective', bg:'hallway',
   cast:[['U',760]],
   lines:[
@@ -2819,7 +2840,7 @@ EPISODE7.push({
     ['C', "It ate a coin. That's its whole job.", '', 'C:s'],
     ['U', "Every great detective needs a partner. Someone to doubt them. Someone to be wrong out loud.", '', 'U:s'],
     ['C', "I'm not your partner.", '', 'C:a'],
-    ['U', "Too late. You've been deputized.", 'note:DEPUTY BADGE (cardboard, slightly pear-sticky)', 'U:h,C:o'],
+    ['U', "Too late. You've been deputized.", 'wear:badge:C|note:DEPUTY BADGE (cardboard, slightly pear-sticky)', 'U:h,C:o'],
     ['C', "I didn't say yes!", '', 'C:a'],
     ['U', "Neither did any sidekick, ever. To the scene of the crime!", 'exit:U', 'U:h'],
     ['P', "Thank you, Chemmy. You are a good friend.", '', 'P:h,C:o'],
@@ -2829,6 +2850,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['U','deerstalker'],['C','badge']],
   title:'The Scene of the Crime', bg:'detention', music:'case',
   cast:[['P',140],['C',300],['U',460]],
   props:[['outline',900],['tape',980]],
@@ -2864,6 +2886,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['R','podphones'],['L','podphones']],
   title:'Tank You For Listening', bg:'garage', music:'pod',
   cast:[['R',520],['L',760,1]],
   props:[['mics',640]],
@@ -2903,6 +2926,7 @@ EPISODE7.push({
 // THE SICHEN LI SHOW: S1E7 "Bronia Has Gone Missing" (part 2)
 
 EPISODE7.push({
+  wear:[['U','deerstalker'],['C','badge']],
   title:'Suspects', bg:'cafeteria', music:'case', zoom:0.86,
   cast:[['U',280],['C',430],['T',760,1]],
   lines:[
@@ -2913,7 +2937,7 @@ EPISODE7.push({
     ['T', "Oh no! Then can I touch where the tank USED to be?", '', 'T:o'],
     ['U', "Answer the question.", '', 'U:a'],
     ['T', "I was at the dentist! Zero cavities! And they gave me THIS!", 'sfx:sparkle', 'T:h'],
-    ['', "Thomas proudly points to a gold star sticker on his shirt.", "note:Thomas's sticker: GOLD STAR (from the dentist)", 'ALL:o'],
+    ['', "Thomas proudly points to a gold star sticker on his shirt.", "wear:sticker:T|note:Thomas's sticker: GOLD STAR (from the dentist)", 'ALL:o'],
     ['U', "A gold star. Same as the crime scene. Chemmy, cuff him.", 'sfx:stamp', 'U:a'],
     ['C', "We don't have cuffs.", '', 'C:c'],
     ['U', "Then hold his hand. Firmly.", '', 'U:s'],
@@ -2942,6 +2966,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['U','deerstalker'],['C','badge'],['W','headset']],
   title:'Enhance (Again)', bg:'techroom', zoom:0.86,
   cast:[['W',120],['U',260],['C',400],['P',540]],
   lines:[
@@ -2981,6 +3006,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['U','deerstalker'],['C','badge']],
   title:'Show and Tell', bg:'primary',
   cast:[['B',640],['G',1020,1]],
   props:[['tank',860]],
@@ -3027,6 +3053,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['R','podphones'],['L','podphones']],
   title:'Episode Two', bg:'garage', music:'pod',
   cast:[['R',520],['L',760,1]],
   props:[['mics',640]],
@@ -3048,6 +3075,7 @@ EPISODE7.push({
 });
 
 EPISODE7.push({
+  wear:[['U','deerstalker'],['C','badge']],
   title:'Case Closed', bg:'detention',
   cast:[['U',280],['C',430],['P',720,1]],
   props:[['tankstar',1000]],
@@ -3171,6 +3199,7 @@ EPISODE8.push({
 });
 
 EPISODE8.push({
+  wear:[['N','cap']],
   title:'Bottom of the Ninth', bg:'courtyard',
   cast:[['J',420],['N',660,1]],
   lines:[
@@ -3230,6 +3259,7 @@ EPISODE8.push({
 // THE SICHEN LI SHOW: S1E8 "Sichen Gets a Line" (season finale, part 2)
 
 EPISODE8.push({
+  wear:[['F','headmic'],['Q','headmic'],['K','bowtie'],['P','helmet'],['W','headset']],
   title:'The End-of-Term Assembly', bg:'assembly', zoom:0.9,
   cast:[['F',220],['Q',1060,1],['K',1200,1]],
   props:[['podiumF',220],['podiumQ',1060],['lectern',640]],
@@ -3254,7 +3284,7 @@ EPISODE8.push({
     ['', "2:28. The confetti is still falling.", 'clock:2:28|exit:P|exit:B|unprop:tank', 'K:a'],
     ['F', "Next: the Sports Awards, presented by our basketball captain, Eldgie!", 'enter:E:640', 'E:h'],
     ['E', "This year's Most Improved Basketball Player is a guy who showed up to tryouts with a baseball glove.", '', 'E:h'],
-    ['E', "Nathan!", 'enter:N:470|sfx:cheer|obj:trophy:E|note:🏆 MOST IMPROVED (BASKETBALL): NATHAN', 'N:o,E:h'],
+    ['E', "Nathan!", 'enter:N:470|sfx:cheer|wear:medal:N|note:🏆 MOST IMPROVED (BASKETBALL): NATHAN', 'N:o,E:h'],
     ['N', "Wow. I'd like to thank baseball. For everything.", 'sfx:sniff', 'N:sad'],
     ['E', "Nate. It's a BASKETBALL award.", '', 'E:c'],
     ['N', "And I'd like to thank basketball. For being a really big baseball.", 'sfx:wrong', 'N:h,Q:a'],
@@ -3329,6 +3359,7 @@ EPISODE8.push({
 });
 
 EPISODE8.push({
+  wear:[['S','crown'],['N','partyhat'],['D','partyhat'],['C','partyhat'],['J','partyhat'],['I','partyhat'],['Z','partyhat'],['F','partyhat'],['M','partyhat'],['R','partyhat'],['L','partyhat'],['T','partyhat']],
   title:'Summer', bg:'rooftop', music:'summer', zoom:0.86,
   cast:[['N',90],['D',200],['C',310],['J',420],['I',525],['S',640],['Z',760,1],['F',865,1],['M',965,1],['R',1065,1],['L',1165,1]],
   lines:[
@@ -3532,6 +3563,7 @@ function react(l,moods){ const c=C(); if(c.S!==lastScene){ lastScene=c.S; lastSu
   prevMoods={...moods}; }
 return {parse,dur,show,react,clear,clearStatic};
 })();
+window.ACTION = ACTION;
 ;
 /* ===== objects.js ===== */
 // Props, objects and living backgrounds for the whole season.
@@ -3694,8 +3726,52 @@ function onLine(l,animate){
   const [id,text]=l; if(!text||id==='TITLE') return; const cap=id==='';
   RULES.forEach(([re,fn,scope],i)=>{ if(scope==='cap'&&!cap) return; if(!re.test(text)) return; const key=i+(cap?'':'d'); if(!cap&&used.has(key)) return; used.add(key); try{ fn(l,id); }catch(e){} });
 }
+// ---------------- wearables: costumes & accessories that stay on a character for a scene ----------------
+// drawn in the character's own units (feet at 0,0; head centre at 0,-190; chest about -100)
+const OLW=`stroke="${K}" stroke-width="3.5" stroke-linejoin="round"`;
+const W={
+  cap:{top:1,svg:`<path d="M-60,-230 Q-60,-286 0,-288 Q60,-286 60,-230 Z" fill="#1f56b0" ${OLW}/><path d="M24,-234 Q74,-240 98,-224 Q66,-216 22,-226 Z" fill="#163f85" ${OLW}/><path d="M0,-288 V-232" stroke="#163f85" stroke-width="2"/><circle cy="-288" r="5" fill="#163f85" ${OLW}/><text x="-22" y="-246" text-anchor="middle" font-family="Impact,sans-serif" font-size="20" fill="#fff" stroke="${K}" stroke-width="1">KC</text>`},
+  capback:{top:1,svg:`<path d="M-60,-230 Q-60,-286 0,-288 Q60,-286 60,-230 Z" fill="#e8202a" ${OLW}/><path d="M-24,-234 Q-74,-240 -98,-224 Q-66,-216 -22,-226 Z" fill="#a8101a" ${OLW}/><rect x="-14" y="-252" width="28" height="12" rx="3" fill="#ffd21f" stroke="${K}" stroke-width="2"/>`},
+  helmet:{top:1,svg:`<path d="M-68,-224 Q-66,-296 0,-298 Q66,-296 68,-224 Z" fill="#5e6b3a" ${OLW}/><path d="M-80,-222 Q0,-236 80,-222 Q82,-212 72,-210 Q0,-224 -72,-210 Q-82,-212 -80,-222 Z" fill="#4a5430" ${OLW}/><path d="M-40,-270 Q0,-284 40,-270" stroke="#7d8c4f" stroke-width="5" fill="none"/><path d="M-10,-262 h20 M0,-272 v20" stroke="#e8202a" stroke-width="5"/>`},
+  skatehelmet:{top:1,svg:`<path d="M-64,-222 Q-64,-292 0,-294 Q64,-292 64,-222 Z" fill="#e4572e" ${OLW}/>${[-30,0,30].map(x=>`<rect x="${x-6}" y="-282" width="12" height="22" rx="6" fill="#1b1b1b"/>`).join('')}<path d="M-58,-222 Q-62,-180 -40,-160 M58,-222 Q62,-180 40,-160" stroke="${K}" stroke-width="4" fill="none"/>`},
+  deerstalker:{top:1,svg:`<path d="M-60,-228 Q-58,-286 0,-288 Q58,-286 60,-228 Z" fill="#a8844a" ${OLW}/>${[-40,-20,0,20,40].map(x=>`<path d="M${x},-284 V-230" stroke="#7a5a30" stroke-width="2.5" opacity=".7"/>`).join('')}${[-268,-250].map(y=>`<path d="M-58,${y} H58" stroke="#7a5a30" stroke-width="2.5" opacity=".7"/>`).join('')}<path d="M40,-232 Q80,-236 92,-222 Q70,-218 40,-226 Z M-40,-232 Q-80,-236 -92,-222 Q-70,-218 -40,-226 Z" fill="#8a6a3a" ${OLW}/><path d="M-6,-288 q6,-14 12,0" stroke="${K}" stroke-width="3" fill="#8a6a3a"/>`},
+  beret:{top:1,svg:`<path d="M-62,-236 Q-70,-280 -6,-284 Q66,-284 70,-250 Q66,-232 -62,-236 Z" fill="#1b1b1b" ${OLW}/><path d="M-4,-284 q2,-12 8,-14" stroke="${K}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-40,-262 Q0,-274 40,-262" stroke="#444" stroke-width="3" fill="none"/>`},
+  crown:{top:1,svg:`<path d="M-48,-236 L-52,-290 L-26,-262 L0,-300 L26,-262 L52,-290 L48,-236 Z" fill="#ffd21f" ${OLW}/><path d="M-48,-246 H48" stroke="#e8a33a" stroke-width="5"/>${[[-26,-250,'#e8202a'],[0,-250,'#1f56b0'],[26,-250,'#1aa39a']].map(([x,y,c])=>`<circle cx="${x}" cy="${y}" r="6" fill="${c}" stroke="${K}" stroke-width="2"/>`).join('')}<circle cx="0" cy="-300" r="5" fill="#fff" stroke="${K}" stroke-width="2"/>`},
+  partyhat:{top:1,svg:`<g transform="rotate(-12 0 -240)"><path d="M-30,-238 L0,-318 L30,-238 Z" fill="#ff4fa0" ${OLW}/><path d="M-20,-264 L20,-264 M-11,-288 L11,-288" stroke="#ffd21f" stroke-width="7"/><circle cx="0" cy="-320" r="9" fill="#7fd1ff" ${OLW}/><path d="M-30,-238 Q-40,-200 -50,-180 M30,-238 Q40,-200 50,-180" stroke="#aaa" stroke-width="1.5" fill="none"/></g>`},
+  paperhat:{top:1,svg:`<path d="M-66,-230 L0,-300 L66,-230 Z" fill="#fffef2" ${OLW}/><path d="M-66,-230 H66 V-218 H-66 Z" fill="#fffef2" ${OLW}/><text x="0" y="-246" text-anchor="middle" font-family="Marker Felt,cursive" font-size="16" fill="#e8202a">WAR</text><path d="M-30,-258 h60 M-20,-272 h40" stroke="#b8dcff" stroke-width="2"/>`},
+  sweatband:{svg:`<path d="M-60,-222 Q0,-246 60,-222 L60,-208 Q0,-232 -60,-208 Z" fill="#e8202a" ${OLW}/><path d="M-50,-220 Q0,-238 50,-220" stroke="#fff" stroke-width="3" fill="none"/>`},
+  bookhead:{top:1,svg:`<g class="wobble-slow"><rect x="-56" y="-276" width="112" height="22" rx="3" fill="#7b2fa8" ${OLW}/><rect x="-56" y="-262" width="112" height="6" fill="#fffaf0" stroke="${K}" stroke-width="2"/><text x="0" y="-262" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#ffd21f">INNER PEACE</text></g>`},
+  shades:{svg:`<path d="M-44,-202 H44" stroke="${K}" stroke-width="4"/><path d="M-42,-202 Q-42,-178 -22,-178 Q-6,-178 -4,-200 Z M42,-202 Q42,-178 22,-178 Q6,-178 4,-200 Z" fill="#1b1b1b" ${OLW}/><path d="M-34,-196 l10,-2 M12,-196 l10,-2" stroke="#fff" stroke-width="3" opacity=".6"/>`},
+  bandage:{svg:`<g transform="rotate(-18 26 -228)"><rect x="4" y="-236" width="46" height="16" rx="7" fill="#f6d3b3" ${OLW}/><rect x="20" y="-236" width="14" height="16" fill="#e8c8a0"/><path d="M8,-228 h3 M43,-228 h3" stroke="#c8a070" stroke-width="2"/></g><g transform="rotate(30 26 -228)"><rect x="4" y="-236" width="46" height="16" rx="7" fill="#f6d3b3" ${OLW}/></g>`},
+  sleepmask:{svg:`<path d="M-60,-196 Q-58,-214 -30,-212 Q0,-206 30,-212 Q58,-214 60,-196 Q58,-176 30,-178 Q0,-186 -30,-178 Q-58,-176 -60,-196 Z" fill="#7b5cff" ${OLW}/><path d="M-38,-192 q12,8 22,0 M16,-192 q12,8 22,0" stroke="#fff" stroke-width="3" fill="none"/>`},
+  headset:{svg:`<path d="M-62,-196 Q-62,-262 0,-264 Q62,-262 62,-196" stroke="${K}" stroke-width="7" fill="none"/><rect x="-72" y="-208" width="16" height="28" rx="6" fill="#333" ${OLW}/><rect x="56" y="-208" width="16" height="28" rx="6" fill="#333" ${OLW}/><path d="M62,-184 Q60,-152 22,-150" stroke="${K}" stroke-width="4" fill="none"/><circle cx="20" cy="-150" r="6" fill="#333" stroke="${K}" stroke-width="2"/>`},
+  podphones:{svg:`<path d="M-64,-200 Q-64,-272 0,-274 Q64,-272 64,-200" stroke="${K}" stroke-width="13" fill="none"/><path d="M-64,-200 Q-64,-272 0,-274 Q64,-272 64,-200" stroke="#ff4fa0" stroke-width="7" fill="none"/><ellipse cx="-66" cy="-194" rx="15" ry="22" fill="#2a2244" ${OLW}/><ellipse cx="66" cy="-194" rx="15" ry="22" fill="#2a2244" ${OLW}/>`},
+  headmic:{svg:`<path d="M-60,-196 Q-62,-260 0,-262 Q62,-260 60,-196" stroke="${K}" stroke-width="5" fill="none"/><path d="M-60,-196 Q-58,-160 -20,-150" stroke="${K}" stroke-width="3.5" fill="none"/><circle cx="-18" cy="-150" r="5" fill="#333" stroke="${K}" stroke-width="2"/>`},
+  badge:{svg:`<g transform="translate(-26,-104) rotate(-10)"><path d="M0,-20 L6,-7 20,-6 9,3 13,18 0,10 -13,18 -9,3 -20,-6 -6,-7 Z" fill="#e8c890" ${OLW}/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="8" fill="#7a5a30">DEPUTY</text></g>`},
+  sticker:{svg:`<g transform="translate(-24,-106)"><path d="M0,-14 L4,-5 14,-4 6,2 9,12 0,7 -9,12 -6,2 -14,-4 -4,-5 Z" fill="#ffd21f" stroke="${K}" stroke-width="2.5"/><circle cx="-1" cy="-1" r="3" fill="#fff"/></g>`},
+  medal:{svg:`<path d="M-22,-146 L-6,-96 M22,-146 L6,-96" stroke="#1f56b0" stroke-width="9"/><path d="M-22,-146 L-6,-96 M22,-146 L6,-96" stroke="#e8202a" stroke-width="3"/><circle cx="0" cy="-86" r="16" fill="#ffd21f" ${OLW}/><path d="M0,-96 l3,7 l8,1 l-6,5 l2,8 l-7,-4 l-7,4 l2,-8 l-6,-5 l8,-1 Z" fill="#e8a33a"/>`},
+  bowtie:{svg:`<path d="M0,-142 L-22,-154 L-22,-130 Z M0,-142 L22,-154 L22,-130 Z" fill="#e8202a" ${OLW}/><circle cx="0" cy="-142" r="5" fill="#a8101a" ${OLW}/>`},
+  whistle:{svg:`<path d="M-18,-150 Q0,-110 14,-150" stroke="#e8202a" stroke-width="3" fill="none"/><g transform="translate(2,-112)"><rect x="-10" y="-6" width="22" height="12" rx="5" fill="#c0c4cc" ${OLW}/><circle cx="12" cy="0" r="7" fill="#c0c4cc" ${OLW}/></g>`},
+  sash:{svg:`<path d="M-44,-138 L44,-52 L30,-40 L-50,-120 Z" fill="#ffd21f" ${OLW}/><text x="-2" y="-86" text-anchor="middle" font-family="Impact,sans-serif" font-size="12" fill="#c22" transform="rotate(44 -2 -90)">MONITOR</text>`},
+  volunteer:{svg:`<g transform="translate(26,-106) rotate(6)"><rect x="-22" y="-12" width="44" height="24" rx="3" fill="#fffaf0" ${OLW}/><rect x="-22" y="-12" width="44" height="8" fill="#7b2fa8"/><text y="8" text-anchor="middle" font-family="Impact,sans-serif" font-size="7.5" fill="${K}">VOLUNTEER</text></g>`},
+};
+let wearing={};
+function wearSVG(id,name){ const w=W[name]; if(!w) return ''; const lift=(w.top&&CHARS[id].egg)?-26:0; return `<g transform="translate(0,${lift})">${w.svg}</g>`; }
+const BODY_WEAR=['badge','sticker','medal','bowtie','whistle','sash','volunteer'];
+function putOn(id,name,animate){ const s=slot(id); if(!s||!W[name]) return; if(s.el.querySelector(`.wear-${name}`)) return;
+  // head items ride along with head tilts, body items with breathing/bobbing; both inherit the character's scale & facing
+  const host=s.el.querySelector(BODY_WEAR.includes(name)?'.char .bod':'.char .head')||s.el.querySelector('.actor')||s.el;
+  const g=document.createElementNS(NS,'g'); g.setAttribute('class',`obj wear wear-${name}`);
+  if(/<text/.test(W[name].svg)&&(s.flip||1)<0) g.setAttribute('transform','scale(-1,1)');
+  g.innerHTML=`<g class="${animate?'o-stick':''}">${wearSVG(id,name)}</g>`; host.appendChild(g); if(animate) sfx('pop'); }
+function takeOff(id,name,animate){ const s=slot(id); const g=s&&s.el.querySelector(`.wear-${name}`); if(!g) return; if(animate){ g.firstElementChild.setAttribute('class','o-dropoff'); after(()=>g.remove(),1200); } else g.remove(); }
+function sceneWear(list){ wearing={}; (list||[]).forEach(([id,name])=>{ (wearing[id]=wearing[id]||[]).push(name); }); }
+function reattach(id){ (wearing[id]||[]).forEach(n=>putOn(id,n,false)); }
+
 // explicit script fx
-function fx(k,a,b){ try{
+function fx(k,a,b,animate=true){ try{
+  if(k==='wear'){ (wearing[b]=wearing[b]||[]); if(!wearing[b].includes(a)) wearing[b].push(a); putOn(b,a,animate); return; }
+  if(k==='unwear'){ if(wearing[b]) wearing[b]=wearing[b].filter(n=>n!==a); takeOff(b,a,animate); return; }
   if(k==='obj'){ if(slot(b)) popAt(a,b,2800,-20); else put(a,640,360,'o-pop',2800); }
   else if(k==='toss'){ const [f,t]=b.split(':'); const p=between(f,t); if(p){ fly(a,p[0].x,p[0].y,p[1].x,p[1].y,750,140,540,300); sfx('whoosh'); } }
   else if(k==='rain'){ rain(a,+b||14); }
@@ -3706,8 +3782,9 @@ function clear(){ timers.forEach(clearTimeout); timers=[]; }
 
 // ---------------- "Meanwhile" bumper between storylines ----------------
 function bumper(){ return `<div class="bumper"><div class="bp-burst"></div><div class="bp-logo"><small>THE</small><b>SICHEN LI</b><i>SHOW</i></div><div class="bp-mw">meanwhile...</div></div>`; }
-return {ambient,onLine,fx,clear,bumper,O};
+return {ambient,onLine,fx,clear,bumper,O,sceneWear,reattach,W};
 })();
+window.OBJECTS = OBJECTS;
 ;
 /* ===== audio.js ===== */
 // Sound system: SFX bank, per-scene music loops, character babble. All synthesized (no files).
@@ -3984,16 +4061,49 @@ function setMood(id,m){ const s=slots[id]; if(!s) return; const ch=s.el.querySel
   ch.classList.remove('ex-n','ex-h','ex-a','ex-o','ex-sad','ex-s','ex-c','ex-l'); ch.classList.add('ex-'+m); s.mood=m;
   // a pose only plays as a short reaction when the mood actually changes, then arms relax
   if(changed&&m!=='n'&&m!=='sad'){ clearTimeout(s.reactT); s.el.classList.add('react'); s.reactT=setTimeout(()=>s.el.classList.remove('react'),1500); } }
+
+// ---------- who is actually part of this moment? ----------
+// Group reactions (ALL:..., laughs, shakes) only reach people involved in the conversation:
+// the speaker's recent conversation partners, whoever replies next, and anyone named in the line.
+// Bystanders stay in their own calm mood. The person who SAYS the big line doesn't react to it.
+const NAME_ALIASES={'renas':'B','rbi':'B','hare':'K','mr. hare':'K','principal hare':'K','ati':'A',"josh's mom":'A','the baby':'B'};
+function namedIn(text){ const t=text.toLowerCase(), out=new Set();
+  Object.entries(CHARS).forEach(([k,c])=>{ if(c.name&&c.name!=='Girl'&&new RegExp('\\b'+c.name.toLowerCase().replace(/[.]/g,'\\.')+"('s)?\\b").test(t)) out.add(k); });
+  Object.entries(NAME_ALIASES).forEach(([n,k])=>{ if(t.includes(n)) out.add(k); });
+  if(/\b(everyone|everybody|the gang|the whole|whole (table|class|hall|gym|room|school|roof)|they all|all of them|the crowd|three hundred people|guys|bro[, ]|listeners)\b/i.test(text)) out.add('*');
+  return out; }
+function involvedIn(l){
+  const on=Object.keys(slots); if(on.length<=3) return new Set(on);
+  const sc=EP[S], lines=sc.lines, i=lines.indexOf(l); const inv=new Set();
+  const isChar=id=>id&&id!=='PA'&&id!=='TITLE'&&slots[id];
+  if(isChar(l[0])) inv.add(l[0]);
+  // the people this line is part of a conversation with: last few speakers and the next one
+  let back=0; for(let j=i-1;j>=0&&back<3;j--){ const id=lines[j][0]; if(isChar(id)){ inv.add(id); back++; } }
+  for(let j=i+1;j<lines.length&&j<=i+2;j++){ const id=lines[j][0]; if(isChar(id)){ inv.add(id); break; } }
+  const named=namedIn(l[1]); if(named.has('*')) return new Set(on); named.forEach(k=>{ if(slots[k]) inv.add(k); });
+  // anyone the script gives an explicit mood to is involved too
+  if(l[3]) l[3].split(',').forEach(p=>{ const k=p.split(':')[0]; if(k!=='ALL'&&slots[k]) inv.add(k); });
+  return inv; }
+let lastMoods={};
 function moodsFor(l){
-  const [id,text,fx='']=l; const m={}; Object.keys(slots).forEach(k=>m[k]=base(k));
-  if(/laugh/.test(fx)||/laughs|erupts/.test(text)) Object.keys(m).forEach(k=>{ if(k!=='Z'&&k!=='A'&&k!==id) m[k]='l'; });
-  if(/shake/.test(fx)) Object.keys(m).forEach(k=>{ if(k!=='Z'&&k!==id&&m[k]!=='l') m[k]='o'; });
-  if(/rim/.test(fx)) Object.keys(m).forEach(k=>{ if(k!==id&&k!=='Z'&&m[k]==='n') m[k]='c'; });
-  const inf=infer(id,text); if(inf&&m[id]!==undefined) m[id]=inf;
-  OVERRIDE.forEach(([frag,o])=>{ if(text.includes(frag)){ if(o.ALL) Object.keys(m).forEach(k=>{ if(k!=='Z') m[k]=o.ALL; }); Object.entries(o).forEach(([k,v])=>{ if(k!=='ALL'&&m[k]!==undefined) m[k]=v; }); } });
-  // explicit per-line moods (4th element), e.g. 'ALL:o,Z:h' : these win over everything
-  if(l[3]) l[3].split(',').forEach(p=>{ const [k,v]=p.split(':'); if(k==='ALL') Object.keys(m).forEach(x=>m[x]=v); else if(m[k]!==undefined) m[k]=v; });
-  return m;
+  const [id,text,fx='']=l; const m={}; const on=Object.keys(slots);
+  const inv=involvedIn(l), speaker=(id&&slots[id])?id:null;
+  // bystanders keep a calm version of whatever they were feeling (big reactions fade back to their usual face)
+  on.forEach(k=>{ const prev=lastMoods[k]; m[k]=(!inv.has(k)&&prev&&['n','s','sad','h'].includes(prev))?(prev==='h'?base(k):prev):base(k); });
+  const group=(v,skipZ=true)=>on.forEach(k=>{ if(!inv.has(k)||(k===speaker&&['o','l','a','c'].includes(v))||(skipZ&&k==='Z')) return; m[k]=v; });
+  if(/laugh/.test(fx)||/laughs|erupts/.test(text)) group('l');
+  if(/shake/.test(fx)) on.forEach(k=>{ if(inv.has(k)&&k!==speaker&&k!=='Z'&&m[k]!=='l') m[k]='o'; });
+  if(/rim/.test(fx)) on.forEach(k=>{ if(inv.has(k)&&k!==speaker&&k!=='Z'&&m[k]===base(k)) m[k]='c'; });
+  const inf=infer(id,text); if(inf&&speaker) m[speaker]=inf;
+  OVERRIDE.forEach(([frag,o])=>{ if(text.includes(frag)){ if(o.ALL) group(o.ALL); Object.entries(o).forEach(([k,v])=>{ if(k!=='ALL'&&m[k]!==undefined) m[k]=v; }); } });
+  // explicit per-line moods (4th element) win. ALL only reaches involved people, and not the speaker
+  // when it's a reaction (shock, laughter, anger) to what they just said.
+  if(l[3]){ const parts=l[3].split(',').map(p=>p.split(':')); const explicit=new Set(parts.filter(([k])=>k!=='ALL').map(([k])=>k));
+    parts.forEach(([k,v])=>{ if(k==='ALL'){ const reaction=['o','l','a','c'].includes(v);
+        on.forEach(x=>{ if(explicit.has(x)) return; if(!inv.has(x)) return; if(x===speaker&&reaction) return; m[x]=v; });
+        if(speaker&&reaction&&!explicit.has(speaker)&&!inf) m[speaker]= v==='l'?'h' : v==='o'?(base(speaker)==='a'?'a':'s') : base(speaker); }
+      else if(m[k]!==undefined) m[k]=v; }); }
+  lastMoods=m; return m;
 }
 function applyMoods(l){
   const m=moodsFor(l); Object.entries(m).forEach(([k,v])=>setMood(k,v));
@@ -4019,6 +4129,7 @@ function addChar(id,x,flip,animate){
   charL.appendChild(g); const s={el:g,x,z:zoom,flip:flip?-1:1,mood:base(id)}; slots[id]=s;
   setPos(s, animate?(x>640?1460:-180):x);
   if(animate){ tween(s,x,900); sfx('whoosh'); setTimeout(()=>sfx('steps',3),250); }
+  window.OBJECTS&&OBJECTS.reattach(id);
 }
 function moveChar(id,x){ const s=slots[id]; if(!s) return; s.x=x; tween(s,x,900); sfx('steps',4); }
 function removeChar(id,animate){ const s=slots[id]; if(!s) return; delete slots[id];
@@ -4028,11 +4139,12 @@ function addProp(name,x,animate){ const layer=(typeof FRONT_PROPS!=='undefined'&
   if(animate){ if(name==='tank'){sfx('rumble');} if(name==='dino') sfx('roar'); if(name==='trophy') sfx('sparkle'); if(name==='mic') sfx('pop'); } }
 function swapGirl(){ girlIdx=(girlIdx+1)%GIRLS.length; [CHARS.G.hc,CHARS.G.shirt]=GIRLS[girlIdx]; const s=slots.G; if(s){const x=s.x; removeChar('G'); addChar('G',x,false,false);} sfx('pop'); setTimeout(()=>sfx('sparkle'),120); }
 
-function renderScene(si,intro){
+function renderScene(si,intro){ lastMoods={};
   const sc=EP[si]; zoom=sc.zoom||1;
   Object.keys(slots).forEach(k=>removeChar(k)); propL.innerHTML=''; frontL.innerHTML=''; fxL.innerHTML=''; window.ACTION&&ACTION.clear(); window.OBJECTS&&OBJECTS.clear(); viewfinder(false); camTo(1,640,360,0);
   bgL.innerHTML=BG[sc.bg]; bgL.classList.remove('fadein'); void bgL.getBoundingClientRect(); bgL.classList.add('fadein');
   if(si===0){girlIdx=0;[CHARS.G.hc,CHARS.G.shirt]=GIRLS[0]; Object.entries(DEFAULT_SHIRT).forEach(([k,v])=>CHARS[k].text=v); CHARS.G.name='Girl'; CHARS.S.name='Sichen'; Object.values(CHARS).forEach(c=>delete c.hold);}
+  window.OBJECTS&&OBJECTS.sceneWear(sc.wear);
   sc.cast.forEach(([id,x,f])=>addChar(id,x,f,false));
   (sc.props||[]).forEach(([n,x])=>addProp(n,x)); window.OBJECTS&&OBJECTS.ambient(sc.bg);
   if(sc.bg==='title'){ fxL.innerHTML=`<g class="peek"><g transform="translate(1170,800) scale(.9)">${charSVG('S',{x:0,y:0,ex:'s'})}</g></g>`; }
@@ -4060,6 +4172,7 @@ function applyFx(fx,animate){
       case 'unprop': [propL,frontL].forEach(L=>{ const p=L.querySelector(`[data-p="${a}"]`); if(p) p.remove(); }); if(animate) sfx('pop'); break;
       case 'obj': case 'toss': case 'rain': case 'unstick': if(animate&&window.OBJECTS) OBJECTS.fx(k,a,b); break;
       case 'stick': window.OBJECTS&&OBJECTS.fx(k,a,b); break;
+      case 'wear': case 'unwear': window.OBJECTS&&OBJECTS.fx(k,a,b,animate); break;
       case 'clock': { const h=bgL.querySelector('#acH'), m=bgL.querySelector('#acM'), H=+a||0, M=+b||0; if(h) h.style.transform='rotate('+((H%12)*30+M*.5)+'deg)'; if(m) m.style.transform='rotate('+(M*6)+'deg)'; if(animate) sfx('tick'); } break;
       case 'ball': if(animate) ballArc(a.split(';').map(p=>p.split(',').map(Number))); break;
       case 'swish': { const n=bgL.querySelector('.net'); if(n){ n.classList.remove('swishing'); void n.getBoundingClientRect(); n.classList.add('swishing'); } if(animate) sfx('swish'); } break;
