@@ -304,6 +304,9 @@
 /* skip indicator for the arrow keys */
 .seek-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);z-index:9;background:rgba(27,27,27,.78);color:#fff;font-family:"Marker Felt",cursive;font-size:clamp(16px,2.4vw,28px);padding:8px 18px;border-radius:999px;border:3px solid var(--yellow);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
 .seek-hint.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+/* S3E4 snow day: falling snow */
+.amb-snow{animation:asnow 7s linear infinite}
+@keyframes asnow{0%{transform:translate(0,0)}25%{transform:translate(18px,190px)}50%{transform:translate(-10px,380px)}75%{transform:translate(16px,570px)}100%{transform:translate(0,760px)}}
 </style>
 <style>
 :root{--cream:#fbf1dc;--ink:#1b1b1b;--orange:#ff5a1f;--yellow:#ffd21f;--teal:#1aa39a;--paper:#fffaf0;--pink:#ff4fa0}
@@ -685,6 +688,14 @@ const CHARS = {
   V:{name:'Ruben', skin:SKIN.light, hair:'shaggy', hc:'#4a2e1a', top:'hoodie', shirt:'#4a3a8a', pants:'#2a2a2a', shoes:'#e8202a', console:true, bags:true, s:0.97},
   RM:{name:'MONI', robot:true, shirt:'#9aa8b8', s:1.05},
   EN:{name:'Enno', skin:SKIN.tan, hair:'bowl', hc:'#2a1a10', top:'sweater', shirt:'#d8a33a', pants:'#4a4a5a', shoes:'#5a3a22', sqglasses:true, calc:true, pencilear:true, s:0.9},
+  // Season 3: DOGSNOSE, the viral girl pop group (original). Matching paw tees, floppy dog-ear headbands, a painted dog nose.
+  DA:{name:'Noor', skin:SKIN.med, hair:'long', front:'middle', hc:'#2a1610', top:'tee', shirt:'#ff4fa0', text:'🐾', pants:'#26262e', shoes:'#fff', lashes:true, dogears:'#6a4228', dognose:true, s:0.94},
+  DB:{name:'Bibi', skin:SKIN.light, hair:'ponytail', hc:'#e8c050', top:'tee', shirt:'#7fd1ff', text:'🐾', pants:'#26262e', shoes:'#ff4fa0', lashes:true, dogears:'#f2e6c0', dognose:true, s:0.9},
+  DC:{name:'Kiki', skin:SKIN.brown, hair:'bob', hc:'#3a2a6a', top:'tee', shirt:'#b6f07a', text:'🐾', pants:'#26262e', shoes:'#111', lashes:true, dogears:'#1b1b1b', dognose:true, s:0.92},
+  // Season 3 Episode 3: the actors of Roma Parva. They take it very seriously. Costumes are built in (bodyWear/headWear).
+  RX:{name:'Gerald', skin:SKIN.light, hair:'bald', hc:'#bbb', top:'tee', shirt:'#f4efe2', pants:SKIN.light, shoes:'#8a5a3a', bodyWear:['togapurple'], s:1.08},
+  RS:{name:'Brutus', skin:SKIN.tan, hair:'short', hc:'#3a3a3a', top:'tee', shirt:'#f4efe2', pants:SKIN.tan, shoes:'#8a5a3a', bodyWear:['togastripe'], s:1.04},
+  RL:{name:'Lucius', skin:SKIN.brown, hair:'buzz', hc:'#111', top:'tee', shirt:'#b3202a', pants:SKIN.brown, shoes:'#6a4228', bodyWear:['armor'], headWear:['romanhelmet'], s:1.14},
 };
 
 // colour helpers
@@ -811,6 +822,11 @@ function charSVG(id, opts={}){
   if(c.hold==="marshmallow") heldR+=`<path d="M70,-66 L118,-150" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><rect x="104" y="-170" width="22" height="18" rx="7" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5" transform="rotate(-30 115 -161)"/>`;
   if(c.hold==="jacket") heldR+=`<g transform="translate(96,-110)"><path d="M-24,-30 H30 V64 H-24 Z" fill="#26262c" stroke="#1b1b1b" stroke-width="3"/>${[['#e8a548',-18,-18],['#7fd1ff',6,-20],['#ffd21f',-16,8],['#8fd07a',8,10],['#e8202a',-16,34],['#fffaf0',8,36]].map(([col,x,y])=>`<rect x="${x}" y="${y}" width="18" height="18" rx="3" fill="${col}" stroke="#1b1b1b" stroke-width="2"/>`).join('')}</g>`;
   if(c.hold==="clipboard") heldR+=`<g transform="rotate(-14 74 -80)"><rect x="54" y="-118" width="46" height="62" rx="4" fill="#c8864a" stroke="#1b1b1b" stroke-width="2.5"/><rect x="60" y="-110" width="34" height="46" fill="#fffaf0"/><rect x="66" y="-124" width="22" height="10" rx="3" fill="#8a8f99" stroke="#1b1b1b" stroke-width="2"/><path d="M64,-100 h26 M64,-92 h20 M64,-84 h24 M64,-76 h16" stroke="#1f56b0" stroke-width="2"/><rect x="62" y="-70" width="30" height="8" fill="#ff4fa0"/></g>`;
+  if(c.hold==="mic") heldR+=`<g transform="rotate(-28 74 -84)"><rect x="68" y="-104" width="12" height="44" rx="5" fill="#26262e" stroke="#1b1b1b" stroke-width="2.5"/><circle cx="74" cy="-112" r="13" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="3"/><path d="M64,-114 H84 M66,-108 H82 M66,-118 H82" stroke="#8a8f99" stroke-width="1.5"/><rect x="68" y="-96" width="12" height="5" fill="#ff4fa0"/></g>`;
+  if(c.hold==="dagger") heldR+=`<g transform="rotate(-50 76 -84)"><rect x="70" y="-96" width="12" height="26" rx="3" fill="#7a4a2a" stroke="#1b1b1b" stroke-width="2.5"/><rect x="62" y="-100" width="28" height="7" rx="3" fill="#ffd21f" stroke="#1b1b1b" stroke-width="2"/><path d="M70,-100 Q66,-140 76,-158 Q86,-140 82,-100 Z" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="2.5"/><text x="76" y="-118" text-anchor="middle" font-family="Marker Felt,cursive" font-size="7" fill="#e8202a" transform="rotate(90 76 -118)">RUBBER</text></g>`;
+  if(c.hold==="grape") heldR+=`<g transform="translate(80,-86)">${[[0,0],[-7,-8],[7,-8],[0,-14],[-5,8],[5,8],[0,16]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="6" fill="#7b2fa8" stroke="#1b1b1b" stroke-width="2"/>`).join('')}<path d="M0,-20 L4,-28" stroke="#5a3a22" stroke-width="3"/></g>`;
+  if(c.hold==="sled") extras+=`<g transform="translate(0,12)"><path d="M-86,-4 H70 Q96,-4 96,-30" stroke="#1b1b1b" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-80,-24 H76 Q84,-24 84,-16 V-10 H-80 Z" fill="#e8202a" stroke="#1b1b1b" stroke-width="3"/><path d="M-60,-10 V-4 M40,-10 V-4" stroke="#1b1b1b" stroke-width="4"/></g>`;
+  if(c.hold==="tray") extras+=`<g transform="translate(0,10)"><rect x="-74" y="-16" width="148" height="16" rx="6" fill="#ff8a3a" stroke="#1b1b1b" stroke-width="3"/><path d="M-60,-8 H60" stroke="#ffb27a" stroke-width="3"/><text x="0" y="-4" text-anchor="middle" font-family="Impact,sans-serif" font-size="8" fill="#7a3a10">CAFETERIA</text></g>`;
   if(c.hold==="glove") heldL+=`<path d="M-88,-84 Q-96,-62 -80,-46 Q-64,-38 -52,-48 Q-44,-60 -50,-80 L-56,-92 L-62,-80 L-66,-96 L-72,-82 L-78,-96 L-82,-80 Z" fill="#a8642a" stroke="#1b1b1b" stroke-width="2.5"/><path d="M-80,-62 Q-68,-54 -58,-62" stroke="#e8c890" stroke-width="2.5" fill="none"/>`;
   if(c.hold==="ball") heldR+=`<circle cx="76" cy="-82" r="20" fill="#f29e1b" stroke="#1b1b1b" stroke-width="3"/><path d="M56,-82 H96 M76,-102 V-62 M62,-96 Q76,-82 62,-68 M90,-96 Q76,-82 90,-68" stroke="#1b1b1b" stroke-width="2" fill="none"/>`;
   if(c.hold==="cards") heldR+=`<g transform="rotate(8 76 -80)"><rect x="58" y="-104" width="40" height="28" rx="3" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5"/><rect x="62" y="-100" width="40" height="28" rx="3" fill="#ffd21f" stroke="#1b1b1b" stroke-width="2.5"/><text x="82" y="-80" text-anchor="middle" font-family="Impact,sans-serif" font-size="14" fill="#1b1b1b">?</text></g>`;
@@ -877,13 +893,15 @@ function charSVG(id, opts={}){
   let acc='';
   if(c.headband) acc+=`<path d="M-60,-212 Q0,${c.hair==='long'?-262:-252} 60,-212" stroke="#1b1b1b" stroke-width="12" fill="none"/><path d="M-60,-212 Q0,${c.hair==='long'?-262:-252} 60,-212" stroke="${c.headband}" stroke-width="7" fill="none"/>`;
   if(c.hairclip) acc+=`<g transform="translate(40,-226) rotate(20)"><path d="M0,0 l10,-8 l0,16 Z M0,0 l-10,-8 l0,16 Z" fill="${c.hairclip}" stroke="#1b1b1b" stroke-width="2"/><circle r="3.5" fill="#fff" stroke="#1b1b1b" stroke-width="1.5"/></g>`;
+  if(c.dogears) acc+=`<path d="M-60,-214 Q0,${c.hair==='long'?-264:-254} 60,-214" stroke="#1b1b1b" stroke-width="9" fill="none"/><path d="M-60,-214 Q0,${c.hair==='long'?-264:-254} 60,-214" stroke="#ff4fa0" stroke-width="5" fill="none"/>${[-1,1].map(k=>`<path class="dogear" d="M${k*52},-236 Q${k*90},-240 ${k*86},-190 Q${k*82},-156 ${k*66},-160 Q${k*60},-196 ${k*48},-226 Z" fill="${c.dogears}" stroke="#1b1b1b" stroke-width="3.5" stroke-linejoin="round"/><path d="M${k*58},-224 Q${k*76},-206 ${k*72},-176" stroke="${shade(c.dogears,.3)}" stroke-width="4" fill="none" stroke-linecap="round" opacity=".6"/>`).join('')}`;
+  if(c.dognose) acc+=`<path d="M-11,-178 Q0,-184 11,-178 Q12,-170 0,-164 Q-12,-170 -11,-178 Z" fill="#1b1b1b"/><ellipse cx="-4" cy="-177" rx="3.5" ry="2" fill="#fff" opacity=".7"/><g fill="#1b1b1b">${[-1,1].map(k=>`<circle cx="${k*22}" cy="-168" r="2"/><circle cx="${k*29}" cy="-164" r="2"/><circle cx="${k*22}" cy="-160" r="2"/>`).join('')}</g>`;
   if(c.shades) acc+=`<g transform="translate(0,-238)"><rect x="-40" y="-9" width="34" height="18" rx="8" fill="#1b1b1b"/><rect x="6" y="-9" width="34" height="18" rx="8" fill="#1b1b1b"/><path d="M-6,-2 H6" stroke="#1b1b1b" stroke-width="4"/><path d="M-34,-4 l8,-2 M12,-4 l8,-2" stroke="#fff" stroke-width="2.5" opacity=".6"/></g>`;
   const FP=window.FACE_PARTS?FACE_PARTS(id,c,sk):null;
   return `<g class="char ex-${opts.ex||'n'}" data-id="${id}" transform="translate(${opts.x ?? 0},${opts.y ?? 0}) scale(${c.s*flip},${c.s})">
     <ellipse cx="0" cy="4" rx="66" ry="10" fill="rgba(0,0,0,.2)"/>
-    <g class="bod">${back}${bpack}${neck}${armSVG(c,'L',heldL)}${bodySVG(c,id,flip,opts)}${armSVG(c,'R',heldR)}${extras}
+    <g class="bod">${back}${bpack}${neck}${armSVG(c,'L',heldL)}${bodySVG(c,id,flip,opts)}${armSVG(c,'R',heldR)}${extras}${(c.bodyWear||[]).map(n=>window.OBJECTS&&OBJECTS.W[n]?OBJECTS.W[n].svg:'').join('')}
     <g class="head">${ears}<ellipse cx="0" cy="${headCy}" rx="58" ry="${headRy}" fill="${sk}" ${outline}/>${headShade}
-    ${face}${c.hair!=='long'?hairSVG(c):longFront}${acc}${FP?FP.eyes:eyes}${lashes}${glasses}${sqglasses}${FP?FP.brow:brow}${must}${FP?FP.mouth:mouth}${hp}${pencilear}</g>${ice}</g>
+    ${face}${c.hair!=='long'?hairSVG(c):longFront}${acc}${FP?FP.eyes:eyes}${lashes}${glasses}${sqglasses}${FP?FP.brow:brow}${must}${FP?FP.mouth:mouth}${hp}${pencilear}${(c.headWear||[]).map(n=>window.OBJECTS&&OBJECTS.W[n]?OBJECTS.W[n].svg:'').join('')}</g>${ice}</g>
   </g>`;
 }
 
@@ -1074,6 +1092,12 @@ const F={
   H:{eye:'half',brow:[4,'flat'],m:{n:'n2',h:'h1',a:'a3',o:'o3',sad:'s4',s:'m1',c:'c4',l:'l4'},e:{a:'vein',o:'drop',c:'dots',sad:'tear'}},
   V:{eye:'small',brow:[4,'n'],m:{n:'n3',h:'h7',a:'a1',o:'o2',sad:'s2',s:'m3',c:'c1',l:'l2'},e:{a:'puff',o:'bang',c:'q',sad:'stream',h:'sparkle'}},
   EN:{eye:'small',brow:[4,'raised'],m:{n:'n4',h:'h2',a:'a5',o:'o5',sad:'s1',s:'m4',c:'c3',l:'l3'},e:{a:'vein',o:'bang',c:'dots',sad:'tear',h:'sparkle',s:'shine'}},
+  DA:{eye:'sparkle',brow:[4,'arch'],m:{n:'n3',h:'h6',a:'a3',o:'o3',sad:'s4',s:'m1',c:'c3',l:'l2'},e:{a:'vein',o:'drop',c:'q',sad:'tear',h:'star',s:'shine'}},
+  DB:{eye:'big',brow:[3.5,'raised'],m:{n:'n4',h:'h5',a:'a3',o:'o1',sad:'s3',s:'m3',c:'c2',l:'l1'},e:{a:'puff',o:'bang',c:'qq',sad:'stream',h:'heart',l:'joy'}},
+  DC:{eye:'half',brow:[3.5,'flat'],m:{n:'n2',h:'h7',a:'a3',o:'o3',sad:'s4',s:'m4',c:'c4',l:'l4'},e:{a:'vein',o:'drop',c:'dots',sad:'tear',h:'note'}},
+  RX:{eye:'half',brow:[7,'arch'],m:{n:'n2',h:'h2',a:'a4',o:'o4',sad:'s2',s:'m4',c:'c4',l:'l3'},e:{a:'vein',o:'drop',c:'q',sad:'stream',s:'sparkle'}},
+  RS:{eye:'narrow',brow:[7,'arch'],m:{n:'n2',h:'h3',a:'a2',o:'o3',sad:'s4',s:'m1',c:'c1',l:'l3'},e:{a:'vein',o:'drop',c:'dots',sad:'stream',s:'shine'}},
+  RL:{eye:'narrow',brow:[9,'thick'],m:{n:'n2',h:'h1',a:'a1',o:'o4',sad:'s3',s:'m2',c:'c4',l:'l1'},e:{a:'steam',o:'bang',c:'q',sad:'stream'}},
 };
 
 // ---------- eyes ----------
@@ -1735,6 +1759,155 @@ Object.assign(PROPS, {
   meter0: meter(0), meter600: meter(600), meter1400: meter(1400), meter1990: meter(1990), meter2000: meter(2000),
 });
 BG.courtyardstorm = BG.courtyardnight + `<rect width="1280" height="720" fill="#05081a" opacity=".25"/>`;
+;
+/* ===== backgrounds17.js ===== */
+// Season 3 Episode 1 assets: the SIEBAU scoreboard (a whiteboard of tally marks) in three stages of the day. Original design.
+const siebauBoard=(rows)=>{ const tally=n=>{ let s=''; for(let i=0;i<n;i++){ const g=Math.floor(i/5), k=i%5, x=g*34+k*6; s+= k===4?`<path d="M${g*34-3},16 L${g*34+27},2" stroke="#e8202a" stroke-width="3"/>`:`<path d="M${x},0 V18" stroke="#1b1b1b" stroke-width="3"/>`; } return s; };
+  return `<g class="prop siebauboard"><g transform="translate(0,-300)"><path d="M-150,300 L-130,60 M150,300 L130,60" stroke="#8a8f99" stroke-width="8"/>
+  <rect x="-180" y="-140" width="360" height="220" rx="8" fill="#fbfbf6" stroke="#8a8f99" stroke-width="10"/>
+  <text y="-104" text-anchor="middle" font-family="Impact,sans-serif" font-size="28" fill="#e8202a" letter-spacing="2">SIEBAU!</text>
+  <text x="150" y="-104" text-anchor="end" font-family="Marker Felt,cursive" font-size="13" fill="#1f56b0">(official)</text>
+  ${rows.map(([name,n],i)=>`<text x="-160" y="${-66+i*30}" font-family="Marker Felt,cursive" font-size="19" fill="#1f56b0">${name}</text><g transform="translate(-50,${-82+i*30})">${tally(n)}</g>`).join('')}</g></g>`; };
+Object.assign(PROPS, {
+  siebau1: siebauBoard([['Chemmy',2],['Daniel',0],['Nathan',1],['Fyon',0],['Josh',1]]),
+  siebau2: siebauBoard([['Chemmy',7],['Daniel',1],['Nathan',4],['Fyon',3],['Josh',6]]),
+  siebau3: siebauBoard([['Chemmy',13],['Daniel',2],['Nathan',9],['Fyon',8],['Josh',11]]),
+});
+;
+/* ===== backgrounds18.js ===== */
+// Season 3 Episode 2 assets: DOGSNOSE (an original pop group). Poster, misprinted merch table, Mr. Hare's NO BOOPING sign.
+(() => {
+const K='#1b1b1b';
+const ears=(x,col)=>`<g transform="translate(${x},0)"><circle cy="-6" r="22" fill="#fbe0c8" stroke="${K}" stroke-width="3"/><path d="M-18,-22 Q-38,-24 -36,4 Q-34,20 -26,18 Q-24,-4 -14,-18 Z M18,-22 Q38,-24 36,4 Q34,20 26,18 Q24,-4 14,-18 Z" fill="${col}" stroke="${K}" stroke-width="3"/><path d="M-5,-4 Q0,-7 5,-4 Q5,0 0,3 Q-5,0 -5,-4 Z" fill="${K}"/></g>`;
+Object.assign(PROPS, {
+  dogsnoseposter:`<g class="prop dogsnoseposter"><g transform="translate(0,-330)">
+    <rect x="-120" y="-150" width="240" height="300" rx="6" fill="#ffd8ea" stroke="${K}" stroke-width="5"/>
+    <rect x="-108" y="-138" width="216" height="276" fill="none" stroke="#ff4fa0" stroke-width="3" stroke-dasharray="10 6"/>
+    <text y="-96" text-anchor="middle" font-family="Impact,sans-serif" font-size="46" fill="#ff4fa0" stroke="${K}" stroke-width="2" paint-order="stroke" letter-spacing="1">DOGSNOSE</text>
+    ${ears(-62,'#6a4228')}${ears(0,'#f2e6c0')}${ears(62,'#1b1b1b')}
+    <text y="64" text-anchor="middle" font-family="Marker Felt,cursive" font-size="20" fill="${K}">“Sniff Sniff (Boop Boop)”</text>
+    <text y="96" text-anchor="middle" font-family="Marker Felt,cursive" font-size="16" fill="#1f56b0">2,000,000 views overnight</text>
+    <text y="124" text-anchor="middle" font-size="18">🐾 🐾 🐾</text></g></g>`,
+  merchtable:`<g class="prop merchtable"><rect x="-130" y="-96" width="260" height="16" rx="3" fill="#8a5a3a" stroke="${K}" stroke-width="3.5"/><path d="M-116,-80 V0 M116,-80 V0" stroke="${K}" stroke-width="7"/>
+    ${[-80,-20,40].map((x,i)=>`<g transform="translate(${x},-${110+i%2*6})"><rect x="-26" y="-14" width="52" height="${14+i%2*6}" fill="#fffaf0" stroke="${K}" stroke-width="2.5"/><text y="-3" text-anchor="middle" font-family="Impact,sans-serif" font-size="9" fill="#ff4fa0">DOGNOSE</text></g>`).join('')}
+    <g transform="translate(96,-150)"><path d="M0,40 V-6" stroke="${K}" stroke-width="4"/><rect x="-44" y="-40" width="88" height="40" rx="4" fill="#ffd21f" stroke="${K}" stroke-width="3"/><text y="-24" text-anchor="middle" font-family="Marker Felt,cursive" font-size="12" fill="${K}">OFFICIAL*</text><text y="-8" text-anchor="middle" font-family="Impact,sans-serif" font-size="14" fill="#e8202a">€15</text></g>
+    <text x="-60" y="-28" font-family="Marker Felt,cursive" font-size="11" fill="#fffaf0">*not official</text></g>`,
+  noboop:`<g class="prop noboop"><g transform="translate(0,-300)"><path d="M0,300 V60" stroke="#8a8f99" stroke-width="8"/>
+    <rect x="-110" y="-60" width="220" height="120" rx="8" fill="#fffaf0" stroke="${K}" stroke-width="5"/>
+    <text y="-22" text-anchor="middle" font-family="Impact,sans-serif" font-size="30" fill="#e8202a">NO BOOPING</text>
+    <g transform="translate(0,18)"><circle r="22" fill="none" stroke="#e8202a" stroke-width="6"/><path d="M-15,-15 L15,15" stroke="#e8202a" stroke-width="6"/><text y="6" text-anchor="middle" font-size="16">🐾</text></g>
+    <text y="52" text-anchor="middle" font-family="Marker Felt,cursive" font-size="12" fill="${K}">by order of the principal</text></g></g>`,
+});
+})();
+;
+/* ===== backgrounds19.js ===== */
+// Season 3 Episode 3 locations: the school bus, Roma Parva (a recreated Roman village, built in 1997) and its forum. Original designs.
+(() => {
+const K='#1b1b1b';
+const cloud=(x,y,r)=>`<g fill="#fff" stroke="${K}" stroke-width="3"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r*.42}"/><ellipse cx="${x-r*.45}" cy="${y+4}" rx="${r*.5}" ry="${r*.3}"/><ellipse cx="${x+r*.5}" cy="${y+6}" rx="${r*.45}" ry="${r*.28}"/></g>`;
+const cypress=(x,y,h)=>`<g transform="translate(${x},${y})"><rect x="-5" y="-14" width="10" height="16" fill="#6a4228" stroke="${K}" stroke-width="2.5"/><path d="M0,${-h} Q26,${-h*.55} 18,-12 Q0,-4 -18,-12 Q-26,${-h*.55} 0,${-h} Z" fill="#2f6b3a" stroke="${K}" stroke-width="3.5"/><path d="M-4,${-h*.8} Q8,${-h*.5} 4,-20" stroke="#4a8a4a" stroke-width="4" fill="none" opacity=".7"/></g>`;
+const column=(x,y,h,w=34)=>`<g transform="translate(${x},${y})"><rect x="${-w/2-8}" y="${-h-16}" width="${w+16}" height="16" fill="#f4ecd8" stroke="${K}" stroke-width="3"/><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" fill="#efe6cf" stroke="${K}" stroke-width="3"/>${[-w/4,0,w/4].map(d=>`<path d="M${d},${-h+6} V-6" stroke="#cfc3a4" stroke-width="3"/>`).join('')}<rect x="${-w/2-8}" y="-8" width="${w+16}" height="10" fill="#f4ecd8" stroke="${K}" stroke-width="3"/></g>`;
+const house=(x,y,w,h,col)=>`<g transform="translate(${x},${y})"><rect x="0" y="${-h}" width="${w}" height="${h}" fill="${col}" stroke="${K}" stroke-width="4"/><path d="M-16,${-h} L${w/2},${-h-54} L${w+16},${-h} Z" fill="#c8552e" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>${Array.from({length:Math.floor(w/26)},(_,i)=>`<path d="M${i*26+6},${-h-4} q6,-10 12,0" stroke="#9a3a1a" stroke-width="3" fill="none"/>`).join('')}<rect x="${w/2-22}" y="-74" width="44" height="74" rx="20" fill="#5a3a22" stroke="${K}" stroke-width="3"/><rect x="18" y="${-h+26}" width="34" height="30" fill="#3a2a1a" stroke="${K}" stroke-width="3"/></g>`;
+Object.assign(BG, {
+  bus:`<defs>${lg('busk',[[0,'#8fd0f5'],[1,'#dff3ff']])}</defs>
+    <rect width="1280" height="720" fill="#f2c230"/>
+    <rect x="40" y="90" width="1200" height="250" fill="url(#busk)" stroke="${K}" stroke-width="5"/>
+    ${cloud(260,150,50)}${cloud(780,130,40)}${cloud(1080,170,46)}
+    <path d="M40,300 Q300,240 560,290 Q860,230 1240,280 V340 H40 Z" fill="#7cc26a" stroke="${K}" stroke-width="3"/>
+    ${[200,640,980].map(x=>cypress(x,300,70)).join('')}
+    ${[40,340,640,940,1240].map(x=>`<rect x="${x-12}" y="86" width="24" height="258" fill="#e0b020" stroke="${K}" stroke-width="4"/>`).join('')}
+    <rect y="0" width="1280" height="86" fill="#e8b828"/><path d="M0,86 H1280" stroke="${K}" stroke-width="4"/>${[120,420,720,1020].map(x=>`<rect x="${x}" y="30" width="140" height="22" rx="10" fill="#fffbe0" stroke="${K}" stroke-width="3"/>`).join('')}
+    ${[[110,'#2f6b5e'],[430,'#2f6b5e'],[760,'#2f6b5e'],[1090,'#2f6b5e']].map(([x,c])=>`<g transform="translate(${x},560)"><rect x="-90" y="-210" width="180" height="150" rx="22" fill="${c}" stroke="${K}" stroke-width="4"/><rect x="-80" y="-200" width="160" height="20" rx="8" fill="#3f8a7a"/><rect x="-100" y="-70" width="200" height="40" rx="10" fill="#26564c" stroke="${K}" stroke-width="4"/></g>`).join('')}
+    <rect y="560" width="1280" height="160" fill="#4a4a52"/><path d="M0,560 H1280" stroke="${K}" stroke-width="4"/><path d="M640,560 V720" stroke="#6a6a72" stroke-width="40"/>${Array.from({length:12},(_,i)=>`<path d="M${i*110},600 h50" stroke="#5a5a62" stroke-width="5"/>`).join('')}`,
+  romanvillage:`<defs>${lg('rvsky',[[0,'#7ec4f0'],[1,'#fbe6c0']])}${lg('rvpave',[[0,'#d8c49a'],[1,'#c4ac80']])}</defs>
+    <rect width="1280" height="720" fill="url(#rvsky)"/><circle cx="1120" cy="100" r="44" fill="#fff3a0" stroke="${K}" stroke-width="3"/>
+    ${cloud(300,90,52)}${cloud(720,140,40)}
+    <path d="M0,360 Q240,300 480,340 Q760,290 1000,330 Q1150,310 1280,330 V560 H0 Z" fill="#9ccc6a" stroke="${K}" stroke-width="3"/>
+    <g transform="translate(1010,300)"><rect x="0" y="-60" width="200" height="60" fill="#3a5a9a" stroke="${K}" stroke-width="3"/><text x="100" y="-24" text-anchor="middle" font-family="Impact,sans-serif" font-size="22" fill="#ffd21f">MEGA MEUBEL</text></g>
+    ${cypress(80,470,170)}${cypress(1220,470,190)}
+    ${house(150,470,190,170,'#f2d8a8')}${house(470,470,220,190,'#f0c890')}${house(830,470,180,160,'#f2d8a8')}
+    ${column(420,470,150)}${column(730,470,150)}
+    <g transform="translate(1080,380)"><path d="M0,90 V30" stroke="#6a4228" stroke-width="7"/><rect x="-96" y="-44" width="192" height="76" rx="6" fill="#f4ecd8" stroke="${K}" stroke-width="4"/><text y="-12" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="24" fill="#8a2a1a" letter-spacing="3">ROMA PARVA</text><text y="8" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="${K}">A Real Roman Village*</text><text y="24" text-anchor="middle" font-family="Georgia,serif" font-size="10" fill="#5a5a5a">*since 1997</text></g>
+    <g transform="translate(350,520)"><rect x="-22" y="-10" width="44" height="40" fill="#cfc3a4" stroke="${K}" stroke-width="3"/><circle cy="-26" r="24" fill="#fffaf0" stroke="${K}" stroke-width="3"/><path d="M0,-26 V-42 M0,-26 L12,-20" stroke="${K}" stroke-width="3"/><text y="22" text-anchor="middle" font-family="Georgia,serif" font-size="9" fill="${K}">SUNDIAL</text></g>
+    <rect y="560" width="1280" height="160" fill="url(#rvpave)"/><path d="M0,560 H1280" stroke="${K}" stroke-width="4"/>${Array.from({length:60},(_,i)=>`<ellipse cx="${(i%15)*90+((i/15|0)%2)*45+20}" cy="${590+(i/15|0)*36}" rx="38" ry="12" fill="none" stroke="#a8906a" stroke-width="3"/>`).join('')}`,
+  forum:`<defs>${lg('fosky',[[0,'#7ec4f0'],[1,'#fbe6c0']])}${lg('fomarble',[[0,'#efe6cf'],[1,'#d8ccb0']])}</defs>
+    <rect width="1280" height="720" fill="url(#fosky)"/>${cloud(200,100,48)}${cloud(1080,80,56)}
+    <path d="M250,190 L640,70 L1030,190 Z" fill="#f4ecd8" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="M330,180 L640,92 L950,180 Z" fill="#e8dcc0" stroke="${K}" stroke-width="3"/>
+    <text x="640" y="168" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="30" fill="#8a2a1a" letter-spacing="6">S·P·Q·P</text>
+    <rect x="230" y="190" width="820" height="26" fill="#f4ecd8" stroke="${K}" stroke-width="4"/>
+    ${[280,400,520,760,880,1000].map(x=>column(x,480,260,44)).join('')}
+    <rect x="560" y="220" width="160" height="260" fill="#5a3a22" stroke="${K}" stroke-width="4"/><path d="M640,220 V480" stroke="${K}" stroke-width="3"/>
+    ${[[0,'#e8202a'],[1,'#6a2a8a']].map(([i,c])=>`<g transform="translate(${i?1160:120},230)"><path d="M0,0 V250" stroke="#8a5a1a" stroke-width="6"/><path d="M0,10 H60 V130 L30,110 L0,130 Z" fill="${c}" stroke="${K}" stroke-width="3"/><text x="30" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#ffd21f">SPQP</text></g>`).join('')}
+    ${[0,1,2].map(i=>`<rect x="${200-i*40}" y="${480+i*27}" width="${880+i*80}" height="27" fill="#efe6cf" stroke="${K}" stroke-width="3"/>`).join('')}
+    <rect y="560" width="1280" height="160" fill="url(#fomarble)"/><path d="M0,560 H1280" stroke="${K}" stroke-width="4"/>${Array.from({length:8},(_,i)=>`<path d="M${i*180},560 L${i*180-80},720" stroke="#c4b490" stroke-width="3"/>`).join('')}<path d="M0,640 H1280" stroke="#c4b490" stroke-width="3"/>`,
+});
+BG.forumnight = BG.forum + `<rect width="1280" height="720" fill="#0a1030" opacity=".55"/>`;
+Object.assign(PROPS, {
+  throne:`<g class="prop throne"><path d="M-70,-300 Q-70,-340 0,-344 Q70,-340 70,-300 L70,-80 L-70,-80 Z" fill="#ffd21f" stroke="${K}" stroke-width="5"/><path d="M-50,-290 Q0,-320 50,-290 V-110 H-50 Z" fill="#6a2a8a" stroke="${K}" stroke-width="3"/><rect x="-96" y="-120" width="192" height="40" rx="8" fill="#e8b020" stroke="${K}" stroke-width="4"/><path d="M-86,-80 V0 M86,-80 V0" stroke="${K}" stroke-width="10"/><path d="M-86,-80 V0 M86,-80 V0" stroke="#e8b020" stroke-width="5"/><circle cy="-318" r="9" fill="#e8202a" stroke="${K}" stroke-width="3"/></g>`,
+  breadstall:`<g class="prop breadstall"><path d="M-130,-260 H130 L150,-210 H-150 Z" fill="#e8202a" stroke="${K}" stroke-width="4" stroke-linejoin="round"/>${[-110,-66,-22,22,66,110].map((x,i)=>`<path d="M${x-22},-210 Q${x},-190 ${x+22},-210" fill="${i%2?'#e8202a':'#fffaf0'}" stroke="${K}" stroke-width="3"/>`).join('')}<path d="M-120,-210 V0 M120,-210 V0" stroke="#6a4228" stroke-width="9"/><rect x="-136" y="-110" width="272" height="30" fill="#8a5a3a" stroke="${K}" stroke-width="4"/><rect x="-130" y="-80" width="260" height="80" fill="#a8743a" stroke="${K}" stroke-width="4"/>${[-90,-40,10,60].map(x=>`<ellipse cx="${x+15}" cy="-122" rx="22" ry="13" fill="#d89a4a" stroke="${K}" stroke-width="3"/><path d="M${x+5},-128 l6,8 M${x+15},-130 l6,8" stroke="#a8641a" stroke-width="2.5"/>`).join('')}<g transform="translate(0,-50)"><rect x="-70" y="-16" width="140" height="32" rx="4" fill="#fffaf0" stroke="${K}" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Marker Felt,cursive" font-size="15" fill="${K}">PANIS · 5 denarii</text></g></g>`,
+  coldbath:`<g class="prop coldbath"><rect x="-170" y="-120" width="340" height="120" rx="10" fill="#efe6cf" stroke="${K}" stroke-width="5"/><rect x="-154" y="-118" width="308" height="30" fill="#9fdcf5" stroke="${K}" stroke-width="3"/><path d="M-140,-104 q14,-8 28,0 t28,0 M30,-104 q14,-8 28,0 t28,0" stroke="#fff" stroke-width="3" fill="none"/>${[-110,-50,10,70,130].map(x=>`<text x="${x}" y="-130" font-size="18" fill="#bfe8ff">❄</text>`).join('')}<g transform="translate(0,-60)"><rect x="-90" y="-14" width="180" height="28" rx="4" fill="#fffaf0" stroke="${K}" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#1f56b0">FRIGIDARIUM · 2°C</text></g></g>`,
+});
+FRONT_PROPS.push('coldbath');
+})();
+;
+/* ===== backgrounds20.js ===== */
+// Season 3 Episode 4 locations: Wombat Valley under 31 cm of snow. A snowy street, the hill behind the school, and the hill at night. Original designs.
+(() => {
+const K='#1b1b1b';
+const pine=(x,y,h)=>`<g transform="translate(${x},${y})"><rect x="-7" y="-16" width="14" height="18" fill="#6a4228" stroke="${K}" stroke-width="2.5"/>${[0,1,2].map(i=>{const w=h*(.5-i*.12), t=-h+i*h*.26, b=-16-i*h*.22; return `<path d="M0,${t} L${w},${b} L${-w},${b} Z" fill="#2f6b4a" stroke="${K}" stroke-width="3" stroke-linejoin="round"/><path d="M0,${t} L${w*.45},${t+(b-t)*.45} Q0,${t+(b-t)*.55} ${-w*.45},${t+(b-t)*.45} Z" fill="#fff"/>`;}).reverse().join('')}</g>`;
+const snowhouse=(x,y,w,h,col,door)=>`<g transform="translate(${x},${y})"><rect x="0" y="${-h}" width="${w}" height="${h}" fill="${col}" stroke="${K}" stroke-width="4"/><path d="M-20,${-h} L${w/2},${-h-70} L${w+20},${-h} Z" fill="#7a3a2a" stroke="${K}" stroke-width="4" stroke-linejoin="round"/><path d="M-22,${-h+2} L${w/2},${-h-72} L${w+22},${-h+2} Q${w*.75},${-h-30} ${w/2},${-h-48} Q${w*.25},${-h-24} -22,${-h+2} Z" fill="#fff" stroke="${K}" stroke-width="3"/><rect x="${w-50}" y="${-h-80}" width="22" height="40" fill="#8a4a3a" stroke="${K}" stroke-width="3"/><ellipse cx="${w-39}" cy="${-h-82}" rx="15" ry="6" fill="#fff" stroke="${K}" stroke-width="2"/>${[[18,-h+30],[w-62,-h+30]].map(([wx,wy])=>`<rect x="${wx}" y="${wy}" width="44" height="40" fill="#ffe9a0" stroke="${K}" stroke-width="3"/><path d="M${wx+22},${wy} V${wy+40} M${wx},${wy+20} H${wx+44}" stroke="${K}" stroke-width="2.5"/><path d="M${wx-4},${wy} h52" stroke="#fff" stroke-width="7" stroke-linecap="round"/>`).join('')}<rect x="${w/2-20}" y="-70" width="40" height="70" fill="${door}" stroke="${K}" stroke-width="3"/><circle cx="${w/2+10}" cy="-34" r="3.5" fill="#ffd21f"/></g>`;
+const snowground=(sky1,sky2,id)=>`<defs>${lg(id,[[0,sky1],[1,sky2]])}</defs><rect width="1280" height="720" fill="url(#${id})"/>`;
+const ground=`<path d="M0,548 Q160,530 320,546 Q500,560 700,540 Q900,528 1080,546 Q1200,556 1280,540 V720 H0 Z" fill="#fbfdff" stroke="${K}" stroke-width="4"/>${Array.from({length:10},(_,i)=>`<path d="M${i*140+20},${600+(i%3)*30} q40,-10 80,0" stroke="#cfe2f2" stroke-width="5" fill="none" stroke-linecap="round"/>`).join('')}`;
+Object.assign(BG, {
+  snowstreet:`${snowground('#b8cfe4','#eef4fa','sssky')}
+    <path d="M0,330 Q320,290 640,320 Q960,280 1280,320 V560 H0 Z" fill="#e8f0f8" stroke="${K}" stroke-width="3"/>
+    ${snowhouse(60,470,250,190,'#f2c8a0','#1f56b0')}${snowhouse(500,470,260,210,'#a8d0e8','#b3202a')}${snowhouse(960,470,240,180,'#f2e0a0','#2f8a57')}
+    ${pine(400,480,180)}${pine(860,480,150)}${pine(1250,480,170)}
+    <g transform="translate(700,548)"><path d="M-110,0 Q-110,-50 -70,-58 L-40,-92 H50 L80,-58 Q110,-50 110,0 Z" fill="#e8202a" stroke="${K}" stroke-width="4"/><path d="M-116,-40 Q-60,-120 0,-104 Q60,-120 116,-40 Q60,-70 0,-62 Q-60,-70 -116,-40 Z" fill="#fff" stroke="${K}" stroke-width="3"/><circle cx="-62" cy="0" r="18" fill="#333" stroke="${K}" stroke-width="3"/><circle cx="62" cy="0" r="18" fill="#333" stroke="${K}" stroke-width="3"/></g>
+    ${ground}`,
+  snowpark:`${snowground('#9cc4e8','#eef6ff','spsky')}
+    <circle cx="1100" cy="110" r="46" fill="#fffbe0" stroke="${K}" stroke-width="3" opacity=".9"/>
+    <path d="M0,260 Q260,180 520,260 Q780,330 1040,230 Q1180,190 1280,220 V560 H0 Z" fill="#eef4fb" stroke="${K}" stroke-width="3"/>
+    <path d="M0,380 Q300,300 620,380 Q900,450 1280,360 V560 H0 Z" fill="#f8fbff" stroke="${K}" stroke-width="3"/>
+    ${[[80,420,150],[200,400,120],[1000,420,160],[1140,440,130],[1240,430,150]].map(([x,y,h])=>pine(x,y,h)).join('')}
+    <g transform="translate(560,300)"><rect x="-90" y="-60" width="180" height="60" fill="#e8a87a" stroke="${K}" stroke-width="3"/><path d="M-96,-60 H96 L80,-80 H-80 Z" fill="#fff" stroke="${K}" stroke-width="3"/><text y="-22" text-anchor="middle" font-family="Impact,sans-serif" font-size="14" fill="#1f3f7a">WOMBAT VALLEY</text></g>
+    <path d="M300,380 Q420,440 520,540" stroke="#cfe2f2" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M330,380 Q450,440 550,540" stroke="#cfe2f2" stroke-width="10" fill="none" stroke-linecap="round"/>
+    ${ground}`,
+});
+BG.snowparknight = BG.snowpark + `<rect width="1280" height="720" fill="#0a1638" opacity=".6"/>`;
+const snowwall=(w,flag,col)=>`<g class="prop">${Array.from({length:Math.ceil(w/60)},(_,i)=>`<g transform="translate(${-w/2+i*60+30},0)"><rect x="-30" y="-130" width="60" height="44" rx="10" fill="#fbfdff" stroke="${K}" stroke-width="3"/><rect x="-30" y="-88" width="60" height="44" rx="10" fill="#f2f8ff" stroke="${K}" stroke-width="3"/><rect x="-30" y="-46" width="60" height="46" rx="10" fill="#fbfdff" stroke="${K}" stroke-width="3"/></g>`).join('')}<g transform="translate(${-w/2+20},-130)"><path d="M0,0 V-100" stroke="#6a4228" stroke-width="5"/><path d="M0,-100 H64 L54,-82 L64,-64 H0 Z" fill="${col}" stroke="${K}" stroke-width="3"/><text x="30" y="-77" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#fff">${flag}</text></g></g>`;
+const snowman=(extra)=>`<g class="prop snowman"><circle cy="-60" r="60" fill="#fbfdff" stroke="${K}" stroke-width="4"/><circle cy="-160" r="45" fill="#fbfdff" stroke="${K}" stroke-width="4"/><circle cy="-236" r="34" fill="#fbfdff" stroke="${K}" stroke-width="4"/>${[-176,-150,-124].map(y=>`<circle cy="${y}" r="5" fill="${K}"/>`).join('')}<circle cx="-12" cy="-244" r="4.5" fill="${K}"/><circle cx="12" cy="-244" r="4.5" fill="${K}"/><path d="M0,-234 L30,-228 L0,-224 Z" fill="#f29e1b" stroke="${K}" stroke-width="2"/><path d="M-40,-168 L-96,-200 M40,-168 L96,-196" stroke="#6a4228" stroke-width="6" stroke-linecap="round"/>${extra}</g>`;
+Object.assign(PROPS, {
+  fortchemmy: snowwall(300,'CHEMMY','#b3202a'),
+  fortfyon: snowwall(300,'FYON','#6a4c93'),
+  snowman: snowman(`<path d="M-30,-214 Q0,-200 30,-214" stroke="#e8202a" stroke-width="10" fill="none"/><path d="M-32,-262 H32 L24,-300 H-24 Z" fill="#26262e" stroke="${K}" stroke-width="3"/>`),
+  snowmanhare: snowman(`<path d="M-26,-222 Q-12,-232 0,-224 Q12,-232 26,-222 Q14,-214 0,-219 Q-14,-214 -26,-222 Z" fill="#666" stroke="${K}" stroke-width="2.5"/><path d="M-6,-206 L6,-206 L10,-130 L0,-118 L-10,-130 Z" fill="#a22" stroke="${K}" stroke-width="3"/><g transform="translate(70,-60)"><rect x="-44" y="-16" width="88" height="30" rx="4" fill="#fffaf0" stroke="${K}" stroke-width="3"/><text y="5" text-anchor="middle" font-family="Marker Felt,cursive" font-size="13" fill="${K}">MR. SNOW HARE</text></g>`),
+  igloo:`<g class="prop igloo"><path d="M-180,0 Q-180,-200 0,-200 Q180,-200 180,0 Z" fill="#fbfdff" stroke="${K}" stroke-width="5"/>${[-150,-110,-60].map(y=>`<path d="M${-Math.sqrt(Math.max(0,180*180-(y+0)*(y+0)*0.81))},${y} H${Math.sqrt(Math.max(0,180*180-(y+0)*(y+0)*0.81))}" stroke="#bcd8ee" stroke-width="3"/>`).join('')}${[-120,-40,40,120].map((x,i)=>`<path d="M${x},-60 V-110 M${x+40},-110 V-150 M${x-20},0 V-60" stroke="#bcd8ee" stroke-width="3"/>`).join('')}<path d="M-56,0 Q-56,-90 0,-90 Q56,-90 56,0 Z" fill="#1f3550" stroke="${K}" stroke-width="4"/><text x="-120" y="-170" font-size="22" fill="#bfe8ff">❄</text><text x="110" y="-150" font-size="18" fill="#bfe8ff">❄</text></g>`,
+  snowstand:`<g class="prop snowstand"><rect x="-130" y="-96" width="260" height="16" rx="3" fill="#8a5a3a" stroke="${K}" stroke-width="3.5"/><path d="M-116,-80 V0 M116,-80 V0" stroke="${K}" stroke-width="7"/>${[-90,-45,0,45,90].map((x,i)=>`<g transform="translate(${x},-${120+i%2*4})"><path d="M-18,-20 Q-22,20 0,24 Q22,20 18,-20 Z" fill="#eaf4ff" stroke="${K}" stroke-width="2.5" opacity=".95"/><path d="M-10,-22 L0,-30 L10,-22" stroke="${K}" stroke-width="2.5" fill="none"/></g>`).join('')}<g transform="translate(0,-196)"><path d="M-80,40 V0 M80,40 V0" stroke="${K}" stroke-width="4"/><rect x="-100" y="-34" width="200" height="40" rx="4" fill="#1f56b0" stroke="${K}" stroke-width="3"/><text y="-8" text-anchor="middle" font-family="Impact,sans-serif" font-size="18" fill="#fff">PREMIUM SNOW €3</text></g></g>`,
+});
+PROPS.waterstand = PROPS.snowstand.replace('PREMIUM SNOW €3','PREMIUM WATER €3').replace(/#eaf4ff/g,'#8fc8f0').replace(/Q-22,20 0,24 Q22,20 18,-20/g,'Q-26,26 0,28 Q26,26 18,-20');
+FRONT_PROPS.push('fortchemmy','fortfyon');
+})();
+;
+/* ===== backgrounds21.js ===== */
+// Season 3 Episode 5 assets: Battle of the Bands banner, the sign-up sheet, Pizzeria Tony (named after the goldfish). Original designs.
+(() => {
+const K='#1b1b1b';
+Object.assign(PROPS, {
+  bandsbanner:`<g class="prop bandsbanner"><g transform="translate(0,-470)"><path d="M-300,0 V-20 M300,0 V-20" stroke="${K}" stroke-width="4"/><rect x="-300" y="0" width="600" height="80" rx="6" fill="#26262e" stroke="${K}" stroke-width="5"/>
+    <text y="38" text-anchor="middle" font-family="Impact,sans-serif" font-size="36" fill="#ffd21f" stroke="${K}" stroke-width="1.5" paint-order="stroke" letter-spacing="3">BATTLE OF THE BANDS</text>
+    <text y="66" text-anchor="middle" font-family="Marker Felt,cursive" font-size="16" fill="#ff4fa0">Friday · prize: one free pizza</text>
+    ${[-270,270].map(x=>`<text x="${x}" y="50" text-anchor="middle" font-size="26">⚡</text>`).join('')}</g></g>`,
+  signupsheet:`<g class="prop signupsheet"><g transform="translate(0,-330)"><rect x="-90" y="-110" width="180" height="230" fill="#fffaf0" stroke="${K}" stroke-width="4"/><circle cx="0" cy="-100" r="6" fill="#e8202a" stroke="${K}" stroke-width="2"/>
+    <text y="-74" text-anchor="middle" font-family="Impact,sans-serif" font-size="17" fill="${K}">BATTLE OF THE BANDS</text><text y="-56" text-anchor="middle" font-family="Marker Felt,cursive" font-size="12" fill="#5a5a5a">sign up here</text>
+    ${[['1. Dogsnose','#ff4fa0'],['2. Catsear','#7b2fa8'],['3. Sichen Li & the Punchlines','#1f56b0']].map(([t,c],i)=>`<text x="-78" y="${-24+i*30}" font-family="Marker Felt,cursive" font-size="${i==2?11:15}" fill="${c}">${t}</text>`).join('')}
+    ${[0,1,2,3].map(i=>`<path d="M-78,${70+i*12} H78" stroke="#cfc6b0" stroke-width="2"/>`).join('')}</g></g>`,
+  pizzeria:`<g class="prop pizzeria"><g transform="translate(0,-460)"><rect x="-200" y="-40" width="400" height="90" rx="10" fill="#2f8a57" stroke="${K}" stroke-width="5"/><rect x="-190" y="-30" width="380" height="70" rx="6" fill="none" stroke="#fffaf0" stroke-width="3" stroke-dasharray="12 8"/>
+    <text y="10" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" fill="#fffaf0">PIZZERIA TONY</text><text y="34" text-anchor="middle" font-family="Marker Felt,cursive" font-size="14" fill="#ffd21f">named after a goldfish 🐟</text></g>
+    <g transform="translate(-110,0)"><rect x="-60" y="-80" width="120" height="12" fill="#e8202a" stroke="${K}" stroke-width="3"/><path d="M-60,-74 H60" stroke="#fff" stroke-width="4" stroke-dasharray="10 10"/><path d="M-44,-68 V0 M44,-68 V0" stroke="${K}" stroke-width="6"/></g>
+    <g transform="translate(120,0)"><rect x="-60" y="-80" width="120" height="12" fill="#e8202a" stroke="${K}" stroke-width="3"/><path d="M-60,-74 H60" stroke="#fff" stroke-width="4" stroke-dasharray="10 10"/><path d="M-44,-68 V0 M44,-68 V0" stroke="${K}" stroke-width="6"/></g></g>`,
+});
+})();
 ;
 /* ===== script1.js ===== */
 // THE SICHEN LI SHOW — S1E1 "Talent Night"  (part 1)
@@ -6151,6 +6324,1452 @@ EPISODE17.push({
 
 EPISODE17.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','End of Season 2'],['TITLE','The courtyard is still there. So is the pigeon.']] });
 ;
+/* ===== script_s3e1_1.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 1 "For Serious" (part 1)
+// THE SIEBAU GAME: if someone asks you a question and you answer without starting with "For serious",
+//   the person who asked gets to yell "SIEBAU!" and gets a point. It lasts the whole school day.
+// A-plot: Chemmy invents it to win every argument. It spreads through the gang, then the whole school.
+// B-plot: Fyon writes an official rulebook and keeps the scoreboard. Enno finds the perfect strategy (never ask anything).
+// C-plot: it reaches the teachers. Mr. Hare gets got on the PA. MONI adds it to the rulebook.
+// Running gag: Deniz never answers questions, so nobody can ever SIEBAU him.
+// new: props siebau1, siebau2, siebau3 | objects siebau (burst on every SIEBAU! line), forserious
+const EPISODE18 = [];
+
+EPISODE18.push({
+  title:'Cold Open', bg:'hallway',
+  cast:[['C',300],['D',480],['N',660],['J',840,1]],
+  lines:[
+    ['', "Monday. 8:01 AM. The east hallway. Chemmy has had an idea.", 'sfx:tick', 'C:s,D:n,N:n,J:n'],
+    ['C', "Daniel. Did you do the homework?", '', 'C:s'],
+    ['D', "No.", '', 'D:n'],
+    ['C', "SIEBAU!", 'jump:C', 'C:h,D:o'],
+    ['D', "WHAT?!", 'shake', 'D:a'],
+    ['C', "New game. If someone asks you a question, you have to start your answer with “For serious.” If you don't, they yell SIEBAU. And they get a point.", '', 'C:s'],
+    ['N', "What does Siebau mean?", '', 'N:c'],
+    ['C', "Nothing. That's the beauty of it.", '', 'C:s'],
+    ['N', "...Wait. You didn't say “for serious.”", '', 'N:s,C:o'],
+    ['C', "...Oh no.", '', 'C:o'],
+    ['N', "SIEBAU!", 'jump:N', 'N:h,C:sad'],
+    ['J', "How long does this game go on?", '', 'J:c'],
+    ['C', "For serious, all day.", '', 'C:s'],
+    ['J', "...Okay. That's actually kind of fun.", '', 'J:h'],
+    ['D', "Is it, though?", '', 'D:a,J:o'],
+    ['J', "For serious, yes.", '', 'J:s,D:sad'],
+    ['D', "UGH! HE'S ALREADY GOOD AT IT!", 'shake|rim', 'D:a'],
+  ]
+});
+
+EPISODE18.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 3'],['TITLE','Episode 1: "For Serious"']] });
+
+EPISODE18.push({
+  title:'The Rulebook', bg:'classroom',
+  cast:[['F',300],['C',520],['EN',760,1]],
+  props:[['schooldesk',300],['schooldesk2',520],['siebau1',1080]],
+  lines:[
+    ['', "8:30 AM. Room 2B. Fyon has heard about the game. He has made it official.", 'hold:F:clipboard|sfx:rustle', 'F:s,C:o,EN:n'],
+    ['F', "Rule one: “For serious” must be the first two words. Rule two: no “for seriously.” Rule three...", 'note:SIEBAU RULES: 1. start with “For serious” • 2. no “for seriously” • 3. no nodding • 4. the scoreboard is final', 'F:s'],
+    ['C', "Fyon. It's MY game.", '', 'C:a'],
+    ['F', "And now it has rules. You're welcome.", '', 'F:s'],
+    ['C', "Why does every game need rules?", '', 'C:a'],
+    ['F', "For serious, because without rules it's just yelling.", '', 'F:s,C:o'],
+    ['EN', "Interesting. Every time you ask a question, there's a risk. Every time you answer, there's a risk.", '', 'EN:c'],
+    ['EN', "So the safest move is to never answer anything.", '', 'EN:s'],
+    ['F', "That's not a strategy, Enno. That's Deniz.", '', 'F:n'],
+    ['', "In the back row, Deniz looks out of the window. He has never answered a question in his life.", 'enter:Z:1240|sfx:wind', 'Z:n'],
+    ['C', "Deniz. Do you want to play?", '', 'C:c'],
+    ['', "Deniz says nothing.", 'sfx:cricket', 'Z:n,C:o'],
+    ['EN', "...Undefeated.", 'rim', 'EN:o,F:o'],
+  ]
+});
+
+EPISODE18.push({
+  title:'First Period', bg:'classroom',
+  cast:[['N',260],['J',440],['T',620],['Q',980,1]],
+  props:[['schooldesk',260],['schooldesk2',440],['siebau1',1120]],
+  lines:[
+    ['', "First period. Anna is the substitute again. Nobody knows why.", 'sfx:tick', 'Q:s,N:n,J:n,T:h'],
+    ['Q', "Nathan. What is seven times eight?", '', 'Q:n'],
+    ['N', "For serious, fifty-six.", '', 'N:s'],
+    ['Q', "...Why did you say “for serious”?", '', 'Q:c'],
+    ['N', "For serious, it's a game.", '', 'N:s'],
+    ['Q', "What game?", '', 'Q:c'],
+    ['J', "Thomas. Explain the game to Anna.", '', 'J:s'],
+    ['T', "Okay! So if somebody asks you a question...", 'jump:T', 'T:h'],
+    ['J', "SIEBAU!", 'jump:J', 'J:h,T:o'],
+    ['T', "But you told me to explain!", '', 'T:o'],
+    ['J', "I didn't ASK. I told. That's the loophole.", '', 'J:s'],
+    ['Q', "A command is not a question, Josh. That point does not count.", '', 'Q:s'],
+    ['T', "Anna, are you PLAYING?", '', 'T:o'],
+    ['Q', "For serious. I've been playing since you all walked in.", '', 'Q:s'],
+    ['Q', "Thomas, are you ready for your test?", '', 'Q:n'],
+    ['T', "YES!", 'jump:T', 'T:h'],
+    ['Q', "Siebau.", '', 'Q:s,T:sad'],
+    ['T', "...I've lost four times and it's not even nine o'clock.", 'rim', 'T:sad'],
+  ]
+});
+
+EPISODE18.push({
+  title:'Lars Sells', bg:'cafeteria', music:'hustle',
+  cast:[['L',420],['Y',680,1]],
+  lines:[
+    ['', "Meanwhile. The cafeteria. Lars & Giancarlo Inc. has found a market.", 'sfx:cash', 'L:s,Y:s'],
+    ['L', "Insurance. If you lose a point to a Siebau, we pay you back.", '', 'L:s'],
+    ['Y', "Pay them back with what?", '', 'Y:c'],
+    ['L', "With money.", '', 'L:s'],
+    ['Y', "SIEBAU!", 'jump:Y', 'Y:h,L:o'],
+    ['L', "...I just lost a point. To my own business partner.", '', 'L:sad'],
+    ['Y', "Is that covered by the insurance?", '', 'Y:s'],
+    ['L', "For serious, I have no idea.", '', 'L:s'],
+    ['Y', "...You're getting good at this.", 'rim', 'Y:sad,L:h'],
+  ]
+});
+
+EPISODE18.push({
+  wear:[['RM','sash']],
+  title:'The Hallway', bg:'hallway',
+  cast:[['D',300],['RM',760,1]],
+  lines:[
+    ['', "10:15 AM. The east hallway. Daniel has zero points. He is not okay.", 'sfx:steps', 'D:a'],
+    ['D', "I haven't SIEBAU'D anybody all day. Everybody keeps saying “for serious”!", '', 'D:a'],
+    ['RM', "HELLO, DANIEL. MAY I SEE YOUR HALL PASS?", 'enter:RM:1120|sfx:grind', 'RM:n,D:o'],
+    ['D', "You're back on hall duty?", '', 'D:c'],
+    ['RM', "FOR SERIOUS. ONLY ON MONDAYS.", '', 'RM:h,D:o'],
+    ['D', "...You KNOW the game?", '', 'D:o'],
+    ['RM', "FOR SERIOUS. THE SIEBAU GAME WAS ADDED TO THE RULEBOOK AT 8:31 AM. IT IS NOW RULE FOUR HUNDRED AND TWO.", '', 'RM:s'],
+    ['D', "Okay. Okay. MONI. What is two plus two?", '', 'D:s'],
+    ['RM', "FOR SERIOUS, FOUR.", '', 'RM:h'],
+    ['D', "What color is the sky?", '', 'D:a'],
+    ['RM', "FOR SERIOUS, BLUE.", '', 'RM:h'],
+    ['D', "ARE YOU EVER GOING TO MESS UP?!", 'shake', 'D:a'],
+    ['RM', "FOR SERIOUS, NO.", '', 'RM:h,D:sad'],
+    ['RM', "DANIEL. ARE YOU SHOUTING?", '', 'RM:c'],
+    ['D', "NO!", '', 'D:a'],
+    ['RM', "SIEBAU.", 'toss:citation:RM:D', 'RM:h,D:o'],
+    ['D', "...I lost to a PRINTER.", 'rim', 'D:sad'],
+  ]
+});
+;
+/* ===== script_s3e1_2.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 1 "For Serious" (part 2)
+
+EPISODE18.push({
+  title:'The Principal', bg:'hareoffice',
+  cast:[['K',640]],
+  props:[['bigchair',640],['principaldesk',640]],
+  lines:[
+    ['', "11:00 AM. The principal's office. Mr. Hare has heard a lot of yelling.", 'sfx:tick', 'K:c'],
+    ['K', "Somebody keeps shouting a word. All over the school. Nobody will tell me what it means.", '', 'K:c'],
+    ['T', "Hi Mr. Hare! It's not Thursday, but can I ask you something?", 'enter:T:1100', 'T:h'],
+    ['K', "Of course, Thomas.", '', 'K:n'],
+    ['T', "SIEBAU!", 'jump:T', 'T:h,K:o'],
+    ['K', "...What?", '', 'K:o'],
+    ['T', "You said “of course” and not “for serious”! I got you! That's my FIRST point!", 'jump:T|confetti', 'T:h'],
+    ['K', "Thomas. Explain this game. Slowly.", '', 'K:a'],
+    ['T', "If someone asks you a question, you have to start with “for serious.” Or they yell Siebau.", '', 'T:h'],
+    ['K', "...That's ridiculous. Who would play a game like that?", '', 'K:a'],
+    ['T', "For serious, everybody.", '', 'T:h'],
+    ['', "Mr. Hare looks out of the window. Across the courtyard, forty students are yelling at each other.", 'sfx:kids', 'K:o'],
+    ['K', "...Thomas. Is it fun?", '', 'K:c'],
+    ['T', "For serious, it's the BEST.", '', 'T:h,K:o'],
+    ['', "Mr. Hare slowly reaches for the PA button.", 'sfx:chime', 'K:s'],
+    ['K', "(on the PA) Attention, Wombats. A question for all of you. Is lunch at twelve?", '', 'K:s'],
+    ['', "EVERYONE: FOR SERIOUS, YES!", 'sfx:cheer', 'K:o,T:h'],
+    ['K', "...Six hundred people. Not one mistake.", '', 'K:sad'],
+    ['T', "Mr. Hare? Did you just ask a question on purpose?", '', 'T:c'],
+    ['K', "Yes.", '', 'K:n'],
+    ['T', "SIEBAU!", 'jump:T|rim', 'T:h,K:sad'],
+  ]
+});
+
+EPISODE18.push({
+  title:'Lunch', bg:'cafeteria', zoom:0.88,
+  cast:[['N',200],['J',350],['C',500],['F',650],['EN',800,1],['H',960,1]],
+  props:[['siebau2',1160]],
+  lines:[
+    ['', "12:00 PM. Lunch. The scoreboard is filling up. Nobody is talking normally anymore.", 'sfx:chime', 'N:n,J:s,C:s,F:s,EN:n,H:n'],
+    ['F', "Scores. Chemmy, seven. Josh, six. Nathan, four. Me, three. Daniel, one.", '', 'F:s'],
+    ['N', "Can somebody pass the ketchup?", '', 'N:n'],
+    ['', "Nobody moves. Passing it would be an answer.", 'sfx:noir', 'J:o,C:o,F:o'],
+    ['N', "...I'll get it myself.", '', 'N:sad'],
+    ['H', "This is the dumbest game I've ever seen.", 'hold:H', 'H:n'],
+    ['C', "Farah. Do you want to play?", '', 'C:s'],
+    ['H', "No.", '', 'H:n'],
+    ['C', "SIEBAU!", 'jump:C', 'C:h,H:n'],
+    ['H', "...I said no. I'm not playing. You can't Siebau someone who isn't playing.", '', 'H:n'],
+    ['F', "Rule four. The scoreboard is final.", '', 'F:s'],
+    ['H', "Who wrote rule four?", '', 'H:a'],
+    ['F', "Me.", '', 'F:s'],
+    ['H', "...Siebau.", '', 'H:s,F:o'],
+    ['F', "You're not even PLAYING!", 'shake', 'F:a'],
+    ['H', "Rule four.", 'rim', 'H:s,F:o,C:l'],
+    ['EN', "Statistically, the best players never ask questions. Chemmy asks the most questions. That's why he's winning. And losing.", '', 'EN:n'],
+    ['J', "So what's the perfect strategy?", '', 'J:c'],
+    ['EN', "For serious, be Deniz.", '', 'EN:s'],
+    ['', "Deniz eats his sandwich at the next table. He looks completely at peace.", 'enter:Z:1240', 'Z:n'],
+  ]
+});
+
+EPISODE18.push({
+  title:'Lina and Josh', bg:'skatepark',
+  cast:[['J',420],['I',740,1]],
+  lines:[
+    ['', "Meanwhile. After lunch. The skatepark.", 'hold:I:board|sfx:skate', 'I:n,J:n'],
+    ['I', "Josh, are you okay? You've been weird all day.", '', 'I:c'],
+    ['J', "For serious, I'm fine.", '', 'J:s'],
+    ['I', "...Why do you keep saying that?", '', 'I:c'],
+    ['J', "For serious, it's a game. Chemmy made it. If someone asks you something and you don't say “for serious,” they yell...", '', 'J:s'],
+    ['I', "Wait. So I can ask you anything, and you have to answer?", '', 'I:s'],
+    ['J', "...For serious, yes.", '', 'J:o'],
+    ['I', "Josh. Do you like me?", '', 'I:s,J:o'],
+    ['', "Josh freezes.", 'freeze:J|sfx:freeze', 'J:o'],
+    ['', "Five seconds. Six. Seven.", 'sfx:tick', 'J:o,I:s'],
+    ['J', "...For serious... yes.", 'thaw:J|hearts:J', 'J:o,I:h'],
+    ['I', "...Okay. Cool.", '', 'I:h'],
+    ['J', "Do you like ME?", '', 'J:o'],
+    ['I', "Yes.", '', 'I:h'],
+    ['J', "...SIEBAU?", '', 'J:o'],
+    ['I', "I know.", 'hearts:I', 'I:l,J:h'],
+  ]
+});
+
+EPISODE18.push({
+  title:'Last Period', bg:'classroom',
+  cast:[['C',260],['J',420],['N',580],['F',740],['D',900,1]],
+  props:[['schooldesk',260],['schooldesk2',420],['siebau3',1140]],
+  lines:[
+    ['', "2:55 PM. Five minutes before the bell. It is close.", 'sfx:drumroll', 'C:a,J:s,N:s,F:s,D:a'],
+    ['F', "Scores. Chemmy, thirteen. Josh, eleven. Nathan, nine. Me, eight. Daniel, two.", '', 'F:s'],
+    ['C', "Josh. Want to give up?", '', 'C:s'],
+    ['J', "For serious, no.", '', 'J:s'],
+    ['J', "Chemmy. Are you nervous?", '', 'J:s'],
+    ['C', "For serious, no.", '', 'C:s'],
+    ['C', "Josh. Are YOU nervous?", '', 'C:a'],
+    ['J', "For serious, a little.", '', 'J:o'],
+    ['', "Four minutes. Nobody has asked a question in a long time. The tension is unbearable.", 'sfx:tick', 'C:o,J:o,N:o,F:o'],
+    ['D', "I can't TAKE it anymore!", 'shake', 'D:a'],
+    ['N', "Daniel, are you okay?", '', 'N:c'],
+    ['D', "FOR SERIOUS, NO!", 'shake', 'D:a,N:o'],
+    ['', "Daniel's only correct answer all day.", 'sfx:sparkle', 'D:o'],
+    ['D', "...Wait. I did it right.", '', 'D:o'],
+    ['F', "Daniel. Are you sure?", '', 'F:s'],
+    ['D', "YES! I mean... AAARGH!", 'shake', 'D:a,F:h'],
+    ['F', "SIEBAU!", 'jump:F', 'F:h,D:sad'],
+    ['S', "Hey guys! Do you want to hear a joke?", 'enter:S:1200', 'S:h,C:o,J:o,N:o,F:o,D:o'],
+    ['', "Five people look at Sichen. Then at each other.", 'sfx:noir', 'C:o,J:o,N:o,F:o'],
+    ['C', "...For serious... yes.", '', 'C:o'],
+    ['J', "For serious, yes.", '', 'J:o'],
+    ['N', "For serious, yes!", '', 'N:h'],
+    ['F', "For serious. Go ahead.", '', 'F:n'],
+    ['D', "FOR SERIOUS, FINE!", '', 'D:a'],
+    ['S', "...Everybody said yes. Nobody has EVER said yes.", '', 'S:o'],
+    ['S', "Okay! So I walk into the zoo, right...", '', 'S:h'],
+    ['', "BRRRRRRING.", 'sfx:bigbell|shake', 'S:o,C:o,J:o,N:o,F:o,D:o'],
+    ['F', "...Three o'clock. The game is over. Final score: Chemmy, thirteen. Josh, eleven.", '', 'F:n'],
+    ['C', "I WIN! My own game! I WIN!", 'jump:C|confetti', 'C:h'],
+    ['S', "...Every. Single. Time.", '', 'S:sad'],
+  ]
+});
+
+EPISODE18.push({
+  title:'The Last Question', bg:'hallway',
+  cast:[['C',360],['Z',700,1]],
+  lines:[
+    ['', "3:01 PM. The east hallway. The school is empty.", 'sfx:wind', 'C:h,Z:n'],
+    ['C', "Thirteen points. Champion of the Siebau game.", '', 'C:h'],
+    ['', "Deniz walks past. For the first time all day, he says something.", 'sfx:shimmer', 'Z:n,C:o'],
+    ['Z', "...Is it over?", '', 'Z:n'],
+    ['C', "Yeah. It's over.", '', 'C:h'],
+    ['', "Deniz stops. He turns around slowly.", 'sfx:noir', 'Z:n,C:o'],
+    ['Z', "...Siebau.", '', 'Z:s,C:o'],
+    ['C', "...WAIT. NO. IT'S OVER! It's after three! It doesn't COUNT!", 'shake', 'C:a'],
+    ['Z', "...Rule four.", '', 'Z:n'],
+    ['C', "What's rule four?!", '', 'C:a'],
+    ['Z', "The scoreboard is final.", '', 'Z:s'],
+    ['C', "...SIEBAU! You didn't say “for serious”!", 'jump:C', 'C:h,Z:n'],
+    ['Z', "...It's over.", '', 'Z:s,C:o'],
+    ['', "Deniz walks away. One question asked. One point. Undefeated.", 'exit:Z|sfx:sparkle', 'C:o'],
+    ['C', "...FYON! I challenge the scoreboard!", 'rim', 'C:a'],
+  ]
+});
+
+EPISODE18.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','For serious.']] });
+;
+/* ===== script_s3e2_1.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 2 "Dogsnose" (part 1)
+// A-plot: three girls from 2C (Noor, Bibi, Kiki) post a song overnight. DOGSNOSE takes over the school. Everyone does the Boop.
+//   Daniel hates the song LOUDLY, but it's stuck in his head and he secretly knows the whole dance. He ends up on stage.
+// B-plot: Fyon doesn't understand pop music, so he and Enno write a "statistically perfect" song. It is not good. MONI loves it.
+// C-plot: Lars & Giancarlo sell misprinted DOGNOSE shirts. Farah notices. Ruben: told you.
+// Recurring gags: Milo is next to a different girl every scene (Noor, Bibi, Kiki, then Sofie). Raaf: two new shirts.
+//   Thomas guesses seven and is finally right. Sichen's zoo joke gets cut off by a bass drop. Mr. Hare says "knows": everyone boops.
+// new: characters DA Noor, DB Bibi, DC Kiki | props dogsnoseposter, merchtable, noboop | objects paw (on every BOOP line), merchshirt
+//   wearables dogears, nosedot | held mic | music dogsnose, fyonsong | sfx boop, bark
+const EPISODE19 = [];
+
+EPISODE19.push({
+  title:'Cold Open', bg:'cafeteria',
+  cast:[['R',300],['N',480],['D',700,1],['F',880,1]],
+  lines:[
+    ['', "Tuesday. 7:58 AM. The cafeteria. Reshman's phone has been buzzing since midnight.", 'sfx:phone', 'R:o,N:n,D:a,F:n'],
+    ['R', "Bro. BRO. Three girls from 2C posted a song last night. Two million views.", 'phone:R:DOGSNOSE · “Sniff Sniff (Boop Boop)” · 2,014,332 views', 'R:o'],
+    ['N', "Two MILLION? That's like forty baseball stadiums.", '', 'N:o'],
+    ['R', "Listen to this.", 'sfx:beatdrop', 'R:h'],
+    ['', "♪ Sniff sniff! Boop boop! Wag it if you want it! ♪", 'sfx:xylo', 'R:h,N:h,D:a,F:c'],
+    ['N', "BOOP BOOP!", 'jump:N', 'N:h'],
+    ['D', "That is the WORST song I have ever HEARD!", 'shake', 'D:a'],
+    ['F', "...Who is Dogsnose?", '', 'F:c'],
+    ['', "Everyone stares at Fyon.", 'sfx:gasp', 'R:o,N:o,D:o,F:o'],
+    ['R', "Fyon. They're the biggest thing in the world. Since last night.", '', 'R:s'],
+    ['F', "I was asleep last night. Like a normal person.", '', 'F:a'],
+    ['D', "It's three people saying BOOP! It's not music! It's barely even WORDS!", '', 'D:a'],
+    ['R', "Daniel. You're tapping your foot.", '', 'R:s,D:o'],
+    ['D', "I'M NOT TAPPING MY FOOT!", 'shake', 'D:a'],
+    ['', "Daniel is tapping his foot.", 'rim', 'D:a,R:l,N:l'],
+  ]
+});
+
+EPISODE19.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 3'],['TITLE','Episode 2: "Dogsnose"']] });
+
+EPISODE19.push({
+  title:'The Arrival', bg:'hallway',
+  cast:[['W',220],['J',380],['T',540]],
+  props:[['dogsnoseposter',1120]],
+  lines:[
+    ['', "8:15 AM. The east hallway. Overnight, somebody has put up four hundred posters.", 'shirt:W:I ♥ DOGSNOSE|sfx:rustle', 'W:h,J:o,T:h'],
+    ['W', "That was me. Gregory Two printed all night.", '', 'W:h'],
+    ['J', "Raaf. Your shirt.", '', 'J:o'],
+    ['W', "Made it this morning. The ink is still wet. Don't hug me.", '', 'W:s'],
+    ['T', "They're coming! THEY'RE COMING!", 'jump:T', 'T:h'],
+    ['', "The doors open. Dogsnose walks in. In slow motion.", 'enter:DA:760|enter:DB:900|enter:DC:1040|sfx:shimmer', 'DA:s,DB:h,DC:n,T:o,J:o,W:o'],
+    ['', "EVERYONE: BOOP BOOP!", 'sfx:boop|confetti', 'DA:h,DB:h,T:h,W:h'],
+    ['DB', "Hiii! Oh my gosh, hi! We love you! Do you love us? You love us.", 'jump:DB', 'DB:h'],
+    ['T', "I LOVE YOU SO MUCH! I've watched it seven times!", 'jump:T', 'T:h'],
+    ['DA', "Thanks, Thomas.", '', 'DA:s'],
+    ['T', "...She knows my NAME.", 'faint:T|sfx:faint', 'T:o'],
+    ['DC', "...Hi.", '', 'DC:n'],
+    ['J', "Who's the quiet one?", '', 'J:c'],
+    ['W', "Kiki. She doesn't talk. The comments say she's the mysterious one.", '', 'W:s'],
+    ['', "Then Milo walks in. He is standing right next to Noor.", 'enter:M:640|sfx:beatdrop', 'M:s,DA:h,J:o'],
+    ['J', "Milo? You know Noor?", '', 'J:o'],
+    ['M', "I'm producing their next song.", '', 'M:s'],
+    ['W', "Since when?", '', 'W:c'],
+    ['M', "Since yesterday at lunch.", '', 'M:s'],
+    ['W', "The song came out LAST NIGHT.", '', 'W:o'],
+    ['M', "I work fast.", 'unfaint:T|rim', 'M:s,DA:l,W:o,J:o'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Official Merch', bg:'courtyard', music:'hustle',
+  cast:[['L',360],['Y',560],['H',860,1],['V',1060,1]],
+  props:[['merchtable',460]],
+  lines:[
+    ['', "Meanwhile. The courtyard. Lars & Giancarlo Inc. has moved fast.", 'sfx:cash', 'L:h,Y:s,H:n,V:n'],
+    ['L', "Official Dogsnose T-shirts! Fifteen euros! Get them before they're gone!", 'obj:merchshirt:L', 'L:h'],
+    ['Y', "My guy printed two hundred overnight. I deal in anything. Including speed.", '', 'Y:s'],
+    ['H', "That says Dognose.", '', 'H:n'],
+    ['L', "...What?", '', 'L:o'],
+    ['H', "There's no S. You're selling Dognose shirts.", '', 'H:n,L:o,Y:o'],
+    ['Y', "...My guy charges by the letter.", '', 'Y:sad'],
+    ['L', "It doesn't matter! Nobody reads T-shirts! They read vibes!", '', 'L:a'],
+    ['H', "Then why did you put words on them?", '', 'H:n'],
+    ['', "Lars has no answer.", 'sfx:cricket', 'L:o,Y:o'],
+    ['V', "(not looking up) Nobody's going to buy those.", '', 'V:n'],
+    ['L', "Ruben, you haven't even LOOKED at them!", '', 'L:a'],
+    ['V', "Didn't have to.", 'rim', 'V:n,L:sad,H:s'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Room 2B', bg:'classroom',
+  cast:[['C',240],['N',400],['D',560],['F',720],['EN',880],['K',1100,1]],
+  props:[['schooldesk',240],['schooldesk2',560]],
+  lines:[
+    ['', "Wednesday. Room 2B. Mr. Hare is filling in for the math teacher. The class has been booping for a day and a half.", 'sfx:tick', 'K:n,C:s,N:n,D:a,F:n,EN:n'],
+    ['K', "Good morning. Fractions. Now, who knows the answer to...", '', 'K:n'],
+    ['C', "BOOP BOOP!", 'jump:C', 'C:h'],
+    ['', "EVERYONE: BOOP BOOP!", 'sfx:boop', 'C:h,N:h,EN:h,K:o'],
+    ['K', "...Why does everybody touch their nose when I say “knows”?", '', 'K:c'],
+    ['N', "BOOP BOOP!", '', 'N:h,K:a'],
+    ['K', "STOP.", 'shake', 'K:a'],
+    ['EN', "Statistically, you've said “nose” or “knows” eleven times this week. The class booped every single time.", '', 'EN:s'],
+    ['K', "Then as of right now, booping is banned.", 'prop:noboop:1220|sfx:stamp', 'K:a,C:o,N:sad'],
+    ['C', "I challenge that! What if it's an accident? What if my nose itches?", '', 'C:a'],
+    ['K', "Then you scratch it. Like a citizen.", '', 'K:s'],
+    ['C', "...I challenge “like a citizen.”", '', 'C:a'],
+    ['', "In the middle row, Daniel is mumbling to himself.", 'sfx:shh', 'D:sad,F:c'],
+    ['D', "(under his breath) ...sniff sniff... wag it if you want it...", '', 'D:sad'],
+    ['F', "Daniel? Are you singing?", '', 'F:c'],
+    ['D', "NO! It's STUCK in my HEAD! It's been stuck since TUESDAY! I HATE IT!", 'shake', 'D:a,F:o'],
+    ['K', "Daniel, nobody else is singing. Who else even knows the words?", '', 'K:n'],
+    ['', "EVERYONE: BOOP BOOP!", 'sfx:boop|rim', 'C:h,N:h,EN:h,K:sad,D:a'],
+  ]
+});
+
+EPISODE19.push({
+  title:'The Perfect Song', bg:'library',
+  cast:[['F',420],['EN',740,1]],
+  props:[['bookshelf',1100]],
+  lines:[
+    ['', "Lunch. The library. Fyon has a problem.", 'sfx:rustle', 'F:sad,EN:n'],
+    ['F', "Enno. Everyone is talking about Dogsnose and I have nothing to say. I hate having nothing to say.", '', 'F:sad'],
+    ['EN', "Then let's do what we do with everything. Math.", '', 'EN:s'],
+    ['EN', "I looked at the top one hundred songs of the year. Average length: three minutes and ten seconds. Average choruses: four.", '', 'EN:n'],
+    ['EN', "And a sixty-two percent chance of a key change near the end.", '', 'EN:s'],
+    ['F', "So if we write a song with exactly those numbers...", '', 'F:o'],
+    ['EN', "...it's statistically the best song ever written.", '', 'EN:h'],
+    ['F', "Enno. We're going to write a hit.", 'hold:F:clipboard|note:“SONG” by Fyon & Enno • verse • verse • chorus ×4 • key change (62%) • length: exactly 3:10', 'F:h'],
+    ['EN', "What's it about?", '', 'EN:c'],
+    ['F', "Songs are about feelings.", '', 'F:s'],
+    ['EN', "Which feeling?", '', 'EN:c'],
+    ['F', "...The average one.", 'hold:F|rim', 'F:s,EN:o'],
+  ]
+});
+
+EPISODE19.push({
+  title:'The Studio', bg:'garage',
+  cast:[['M',420],['DB',720,1]],
+  lines:[
+    ['', "Meanwhile. Milo's studio. Today, Milo is standing next to Bibi.", 'sfx:beatdrop', 'M:s,DB:h'],
+    ['DB', "Milo! Mr. Hare just called! We're playing the Friday assembly! LIVE! In front of the WHOLE school!", 'jump:DB', 'DB:h'],
+    ['M', "Cool.", '', 'M:s'],
+    ['DB', "And at the end I'm going to do a backflip. A big one.", '', 'DB:h'],
+    ['M', "Can you do a backflip?", '', 'M:c'],
+    ['DB', "Not YET!", 'jump:DB', 'DB:h,M:o'],
+    ['M', "I made a new beat.", 'sfx:beatdrop', 'M:s'],
+    ['DB', "It's SO good! What's it called?", 'hearts:DB', 'DB:h'],
+    ['M', "“Wednesday.” I name them after the day I make them.", '', 'M:s'],
+    ['DB', "Aww. What was yesterday's called?", '', 'DB:h'],
+    ['M', "“Noor.”", '', 'M:s'],
+    ['', "Bibi stops smiling.", 'sfx:cricket', 'DB:o'],
+    ['DB', "...That's not a day.", '', 'DB:c'],
+    ['M', "It was for me.", 'rim', 'M:s,DB:o'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Seven', bg:'hallway',
+  cast:[['D',520]],
+  props:[['dogsnoseposter',1120],['noboop',160]],
+  lines:[
+    ['', "Thursday. 7:45 AM. The east hallway. Nobody is here. Almost nobody.", 'sfx:wind', 'D:n'],
+    ['', "Daniel is doing the Boop dance. The whole thing. Perfectly.", 'jump:D|spin:D|sfx:xylo', 'D:s'],
+    ['D', "(quietly) Sniff sniff...", '', 'D:s'],
+    ['D', "BOOP BOOP...", 'spin:D', 'D:h'],
+    ['T', "...Daniel?", 'enter:T:900', 'T:o,D:o'],
+    ['D', "THOMAS! I WAS... STRETCHING!", 'shake', 'D:a'],
+    ['T', "You know the WHOLE dance! Even the hard part with the tail!", 'jump:T', 'T:h'],
+    ['D', "I DON'T KNOW ANY DANCE! THIS IS HOW I STRETCH!", 'shake', 'D:a'],
+    ['R', "Thomas. Guess how many views it has now.", 'enter:R:1080', 'R:s,T:h'],
+    ['T', "Seven!", '', 'T:h'],
+    ['R', "...Seven million.", 'phone:R:DOGSNOSE · “Sniff Sniff (Boop Boop)” · 7,000,112 views', 'R:o,T:o'],
+    ['T', "I GOT ONE RIGHT! I've been guessing seven my WHOLE LIFE!", 'jump:T|confetti|sfx:cheer', 'T:h'],
+    ['R', "Wait. Why is Daniel sweating?", '', 'R:c'],
+    ['D', "BECAUSE I'M STRETCHING!", 'shake|rim', 'D:a,T:l,R:o'],
+  ]
+});
+;
+/* ===== script_s3e2_2.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 2 "Dogsnose" (part 2)
+
+EPISODE19.push({
+  wear:[['W','headset']],
+  title:'The Opening Act', bg:'assembly', music:'fyonsong',
+  cast:[['W',160],['F',520],['EN',760],['RM',1120,1]],
+  lines:[
+    ['', "Friday. The assembly hall. The whole school is here. Dogsnose is on in ten minutes.", 'shirt:W:BOOP THERE IT IS|sfx:kids', 'W:h,F:o,EN:o,RM:h'],
+    ['W', "Sound check. One, two. Boop.", '', 'W:s'],
+    ['PA', "Before Dogsnose, we have an opening act. Fyon and Enno. With a song.", 'sfx:chime', 'F:o,EN:o'],
+    ['', "Nobody claps. Then one person claps. It's MONI.", 'sfx:clap', 'RM:h,F:o'],
+    ['F', "This song is called “Song.” It is statistically the best song ever written.", 'hold:F:mic', 'F:s'],
+    ['F', "♪ Verse one. I am a song. You will like me. ♪", '', 'F:s'],
+    ['F', "♪ Verse two. I am still the song. You still like me. ♪", '', 'F:s'],
+    ['F', "♪ Chorus. Feelings. Feelings. The average amount of feelings. ♪", '', 'F:h'],
+    ['EN', "Key change in three... two...", '', 'EN:s'],
+    ['', "The key changes. It does not help.", 'sfx:wahwah', 'F:o,EN:o,W:o'],
+    ['', "Six hundred people are completely silent.", 'sfx:cricket', 'F:sad,EN:sad,W:o'],
+    ['RM', "THIS IS THE GREATEST SONG I HAVE EVER HEARD.", 'jump:RM|sfx:clap', 'RM:h,F:o'],
+    ['EN', "...I made a mistake. I counted everything except whether it was fun.", '', 'EN:sad'],
+    ['F', "Enno. Was it exactly three minutes and ten seconds?", '', 'F:sad'],
+    ['EN', "...To the second.", '', 'EN:s,F:h'],
+    ['F', "Then that's something.", 'hold:F|rim', 'F:h,EN:h,RM:h'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Behind the Curtain', bg:'stage',
+  cast:[['DA',300],['DB',520],['M',820,1],['DC',980,1]],
+  lines:[
+    ['', "Backstage. Five minutes to go. Milo is standing next to Kiki now. Nobody asks.", 'sfx:tick', 'DA:o,DB:h,M:s,DC:n'],
+    ['DB', "Okay! Backflip! Final practice! Watch me!", 'jump:DB|spin:DB', 'DB:h'],
+    ['', "Bibi does not do a backflip.", 'sfx:crash|shake', 'DB:o,DA:o'],
+    ['DB', "...Ow. My ankle. OWWW.", 'faint:DB', 'DB:sad'],
+    ['DA', "Bibi! We go on in FIVE MINUTES! The Boop needs three people! Who else knows the whole dance?", '', 'DA:a'],
+    ['', "Noor said “knows.” Out in the hall, six hundred people boop.", 'sfx:boop', 'DA:o,DC:n'],
+    ['M', "I know somebody.", '', 'M:s'],
+    ['DC', "...Who.", '', 'DC:n'],
+    ['M', "The loudest guy in school. He hates your song.", '', 'M:s'],
+    ['DA', "Then why would he know the dance?", '', 'DA:c'],
+    ['M', "Because he hates it SO much.", '', 'M:s'],
+    ['DC', "...Makes sense.", 'rim', 'DC:n,DA:o'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Daniel', bg:'hallway',
+  cast:[['D',460],['M',780,1]],
+  props:[['dogsnoseposter',1120]],
+  lines:[
+    ['M', "Daniel. Dogsnose needs a third dancer. Right now.", 'sfx:noir', 'M:s,D:o'],
+    ['D', "NO! I HATE THAT SONG! I HATE THE SNIFF! I HATE THE BOOP! I HATE THE WAG!", 'shake', 'D:a'],
+    ['M', "Thomas says you know the tail part.", '', 'M:s'],
+    ['D', "...THOMAS SAID THAT?!", '', 'D:o'],
+    ['M', "You've been doing it in this hallway since Tuesday.", '', 'M:s'],
+    ['D', "...Every morning. 7:45. It won't LEAVE my HEAD.", '', 'D:sad'],
+    ['M', "So get it out. On stage.", '', 'M:s'],
+    ['', "Daniel stares at the poster for a long time.", 'sfx:tick', 'D:sad'],
+    ['D', "...FINE! But I'm NOT smiling!", 'wear:dogears:D|wear:nosedot:D|sfx:pop', 'D:a'],
+    ['M', "Nobody asked you to.", 'rim', 'M:s,D:a'],
+  ]
+});
+
+EPISODE19.push({
+  wear:[['D','dogears'],['D','nosedot']],
+  title:'Sniff Sniff (Boop Boop)', bg:'assembly', music:'dogsnose',
+  cast:[['S',640],['K',1170,1]],
+  lines:[
+    ['S', "Hi everybody! I'm Sichen. Before Dogsnose comes out, one quick joke.", 'hold:S:mic|sfx:applause', 'S:h,K:n'],
+    ['S', "So I walk into the zoo, right...", '', 'S:h'],
+    ['', "BOOM. The bass drops. The lights go pink.", 'sfx:beatdrop|shake', 'S:o,K:o'],
+    ['S', "...Every. Single. Time.", 'hold:S|exit:S', 'S:sad'],
+    ['', "Dogsnose walks on. Noor. Kiki. And, in dog ears, Daniel.", 'enter:DA:400|enter:DC:640|enter:D:880|hold:DA:mic|hold:DC:mic|sfx:shimmer', 'DA:s,DC:n,D:a,K:o'],
+    ['', "EVERYONE: ...DANIEL?!", 'sfx:gasp', 'D:a,K:o'],
+    ['DA', "♪ Sniff sniff! ♪", 'sfx:sniff', 'DA:h'],
+    ['DC', "♪ Boop boop! ♪", '', 'DC:s'],
+    ['D', "♪ WAG IT IF YOU WANT IT! ♪", 'jump:D|spin:D', 'D:a'],
+    ['', "Daniel does the whole dance. Perfectly. Including the hard part with the tail.", 'spin:D|jump:DA|jump:DC|confetti|sfx:cheer', 'D:a,DA:h,DC:s'],
+    ['', "EVERYONE: BOOP BOOP!", 'sfx:boop|hearts:DA', 'DA:h,DC:h,D:a'],
+    ['K', "(booping) ...I banned this.", '', 'K:l'],
+    ['DA', "Give it up for DANIEL!", 'sfx:applause', 'DA:h'],
+    ['D', "I'M NOT SMILING!", 'shake', 'D:h'],
+    ['', "He is smiling.", 'rim', 'D:h,DA:l,DC:s,K:l'],
+  ]
+});
+
+EPISODE19.push({
+  title:'The Dumpster', bg:'street', music:'hustle',
+  cast:[['L',340],['Y',540],['H',800,1],['V',1000,1]],
+  lines:[
+    ['', "Meanwhile. Behind the cafeteria. The dumpster.", 'sfx:wind', 'L:sad,Y:sad,H:n,V:n'],
+    ['V', "(not looking up) The Dognose shirts are trending. People online think the misprint is on purpose. Forty euros each.", '', 'V:n'],
+    ['L', "WE HAVE TWO HUNDRED!", 'jump:L', 'L:h'],
+    ['Y', "We HAD two hundred. You threw them in the dumpster this morning.", '', 'Y:sad,L:o'],
+    ['L', "THEN WE GET THEM OUT!", '', 'L:a'],
+    ['', "The garbage truck pulls away.", 'sfx:rumble|shake', 'L:o,Y:o'],
+    ['H', "That's eight thousand euros in a garbage truck.", '', 'H:n'],
+    ['V', "Told you.", '', 'V:n'],
+    ['L', "You told us the OPPOSITE!", '', 'L:a'],
+    ['V', "Different day.", 'rim', 'V:n,L:sad,Y:sad,H:s'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Under the Tree', bg:'courtyard',
+  cast:[['Z',480],['DC',800,1]],
+  lines:[
+    ['', "After the show. The courtyard. Kiki sits down next to Deniz. Neither of them says anything.", 'sfx:wind', 'Z:n,DC:n'],
+    ['', "One minute passes. Then two.", 'sfx:tick', 'Z:n,DC:n'],
+    ['DC', "...Saw the show?", '', 'DC:n'],
+    ['Z', "...It was loud.", '', 'Z:n'],
+    ['DC', "Yeah.", '', 'DC:n'],
+    ['Z', "...Good loud.", '', 'Z:n,DC:s'],
+    ['', "It is the longest conversation either of them has ever had.", 'sfx:shimmer', 'Z:n,DC:s'],
+    ['', "Kiki reaches over and boops Deniz on the nose.", 'sfx:boop', 'Z:o,DC:s'],
+    ['', "The frost around Deniz cracks. Just a little.", 'sfx:sparkle', 'Z:o'],
+    ['Z', "...Boop.", '', 'Z:s,DC:h'],
+    ['', "Nobody saw it. Except the pigeon.", 'obj:pigeon:Z|rim', 'Z:s,DC:h'],
+  ]
+});
+
+EPISODE19.push({
+  title:'Friday', bg:'hallway',
+  cast:[['J',300],['H',480],['M',760,1],['G',900,1]],
+  props:[['dogsnoseposter',1160]],
+  lines:[
+    ['', "3:05 PM. The east hallway. Milo is standing next to a girl nobody has seen before.", 'swap:G|rename:G:Sofie|sfx:beatdrop', 'M:s,G:h,J:o,H:n'],
+    ['H', "Milo. Tuesday it was Noor. Wednesday it was Bibi. This afternoon it was Kiki.", '', 'H:n'],
+    ['M', "This is Sofie.", '', 'M:s'],
+    ['G', "Hi! I'm in a new band. We're called Catsear.", '', 'G:h'],
+    ['J', "...Is Catsear any good?", '', 'J:c'],
+    ['M', "I'm producing their first song.", '', 'M:s'],
+    ['H', "What's it called?", '', 'H:n'],
+    ['M', "“Friday.”", 'rim', 'M:s,H:n,J:o,G:h'],
+  ]
+});
+
+EPISODE19.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Boop responsibly.']] });
+;
+/* ===== script_s3e3_1.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 3 "Hail, Farah" (part 1)
+// A-plot: Room 2B visits Roma Parva, a recreated Roman village (built 1997, next to a furniture store). At the daily
+//   "Fall of Caesar" show, the laurel wreath lands on Farah. The actors, who take it far too seriously, make her Empress.
+//   Everything blunt Farah says becomes law. She wants out. They will not break character. Ever.
+// B-plot: Fyon knows everything about Rome and should have been Emperor. Brutus recruits him for a coup.
+// C-plot: Lars & Giancarlo buy 500 denarii at the gift shop to run a bread stall. Then the Empress decrees free bread.
+// Running gags: Milo meets a girl (Livia, the grape seller). Raaf: two new shirts. Thomas says seven (Rome's hills: right again).
+//   Gerald, who played Caesar, refuses to get up because he is dead. Deniz finds the coldest bath in Rome.
+//   Sichen slept through the whole trip, then the bus hits a pothole mid-joke.
+// new: characters RX Gerald, RS Brutus, RL Lucius | sets bus, romanvillage, forum, forumnight | props throne, breadstall, coldbath
+//   wearables toga, togapurple, togastripe, armor, laurel, romanhelmet | held dagger, grape | music roman
+const EPISODE20 = [];
+
+EPISODE20.push({
+  title:'Cold Open', bg:'bus',
+  cast:[['K',180],['H',420],['F',600],['T',780],['W',1060,1]],
+  lines:[
+    ['', "Thursday. 8:30 AM. The school bus. Room 2B is going on a field trip.", 'shirt:W:VENI VIDI WIFI|sfx:rumble', 'K:n,H:n,F:h,T:h,W:h'],
+    ['K', "Today we are visiting Roma Parva. A real Roman village.", '', 'K:h'],
+    ['H', "It's not a real Roman village. It was built in 1997. Next to a furniture store.", '', 'H:n,K:o'],
+    ['K', "...A recreated Roman village.", '', 'K:sad'],
+    ['F', "I have waited my whole life for this. I know every emperor. Every road. Every aqueduct.", 'jump:F', 'F:h'],
+    ['F', "Thomas. How many hills was Rome built on?", '', 'F:s'],
+    ['T', "Seven!", '', 'T:h'],
+    ['F', "...Correct.", '', 'F:o'],
+    ['T', "TWO IN A ROW! I'm on a STREAK!", 'jump:T|confetti', 'T:h'],
+    ['K', "Thomas. You're not in this class.", '', 'K:c'],
+    ['T', "I got on the bus anyway!", '', 'T:h'],
+    ['K', "...How?", '', 'K:o'],
+    ['T', "Nobody asked!", '', 'T:h,K:sad'],
+    ['W', "Good news, everybody. The bus wifi is up.", '', 'W:h'],
+    ['H', "Raaf. Your shirt is wrong. Romans didn't have wifi.", '', 'H:n'],
+    ['W', "That's the joke.", '', 'W:s'],
+    ['H', "It's not a good joke.", 'rim', 'H:n,W:sad'],
+  ]
+});
+
+EPISODE20.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 3'],['TITLE','Episode 3: "Hail, Farah"']] });
+
+EPISODE20.push({
+  title:'The Gate', bg:'romanvillage',
+  cast:[['K',220],['H',400],['F',560],['EN',720],['RL',1000,1]],
+  lines:[
+    ['', "9:00 AM. The gates of Roma Parva.", 'sfx:horn', 'K:n,H:n,F:h,EN:n,RL:a'],
+    ['RL', "HALT! WHO APPROACHES ROME?!", 'shake', 'RL:a,K:o'],
+    ['K', "Wombat Valley School. We booked for nine o'clock.", '', 'K:n'],
+    ['RL', "THERE ARE NO “O'CLOCKS” IN ROME. ONLY THE SUN.", '', 'RL:a'],
+    ['H', "There's a clock right there.", '', 'H:n'],
+    ['RL', "THAT IS A SUNDIAL.", '', 'RL:a'],
+    ['H', "It has batteries.", '', 'H:n,RL:o'],
+    ['RL', "...ENTER, TRAVELERS. TAKE A TOGA.", 'wear:toga:F|wear:toga:EN|sfx:rustle', 'RL:s,F:h'],
+    ['F', "An authentic Roman toga!", 'jump:F', 'F:h'],
+    ['H', "It's a bedsheet. It still has the label.", '', 'H:n,F:o'],
+    ['RL', "SILENCE, BARBARIAN!", 'shake', 'RL:a,H:o'],
+    ['H', "...Did he just call me a barbarian?", '', 'H:a'],
+    ['EN', "In Roman times that just meant “visitor.” So, statistically, yes.", '', 'EN:s'],
+    ['RL', "I AM LUCIUS. CENTURION OF ROME. I HAVE GUARDED THIS GATE FOR TWENTY-SIX YEARS.", '', 'RL:s'],
+    ['K', "...Do you ever go home?", '', 'K:c'],
+    ['RL', "ROME IS MY HOME.", 'rim', 'RL:a,K:o,H:n'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['RX','laurel'],['F','toga'],['EN','toga']],
+  title:'The Fall of Caesar', bg:'forum', zoom:0.92,
+  cast:[['F',180],['H',340],['EN',500],['RX',760],['RS',960,1]],
+  lines:[
+    ['', "10:00 AM. The forum. Every day at ten, Roma Parva performs the Fall of Caesar.", 'sfx:horn', 'F:h,H:n,EN:n,RX:s,RS:s'],
+    ['RX', "CITIZENS! I am Julius Caesar! Ruler of all of Rome! And the parking lot!", '', 'RX:s'],
+    ['F', "(whispering) This is the best part. Brutus is going to betray him. It's the most famous scene in history.", '', 'F:h'],
+    ['RS', "Caesar! Rome has had enough of you!", 'hold:RS:dagger|sfx:squeak', 'RS:a,RX:o'],
+    ['RX', "Et tu, Brutus?", '', 'RX:sad'],
+    ['', "Caesar falls. Dramatically. For a very long time.", 'faint:RX|sfx:thud', 'F:o,H:n,EN:o'],
+    ['RX', "(on the floor) ...Rome... needs... a new... ruler...", '', 'RX:sad'],
+    ['RS', "Who shall rule Rome? We need a volunteer!", 'hold:RS', 'RS:s'],
+    ['F', "ME! ME! I know every emperor in ORDER!", 'jump:F', 'F:h'],
+    ['', "Caesar throws his laurel wreath into the air. It is supposed to land on the volunteer.", 'unwear:laurel:RX|sfx:whoosh', 'F:h'],
+    ['', "It lands on Farah.", 'wear:laurel:H|sfx:sparkle', 'H:o,F:o'],
+    ['', "Every actor in Roma Parva freezes.", 'sfx:gong', 'RS:o,H:o'],
+    ['RS', "HAIL, FARAH! EMPRESS OF ROME!", 'jump:RS', 'RS:h'],
+    ['', "EVERYONE: HAIL, FARAH!", 'sfx:cheer|confetti', 'RS:h,EN:o,F:o'],
+    ['H', "No.", '', 'H:n'],
+    ['RS', "The Empress has spoken! She says NO!", '', 'RS:h'],
+    ['', "EVERYONE: NO!", 'sfx:cheer', 'RS:h,H:o'],
+    ['F', "That was supposed to be ME.", 'rim', 'F:sad,H:n'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['H','togapurple'],['H','laurel'],['C','toga']],
+  title:'The Throne', bg:'forum', zoom:0.92,
+  cast:[['C',200],['H',520],['RS',780,1],['RL',960,1],['RX',1180,1]],
+  props:[['throne',520]],
+  lines:[
+    ['', "11:00 AM. The Empress has been given a throne, a purple toga and some grapes.", 'faint:RX|hold:H:grape|sfx:horn', 'H:n,RS:h,RL:s,C:o'],
+    ['H', "Okay. Listen. This is a field trip. You are actors. The show is over. Gerald can get up now.", '', 'H:n'],
+    ['', "Gerald, who played Caesar, is still lying on the floor of the forum.", 'sfx:cricket', 'H:n'],
+    ['RS', "Caesar is dead, Empress. The dead do not get up.", '', 'RS:s'],
+    ['RX', "(from the floor) I'm very dead.", '', 'RX:n'],
+    ['H', "You just talked.", '', 'H:n'],
+    ['RX', "...Ghosts can talk.", '', 'RX:s'],
+    ['H', "Fine. As Empress, I order all of you to stop pretending.", '', 'H:a'],
+    ['RS', "WE OBEY! ...Who is pretending?", '', 'RS:c'],
+    ['H', "You! All of you! Lucius, what's your real name?", '', 'H:a'],
+    ['RL', "...LUCIUS.", '', 'RL:n'],
+    ['H', "...Really?", '', 'H:o'],
+    ['RL', "I CHANGED IT LEGALLY. IN 2003.", '', 'RL:s'],
+    ['C', "Okay, I challenge the Empress!", 'jump:C', 'C:a'],
+    ['RL', "THEN IT IS TO THE ARENA! SWORDS! LIONS!", 'shake|sfx:roar', 'RL:a,C:o'],
+    ['C', "...I withdraw the challenge.", 'rim', 'C:sad,H:n'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['G','toga']],
+  title:'The Market', bg:'romanvillage', music:'hustle',
+  cast:[['L',300],['Y',460],['M',820,1],['G',980,1]],
+  props:[['breadstall',380]],
+  lines:[
+    ['', "Meanwhile. The market. Lars & Giancarlo Inc. has found a new currency.", 'rename:G:Livia|sfx:cash', 'L:h,Y:s'],
+    ['L', "In Roma Parva you can only pay with denarii. The gift shop sells them for two euros each. We bought five hundred.", 'rain:coin:8', 'L:h'],
+    ['Y', "We sell bread for denarii. Then we sell the denarii back to the gift shop for euros. Profit.", '', 'Y:s'],
+    ['L', "Giancarlo. Does the gift shop buy denarii back?", '', 'L:c'],
+    ['Y', "...I didn't ask.", '', 'Y:o,L:o'],
+    ['', "At the next stall, Milo is standing next to a girl in a toga.", 'sfx:beatdrop', 'M:s,G:h'],
+    ['G', "Ave, traveler. Grapes? Three denarii.", '', 'G:h'],
+    ['M', "I'll take all of them.", '', 'M:s'],
+    ['G', "...All of them?", 'hearts:G', 'G:h'],
+    ['M', "I'm writing a song. It's called “Thursday.”", '', 'M:s'],
+    ['L', "MILO. We've been here for twenty minutes!", '', 'L:a'],
+    ['M', "Twenty-one.", 'rim', 'M:s,G:h,L:o'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['H','togapurple'],['H','laurel'],['F','toga'],['EN','toga']],
+  title:'The Decrees', bg:'forum', zoom:0.92,
+  cast:[['F',180],['EN',340],['H',580],['RS',820,1],['RX',1180,1]],
+  props:[['throne',580]],
+  lines:[
+    ['', "11:45 AM. The Empress is having a long day.", 'faint:RX|sfx:tick', 'H:sad,RS:h,F:sad,EN:n'],
+    ['H', "(sighing) Can everybody just calm down?", '', 'H:sad'],
+    ['RS', "A DECREE! The Empress decrees: CALM!", 'jump:RS|sfx:gong', 'RS:h,H:o'],
+    ['', "Outside, Lucius blows his horn. “BY ORDER OF THE EMPRESS! EVERYBODY BE CALM!”", 'sfx:horn', 'H:o'],
+    ['', "Forty actors scream calmly.", 'sfx:kids|shake', 'H:sad,EN:o'],
+    ['H', "That's not what I... ugh. And the bread here is way too expensive.", '', 'H:a'],
+    ['RS', "A DECREE! All bread in Rome is now FREE!", 'jump:RS|sfx:gong', 'RS:h,H:o'],
+    ['EN', "Farah. Statistically, everything you say is now a law.", '', 'EN:s'],
+    ['H', "Then I'll stop talking.", '', 'H:n'],
+    ['RS', "A DECREE! The Empress decrees SILENCE!", 'sfx:gong', 'RS:h,H:sad'],
+    ['', "Somewhere in the baths, Deniz approves.", 'sfx:shimmer', 'H:sad'],
+    ['F', "Farah, you're doing it WRONG. Real emperors build roads! Aqueducts! They have parades!", '', 'F:a'],
+    ['H', "Then you do it.", '', 'H:n'],
+    ['F', "I CAN'T! YOU'RE the Empress!", 'shake', 'F:a'],
+    ['RS', "(quietly) ...Young scholar. Walk with me.", 'move:RS:300', 'RS:s,F:o'],
+    ['F', "...Okay.", 'rim', 'F:o,EN:c,H:n'],
+  ]
+});
+;
+/* ===== script_s3e3_2.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 3 "Hail, Farah" (part 2)
+
+EPISODE20.push({
+  wear:[['V','toga']],
+  title:'Free Bread', bg:'romanvillage', music:'hustle',
+  cast:[['L',300],['Y',460],['V',1000,1]],
+  props:[['breadstall',380]],
+  lines:[
+    ['', "12:00 PM. The market.", 'sfx:tick', 'L:h,Y:s,V:n'],
+    ['', "Outside the stall, Lucius blows his horn. “BY ORDER OF THE EMPRESS: ALL BREAD IS FREE!”", 'sfx:horn', 'L:o,Y:o'],
+    ['', "Two hundred tourists take all of the bread. In nine seconds.", 'sfx:kids|shake', 'L:o,Y:o'],
+    ['L', "Giancarlo. How much did we make?", '', 'L:sad'],
+    ['Y', "Minus one thousand euros. Plus five hundred denarii.", '', 'Y:sad'],
+    ['L', "Can we sell the denarii back?", '', 'L:c'],
+    ['Y', "The gift shop says no. They say “all sales are final, citizen.”", '', 'Y:sad'],
+    ['V', "(not looking up) Farah ruins every business she touches.", '', 'V:n'],
+    ['Y', "She didn't TOUCH it! She just TALKED about it!", 'shake', 'Y:a'],
+    ['V', "That's worse.", 'rim', 'V:n,L:sad,Y:sad'],
+  ]
+});
+
+EPISODE20.push({
+  title:'The Frigidarium', bg:'romanvillage',
+  cast:[['Z',640],['T',980,1]],
+  props:[['coldbath',640]],
+  lines:[
+    ['', "Meanwhile. The baths of Roma Parva. The frigidarium. The coldest bath in Rome.", 'sfx:drip', 'Z:n'],
+    ['', "Deniz has been sitting in it for three hours.", 'sfx:freeze', 'Z:n'],
+    ['T', "Deniz! Isn't it freezing?", '', 'T:o'],
+    ['Z', "...It's okay.", '', 'Z:n'],
+    ['T', "The sign says two degrees!", '', 'T:o'],
+    ['Z', "...It was. Before I got in.", '', 'Z:s,T:o'],
+    ['T', "Can I come in?", '', 'T:h'],
+    ['Z', "No.", '', 'Z:n'],
+    ['T', "...Okay!", 'rim', 'T:h,Z:n'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['F','toga'],['C','toga']],
+  title:'The Senate', bg:'forumnight', music:'sneak',
+  cast:[['F',380],['C',540],['RS',820,1]],
+  lines:[
+    ['', "2:30 PM. Behind the temple. In the shadows. The senate is meeting.", 'sfx:noir', 'F:o,C:s,RS:s'],
+    ['RS', "Young scholar. Every emperor falls. It is the most Roman thing there is.", '', 'RS:s'],
+    ['RS', "At three o'clock, the senate will rise against the Empress. And YOU will rule Rome.", '', 'RS:s,F:o'],
+    ['F', "...Do I get the purple toga?", '', 'F:c'],
+    ['RS', "And the grapes.", '', 'RS:s'],
+    ['F', "...I'm in.", '', 'F:s'],
+    ['C', "I challenge the Empress too! But not with lions this time.", '', 'C:a'],
+    ['RS', "No lions. Just these.", 'hold:F:dagger|hold:C:dagger|sfx:squeak', 'RS:s,C:h'],
+    ['C', "...It's rubber.", '', 'C:o'],
+    ['RS', "It's the THOUGHT that betrays.", '', 'RS:s'],
+    ['F', "This is the greatest day of my life.", 'rim', 'F:h,C:s'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['H','togapurple'],['H','laurel'],['F','toga'],['C','toga'],['EN','toga']],
+  title:'The Ides of Three O\'Clock', bg:'forum', zoom:0.92,
+  cast:[['EN',160],['F',340],['C',460],['H',640],['RS',860,1],['RL',1020,1],['RX',1190,1]],
+  props:[['throne',640]],
+  lines:[
+    ['', "3:00 PM. The forum. The senate has gathered.", 'faint:RX|hold:F:dagger|hold:C:dagger|sfx:drumroll', 'H:n,F:s,C:s,RS:s,RL:o'],
+    ['RS', "Empress Farah! Rome has had enough of you!", '', 'RS:a'],
+    ['F', "Rome needs a REAL emperor! Someone who knows every aqueduct by NAME!", '', 'F:a'],
+    ['C', "And I challenge your rule! Again!", '', 'C:a'],
+    ['H', "Great. Take it.", 'unwear:laurel:H|sfx:pop', 'H:n,F:o,C:o'],
+    ['', "Nobody moves.", 'sfx:cricket', 'F:o,C:o,RS:o,RL:o'],
+    ['RS', "...You can't just GIVE it away.", '', 'RS:o'],
+    ['H', "Why not?", '', 'H:n'],
+    ['RS', "Because that's not how the scene goes! You have to be BETRAYED! There's a whole speech!", 'shake', 'RS:a'],
+    ['H', "Gerald gave it to me by throwing it. I'm giving it to Fyon by handing it to him. That's more organized.", 'wear:laurel:F|sfx:sparkle', 'H:n,F:o'],
+    ['F', "...I'm Emperor.", '', 'F:o'],
+    ['RL', "HAIL, FYON! EMPEROR OF ROME!", 'jump:RL|confetti|sfx:cheer', 'RL:h,F:h'],
+    ['F', "Hail ME! My first decree: we build an AQUEDUCT!", 'hold:F|jump:F', 'F:h'],
+    ['EN', "Fyon. The bus leaves at five. The odds of building an aqueduct by five are zero percent.", '', 'EN:n'],
+    ['F', "...Then my first decree: we build HALF an aqueduct.", '', 'F:s'],
+    ['C', "...I challenge half an aqueduct.", 'hold:C|rim', 'C:a,H:s,F:o'],
+  ]
+});
+
+EPISODE20.push({
+  wear:[['F','toga'],['F','laurel'],['H','togapurple'],['EN','toga']],
+  title:'Closing Time', bg:'romanvillage',
+  cast:[['K',180],['EN',340],['H',500],['F',660],['RL',900,1],['RS',1060,1]],
+  lines:[
+    ['', "4:55 PM. The gates. The bus is waiting.", 'sfx:tick', 'K:n,F:h,H:n,RL:a,RS:s'],
+    ['RL', "HALT! THE EMPEROR MAY NOT LEAVE ROME!", 'shake', 'RL:a,F:o'],
+    ['F', "But I have a math test tomorrow!", '', 'F:o'],
+    ['RS', "Rome does not have tests.", '', 'RS:s'],
+    ['EN', "Rome had lots of tests. Mostly with lions.", '', 'EN:n'],
+    ['K', "Lucius. Please. It's almost five. We have a bus.", '', 'K:sad'],
+    ['RL', "THERE ARE NO BUSES IN ROME.", '', 'RL:a'],
+    ['H', "There's a bus. It's right there. It's yellow. It says SCHOOL BUS on it.", '', 'H:n'],
+    ['RL', "THAT IS A CHARIOT.", '', 'RL:a'],
+    ['F', "...Farah. Help.", '', 'F:sad'],
+    ['H', "Give me the wreath. One minute.", 'unwear:laurel:F|wear:laurel:H|sfx:sparkle', 'H:n,F:o'],
+    ['H', "As Empress of Rome, here is my last decree.", '', 'H:s,RL:o,RS:o'],
+    ['H', "Rome falls. Right now. The end.", '', 'H:n'],
+    ['', "Silence. Then every actor in Roma Parva gasps.", 'sfx:gasp', 'RL:o,RS:o'],
+    ['RS', "...The FALL of ROME.", '', 'RS:sad'],
+    ['RL', "...IT'S... BEAUTIFUL.", '', 'RL:sad'],
+    ['', "Forty actors fall to the ground. Dramatically. For a very long time.", 'faint:RL|faint:RS|sfx:thud|shake', 'K:o,F:o,EN:o'],
+    ['K', "...Everybody on the bus.", '', 'K:n'],
+    ['H', "That's how every empire ends. Somebody just has to say it.", 'rim', 'H:s,F:o,EN:h'],
+  ]
+});
+
+EPISODE20.push({
+  title:'The Ride Home', bg:'bus',
+  cast:[['S',200],['H',400],['F',580],['M',780],['W',1060,1]],
+  lines:[
+    ['', "5:10 PM. The bus home. In the back row, Sichen wakes up.", 'shirt:W:WHEN IN ROME...|sfx:rumble', 'S:o,H:n,F:s,M:s,W:h'],
+    ['S', "...Wait. Did we go to Rome already?", '', 'S:o'],
+    ['H', "You slept through the whole trip.", '', 'H:n'],
+    ['F', "Farah ruled Rome for five hours. I ruled for one hour and fifty-five minutes. I'm writing it all down.", 'hold:F:clipboard', 'F:s'],
+    ['H', "Why?", '', 'H:n'],
+    ['F', "Historians will want to know.", 'hold:F', 'F:h'],
+    ['H', "It was next to a furniture store.", '', 'H:n,F:sad'],
+    ['M', "Livia said she'd write to me.", '', 'M:s'],
+    ['W', "Write in what?", '', 'W:c'],
+    ['M', "Latin.", '', 'M:s,W:o'],
+    ['S', "Hey, Farah! You were an Empress. Want to hear a joke fit for an Empress?", '', 'S:h'],
+    ['H', "No.", '', 'H:n'],
+    ['S', "So I walk into the zoo, right...", '', 'S:h'],
+    ['', "The bus hits a pothole.", 'sfx:crash|shake', 'S:o,H:o,F:o,M:o,W:o'],
+    ['S', "...Every. Single. Time.", 'rim', 'S:sad,H:s'],
+  ]
+});
+
+EPISODE20.push({
+  title:'Midnight', bg:'forumnight', music:'hush',
+  cast:[['RX',520],['RL',820,1]],
+  lines:[
+    ['', "Midnight. Roma Parva. Everybody has gone home.", 'faint:RX|faint:RL|sfx:cricket', 'RX:n,RL:n'],
+    ['RL', "(whispering) ...Gerald. Are you awake?", '', 'RL:n'],
+    ['RX', "(whispering) I'm dead, Lucius.", '', 'RX:n'],
+    ['RL', "(whispering) Rome has fallen.", '', 'RL:sad'],
+    ['RX', "...Finally. Some company.", 'rim', 'RX:s,RL:s'],
+  ]
+});
+
+EPISODE20.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','All sales are final, citizen.']] });
+;
+/* ===== script_s3e4_1.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 4 "Mandatory Snow Day" (part 1)
+// A-plot: Mr. Hare has never closed the school in 31 years. His own rule says: 30 cm of snow and the school closes.
+//   Nathan, Chemmy and Daniel do every snow-day ritual there is. It works. 31 cm. Mr. Hare closes the school and, if
+//   they're doing this, they're doing it right: a MANDATORY snow day. Everyone must have fun. MONI enforces it.
+// B-plot: Fyon only wants to study. MONI writes him up for it. The Great Snowball War: Fort Chemmy vs Fort Fyon.
+// C-plot: Mr. Hare goes to school anyway. So does Thomas, because it's Thursday. Desk neighbors. Then: sledding.
+// Side: Lars & Giancarlo sell Premium Snow. Deniz builds an igloo. Milo and Mila (yes) on a sled.
+// Running gags: Raaf's shirts (over his coat), Thomas says seven, Enno's odds, Ruben never looks up, Sichen gets snowballed mid-joke.
+// new: sets snowstreet, snowpark, snowparknight | props fortchemmy, fortfyon, snowman, snowmanhare, igloo, snowstand, waterstand
+//   wearables scarf, puffycoat, earmuffs, pajamas | object snowball | held sled, tray | music snow
+const EPISODE21 = [];
+
+EPISODE21.push({
+  title:'Cold Open', bg:'hallway',
+  cast:[['N',300],['C',480],['D',660],['EN',900,1]],
+  lines:[
+    ['', "Wednesday. 3:05 PM. The east hallway. There's snow in the forecast.", 'sfx:wind', 'N:h,C:s,D:a,EN:n'],
+    ['EN', "Chance of thirty centimeters of snow tonight: four percent.", 'phone:EN:FORECAST · WED NIGHT ❄ snow · 4% chance of 30 cm', 'EN:n'],
+    ['N', "Thirty centimeters! That's the rule! Thirty centimeters and Mr. Hare HAS to close the school!", 'jump:N', 'N:h'],
+    ['C', "He has never closed the school. Not once. In thirty-one years.", '', 'C:s'],
+    ['D', "HE CAME IN WHEN THE ROOF FELL OFF!", 'shake', 'D:a'],
+    ['EN', "Four percent is not zero. But it's very close to zero.", '', 'EN:s'],
+    ['N', "Then we need a ninety-six percent miracle. Tonight we do everything.", '', 'N:s'],
+    ['C', "Pajamas inside out. A spoon under the pillow. Ice cubes down the toilet.", 'note:SNOW DAY PLAN: 1. pajamas inside out • 2. spoon under pillow • 3. ice cubes down the toilet • 4. the snow dance', 'C:s'],
+    ['D', "That's not SCIENCE! That's just being WEIRD!", '', 'D:a'],
+    ['EN', "It doesn't do anything. But it doesn't make it worse. Statistically, it's free.", '', 'EN:n'],
+    ['D', "...FINE! But I'm NOT doing the dance!", 'rim', 'D:a,N:h,C:h'],
+  ]
+});
+
+EPISODE21.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 3'],['TITLE','Episode 4: "Mandatory Snow Day"']] });
+
+EPISODE21.push({
+  wear:[['N','pajamas'],['C','pajamas'],['D','pajamas']],
+  title:'The Ritual', bg:'house',
+  cast:[['N',360],['C',640],['D',920,1]],
+  lines:[
+    ['', "11:45 PM. Nathan's living room. An emergency sleepover.", 'sfx:tick', 'N:s,C:s,D:a'],
+    ['N', "Pajamas inside out?", '', 'N:s'],
+    ['C', "Inside out. The tag is in the front.", '', 'C:s'],
+    ['N', "Spoon under the pillow?", '', 'N:s'],
+    ['D', "I put FOUR spoons. In case it's a numbers thing.", '', 'D:a'],
+    ['', "Somewhere upstairs, a toilet flushes. Forty ice cubes are gone.", 'sfx:drip', 'N:o,C:o'],
+    ['N', "Now. The snow dance.", '', 'N:s'],
+    ['D', "I SAID I'm not doing the dance!", '', 'D:a'],
+    ['', "Nathan and Chemmy do the snow dance. It is mostly jumping.", 'jump:N|jump:C|spin:N|sfx:xylo', 'N:h,C:h,D:a'],
+    ['', "Daniel watches. Daniel's foot is tapping.", 'sfx:tick', 'D:a'],
+    ['D', "...UGH! FINE!", 'jump:D|spin:D|shake', 'D:a'],
+    ['', "11:58 PM. Outside the window, the first snowflake falls.", 'rain:snowflake:10|sfx:shimmer', 'N:o,C:o,D:o'],
+    ['N', "...It's working.", 'rim', 'N:o,C:o,D:h'],
+  ]
+});
+
+EPISODE21.push({
+  title:'Thirty-One Centimeters', bg:'hareoffice',
+  cast:[['K',520],['RM',860,1]],
+  props:[['bigchair',520],['principaldesk',520]],
+  lines:[
+    ['', "Thursday. 6:00 AM. The principal's office. Outside, the snow is up to the windows.", 'rain:snowflake:8|sfx:wind', 'K:o,RM:n'],
+    ['RM', "GOOD MORNING. I HAVE MEASURED THE SNOW. IT IS THIRTY-ONE CENTIMETERS.", '', 'RM:n'],
+    ['K', "...Measure it again.", '', 'K:a'],
+    ['RM', "THIRTY-ONE CENTIMETERS. RULE ONE HUNDRED AND TWELVE: AT THIRTY CENTIMETERS, THE SCHOOL IS CLOSED.", '', 'RM:s'],
+    ['K', "Who wrote that rule?", '', 'K:a'],
+    ['RM', "YOU DID. IN 1994.", '', 'RM:h'],
+    ['K', "...I WROTE that rule.", '', 'K:sad'],
+    ['', "Mr. Hare looks at his perfect attendance certificate. Thirty-one years.", 'sfx:shimmer', 'K:sad'],
+    ['K', "Fine. FINE. But if we close, we do it properly.", '', 'K:s'],
+    ['K', "(on the school phone line) Attention, Wombats. School is closed today. And this is a MANDATORY snow day.", 'sfx:chime', 'K:s'],
+    ['K', "Everybody goes outside. Everybody has fun. That is an order. MONI will check.", '', 'K:s,RM:h'],
+    ['RM', "FUN. MANDATORY. UNDERSTOOD.", 'jump:RM|sfx:enhance', 'RM:h'],
+    ['K', "...And I'll come in anyway. Someone has to watch the building.", 'rim', 'K:n,RM:o'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['N','beanie'],['N','scarf'],['C','puffycoat'],['D','earmuffs'],['F','scarf']],
+  title:'Snow Day!', bg:'snowstreet',
+  cast:[['N',260],['C',440],['D',620]],
+  lines:[
+    ['', "8:00 AM. Wombat Valley is white.", 'sfx:cheer', 'N:h,C:h,D:h'],
+    ['N', "SNOW DAY! SNOW DAY! SNOOOOW DAAAY!", 'jump:N|confetti', 'N:h'],
+    ['C', "We did it. We controlled the WEATHER.", '', 'C:h'],
+    ['D', "IT WAS THE SPOONS!", 'jump:D', 'D:h'],
+    ['', "Then Fyon walks past. With a backpack.", 'enter:F:900|sfx:crunch', 'F:s,N:o'],
+    ['N', "Fyon? Where are you going?", '', 'N:c'],
+    ['F', "The library. A day without school is a day without learning. I refuse.", '', 'F:s'],
+    ['RM', "HALT.", 'enter:RM:1130|sfx:grind', 'RM:n,F:o'],
+    ['RM', "FYON. YOU ARE CARRYING A BACKPACK ON A MANDATORY SNOW DAY.", '', 'RM:n'],
+    ['F', "So?", '', 'F:a'],
+    ['RM', "VIOLATION. NOT HAVING FUN.", 'toss:citation:RM:F|sfx:stamp', 'RM:h,F:o'],
+    ['F', "You can't give me a violation for not having fun!", '', 'F:a'],
+    ['RM', "I JUST DID. THE LIBRARY IS CLOSED. EVERYTHING IS FUN NOW.", '', 'RM:h'],
+    ['C', "Fyon. Snowball war. My fort against your fort. Noon. The hill behind the school.", '', 'C:s'],
+    ['F', "...I don't HAVE a fort.", '', 'F:o'],
+    ['C', "Then you'd better start building.", 'rim', 'C:s,F:a,RM:h'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['L','beanie'],['Y','scarf'],['H','puffycoat']],
+  title:'Premium Snow', bg:'snowstreet', music:'hustle',
+  cast:[['L',360],['Y',540],['H',860,1]],
+  props:[['snowstand',450]],
+  lines:[
+    ['', "Meanwhile. Lars & Giancarlo Inc. has a new product.", 'sfx:cash', 'L:h,Y:s,H:n'],
+    ['L', "Premium Snow! Three euros a bag! Get it before it's gone!", '', 'L:h'],
+    ['H', "It's snow. It's everywhere. It's literally on your head.", '', 'H:n'],
+    ['Y', "This isn't regular snow. This is from the TOP. The top layer. Hand-picked.", '', 'Y:s'],
+    ['H', "Picked by who?", '', 'H:n'],
+    ['Y', "My guy.", '', 'Y:s'],
+    ['W', "I'll take two bags.", 'enter:W:1080|shirt:W:SNOW PROBLEM', 'W:h,H:o'],
+    ['H', "Raaf. Why are you wearing your T-shirt over your coat?", '', 'H:c'],
+    ['W', "So people can read it.", '', 'W:h'],
+    ['H', "...And why are you BUYING snow?", '', 'H:a'],
+    ['W', "It's for a science project. I'm going to see how long it lasts.", '', 'W:s'],
+    ['L', "See? A customer! Lars & Giancarlo Inc. is finally in profit!", 'jump:L|sfx:cash', 'L:h'],
+    ['EN', "(walking past) The forecast says nine degrees this afternoon. The snow lasts until about three.", 'enter:EN:200', 'EN:n,L:o'],
+    ['L', "...What happens at three?", '', 'L:o'],
+    ['H', "You sell water.", 'rim', 'H:n,L:sad,Y:o'],
+  ]
+});
+
+EPISODE21.push({
+  title:'Desk Neighbors', bg:'classroom',
+  cast:[['K',460]],
+  props:[['schooldesk',340],['schooldesk2',580]],
+  lines:[
+    ['', "Meanwhile. Wombat Valley School. It's completely empty. The heating is off.", 'sfx:wind', 'K:n'],
+    ['K', "Thirty-one years. A snow day doesn't count. I'm still here.", '', 'K:s'],
+    ['', "Mr. Hare sits down alone. It's very quiet.", 'sfx:cricket', 'K:sad'],
+    ['', "Then the door opens.", 'sfx:squeak', 'K:o'],
+    ['T', "Good morning, Mr. Hare!", 'enter:T:760|wear:earmuffs:T', 'T:h,K:o'],
+    ['K', "...Thomas. It's a snow day. The school is closed.", '', 'K:o'],
+    ['T', "But it's Thursday. On Thursdays, we're desk neighbors.", 'move:T:600', 'T:h'],
+    ['K', "...You walked here? Through thirty-one centimeters of snow?", '', 'K:o'],
+    ['T', "Thirty-one! I would have guessed seven.", '', 'T:h'],
+    ['', "Mr. Hare doesn't say anything for a while.", 'sfx:shimmer', 'K:sad,T:h'],
+    ['K', "...Thomas. You heard the rule. Mandatory fun.", '', 'K:s'],
+    ['T', "I'm having fun! This is my fun!", '', 'T:h'],
+    ['K', "No. I mean real fun. Follow me. And bring a cafeteria tray.", 'rim', 'K:h,T:o'],
+  ]
+});
+;
+/* ===== script_s3e4_2.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 4 "Mandatory Snow Day" (part 2)
+
+EPISODE21.push({
+  wear:[['N','beanie'],['N','scarf'],['C','puffycoat'],['D','earmuffs'],['F','scarf'],['EN','beanie'],['H','puffycoat'],['V','beanie']],
+  title:'The Forts', bg:'snowpark', zoom:0.9,
+  cast:[['N',140],['C',280],['D',420],['H',640],['F',880,1],['EN',1020,1],['V',1200,1]],
+  props:[['fortchemmy',280],['fortfyon',950]],
+  lines:[
+    ['', "12:00 PM. The hill behind the school. Two forts. One war.", 'sfx:horn', 'N:s,C:s,D:a,F:s,EN:n,H:n'],
+    ['C', "Fort Chemmy: three soldiers, two hundred snowballs.", '', 'C:s'],
+    ['F', "Fort Fyon: two soldiers, one calculator.", '', 'F:s'],
+    ['EN', "Snowballs are just physics. And I am VERY good at physics.", '', 'EN:s'],
+    ['C', "Farah. Whose side are you on?", '', 'C:c'],
+    ['H', "Nobody's. Snowballs are just cold water you throw at your friends.", '', 'H:n'],
+    ['RM', "FARAH. NOT CHOOSING A SIDE IS NOT FUN. VIOLATION.", 'enter:RM:560|toss:citation:RM:H|sfx:stamp', 'RM:h,H:o'],
+    ['H', "...Fine. I'm on my own side.", '', 'H:a'],
+    ['', "In the corner, MONI has dragged Ruben outside. He is sitting in the snow, playing his game.", 'sfx:beep', 'V:n'],
+    ['V', "(not looking up) This counts as outside.", '', 'V:n'],
+    ['RM', "...IT TECHNICALLY COUNTS.", 'exit:RM', 'RM:o'],
+    ['', "Then Milo sleds down the hill. There's a girl on the sled with him.", 'enter:M:300|enter:G:420|hold:M:sled|hold:G:sled|move:M:900|move:G:1020|rename:G:Mila|sfx:whoosh', 'M:s,G:h'],
+    ['N', "Milo! Who's that?", '', 'N:c'],
+    ['G', "I'm Mila!", '', 'G:h'],
+    ['N', "...Milo and Mila?", '', 'N:o'],
+    ['M', "We know.", 'exit:M|exit:G', 'M:s'],
+    ['C', "FORT CHEMMY! FIRE!", 'toss:snowball:C:F|toss:snowball:D:EN|toss:snowball:N:F|sfx:whoosh|shake', 'C:a,D:a,N:h,F:o,EN:o'],
+    ['F', "RETURN FIRE!", 'toss:snowball:F:C|toss:snowball:EN:D|sfx:whoosh', 'F:a,C:o,D:a'],
+    ['H', "(throwing at everyone) Nobody's side!", 'toss:snowball:H:N|toss:snowball:H:F|toss:snowball:H:C|rim', 'H:s,N:o,F:o,C:o'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['C','puffycoat']],
+  title:'The Igloo', bg:'snowpark',
+  cast:[['C',300]],
+  props:[['igloo',760]],
+  lines:[
+    ['', "Meanwhile. Behind the trees, someone has built an igloo. A perfect one.", 'sfx:shimmer', 'C:o'],
+    ['C', "(whispering) Deniz? Are you in there? Fort Chemmy needs you.", '', 'C:s'],
+    ['', "Deniz comes out of the igloo. There's frost on his eyebrows. He looks very happy, for Deniz.", 'enter:Z:760|sfx:freeze', 'Z:n,C:o'],
+    ['C', "Isn't it cold in there?", '', 'C:c'],
+    ['Z', "...It's colder in there than out here.", '', 'Z:n'],
+    ['C', "Then why are you IN there?", '', 'C:a'],
+    ['Z', "...That's why.", '', 'Z:s'],
+    ['C', "So. Will you join Fort Chemmy?", '', 'C:s'],
+    ['', "Deniz goes back inside the igloo.", 'exit:Z|sfx:wind', 'C:o'],
+    ['C', "...I'll take that as a maybe.", 'rim', 'C:sad'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['N','beanie'],['N','scarf'],['C','puffycoat'],['D','earmuffs'],['F','scarf'],['EN','beanie'],['S','scarf']],
+  title:'Ceasefire', bg:'snowpark', zoom:0.9,
+  cast:[['N',140],['C',280],['D',420],['F',880,1],['EN',1020,1]],
+  props:[['fortchemmy',280],['fortfyon',950]],
+  lines:[
+    ['', "12:45 PM. Both forts are almost out of snowballs. Someone walks into the middle of the battlefield.", 'sfx:crunch', 'N:o,C:o,F:o'],
+    ['S', "Hey guys! Snow day! You know what goes great with a snow day? A JOKE!", 'enter:S:640', 'S:h'],
+    ['C', "Sichen! You're in the middle of a WAR!", '', 'C:a'],
+    ['S', "This'll be quick. So I walk into the zoo, right...", '', 'S:h'],
+    ['', "Both forts fire at the same time.", 'toss:snowball:C:S|toss:snowball:F:S|toss:snowball:N:S|toss:snowball:EN:S|toss:snowball:D:S|sfx:whoosh|shake', 'S:o,C:a,F:a'],
+    ['S', "(covered in snow) ...Every. Single. Time.", 'faint:S|sfx:thud', 'S:sad'],
+    ['EN', "Fyon. We have one snowball left. If you throw it at a forty-one degree angle with this wind, it hits Chemmy. Ninety-nine percent.", '', 'EN:s'],
+    ['F', "This is it. Science against Chemmy.", 'jump:F', 'F:s'],
+    ['C', "Daniel, how many snowballs do we have left?", '', 'C:c'],
+    ['D', "ZERO! WE THREW THEM ALL AT SICHEN!", 'shake', 'D:a'],
+    ['F', "Forty-one degrees...", '', 'F:s'],
+    ['', "Fyon throws. It is a perfect throw. It's on its way to Chemmy.", 'toss:snowball:F:C|sfx:whoosh', 'F:h,C:o'],
+    ['', "And then, out of nowhere, a cafeteria tray comes down the hill.", 'sfx:whoosh', 'C:o,F:o,EN:o,N:o'],
+    ['', "On the tray: the principal.", 'enter:K:520|hold:K:tray|sfx:boing|shake', 'K:h,C:o,F:o'],
+    ['', "The snowball hits Mr. Hare in the face.", 'sfx:crash|shake', 'K:o,F:o,EN:o,C:o,N:o,D:o'],
+    ['F', "...Oh no.", 'rim', 'F:o,EN:o,K:o'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['N','beanie'],['N','scarf'],['C','puffycoat'],['D','earmuffs'],['F','scarf'],['EN','beanie'],['T','earmuffs']],
+  title:'Mandatory', bg:'snowpark', zoom:0.9,
+  cast:[['N',140],['C',280],['D',420],['K',560],['F',880,1],['EN',1020,1],['T',1180,1]],
+  props:[['fortchemmy',280],['fortfyon',950]],
+  lines:[
+    ['', "Silence on the hill behind the school.", 'hold:K|sfx:cricket', 'K:o,F:o,C:o,N:o,D:o,EN:o'],
+    ['F', "Mr. Hare. I'm so sorry. It was a forty-one degree angle. It was supposed to hit Chemmy.", '', 'F:sad'],
+    ['K', "...Fyon. That was a beautiful throw.", '', 'K:n'],
+    ['F', "...It was?", '', 'F:o'],
+    ['T', "Mr. Hare hasn't been sledding since 1979!", 'jump:T', 'T:h'],
+    ['K', "And I had forgotten how much I liked it.", '', 'K:h'],
+    ['', "Mr. Hare slowly bends down. He picks up some snow. He makes a snowball.", 'sfx:crunch', 'K:s,C:o'],
+    ['K', "Mandatory.", 'toss:snowball:K:C|sfx:whoosh', 'K:h,C:o'],
+    ['', "EVERYONE: AAAAAH!", 'toss:snowball:N:K|toss:snowball:F:N|toss:snowball:D:F|toss:snowball:EN:D|toss:snowball:T:EN|confetti|sfx:cheer', 'N:h,C:l,D:h,K:l,F:l,EN:l,T:h'],
+    ['', "Nobody keeps score. Nobody is on a side. It lasts two hours.", 'laugh|sfx:applause', 'N:l,C:l,D:l,K:l,F:l,EN:l,T:l'],
+    ['RM', "(rolling up) FYON. ARE YOU HAVING FUN?", 'enter:RM:740', 'RM:c'],
+    ['F', "...Yes. Yes, I am.", '', 'F:h'],
+    ['RM', "VIOLATION CANCELLED.", 'jump:RM|sfx:sparkle|rim', 'RM:h,F:h'],
+  ]
+});
+
+EPISODE21.push({
+  wear:[['L','beanie'],['Y','scarf']],
+  title:'Three O\'Clock', bg:'snowstreet', music:'hustle',
+  cast:[['L',360],['Y',540],['W',820,1]],
+  props:[['waterstand',450]],
+  lines:[
+    ['', "3:02 PM. It's nine degrees. Wombat Valley is dripping.", 'sfx:drip', 'L:sad,Y:sad'],
+    ['L', "...Premium Water. Three euros a bag.", '', 'L:sad'],
+    ['W', "My science project is done. The snow lasted until 3:01.", 'shirt:W:FLAKE NEWS', 'W:h'],
+    ['Y', "Raaf. Your new shirt says Flake News.", '', 'Y:o'],
+    ['W', "Because the snow was fake. It melted. It's a pun.", '', 'W:h'],
+    ['Y', "...You changed shirts for a PUN?", '', 'Y:a'],
+    ['W', "I always do.", '', 'W:s'],
+    ['L', "How much did we lose today, Giancarlo?", '', 'L:sad'],
+    ['Y', "We sold two bags. To Raaf. We bought sixty bags. We're down forty-two euros. And we're wet.", '', 'Y:sad'],
+    ['V', "(not looking up) Told you.", 'enter:V:1060', 'V:n'],
+    ['L', "You didn't tell us ANYTHING today!", '', 'L:a'],
+    ['V', "I told Enno to tell you.", 'rim', 'V:n,L:sad,Y:o'],
+  ]
+});
+
+EPISODE21.push({
+  title:'The Last Snow', bg:'snowparknight',
+  cast:[],
+  props:[['snowmanhare',260],['igloo',820]],
+  lines:[
+    ['', "8:00 PM. All the snow in Wombat Valley has melted. Except for two things.", 'sfx:wind', ''],
+    ['', "A snowman with a mustache and a tie. Thomas built it. He called it Mr. Snow Hare.", 'sfx:shimmer', ''],
+    ['', "And one igloo. It has not melted at all.", 'sfx:freeze', ''],
+    ['DC', "(from inside the igloo) ...It's cold in here.", '', ''],
+    ['Z', "(from inside the igloo) ...I know.", '', ''],
+    ['DC', "...Boop.", 'sfx:boop', ''],
+    ['', "The igloo gets a little colder.", 'rim', ''],
+  ]
+});
+
+EPISODE21.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Ice cubes down the toilet. Just in case.']] });
+;
+/* ===== script_s3e5_1.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 5 "The Next Table" (part 1)
+// Cements DOGSNOSE as part of the show: Noor (writes the songs, confident, secretly stuck), Bibi (all energy, still can't backflip),
+//   Kiki (barely talks, says the important thing), and Daniel (NOT in the band, at every rehearsal).
+// A-plot: the internet calls Dogsnose a one-hit wonder. Battle of the Bands is Friday. Noor can't write a second song,
+//   until she realizes the best material in school is at the next table: the gang's ridiculous lunch conversations.
+// B-plot: Catsear (Sofie, just Sofie) has a suspiciously familiar beat. Milo produced both. "Wednesday" and "Wednesday Two."
+// C-plot: Lars & Giancarlo become Dogsnose's managers and book a world tour. It's one pizzeria. They pay the pizzeria.
+// Running gags: Milo ends with a new girl; Raaf's shirts; Thomas guesses seven and the streak ends; Sichen's band gets feedback;
+//   Ruben "told you"; Enno's odds; Anna: that's reporting; Kiki and Deniz.
+// new: props bandsbanner, signupsheet, pizzeria | wearable catears
+const EPISODE22 = [];
+
+EPISODE22.push({
+  title:'Cold Open', bg:'cafeteria',
+  cast:[['N',180],['C',340],['DA',760,1],['DB',900,1],['DC',1040,1]],
+  lines:[
+    ['', "Monday. Lunch. The gang's table. And, right next to it, the table where Dogsnose sits.", 'sfx:chime', 'N:h,C:s,DA:n,DB:h,DC:n'],
+    ['N', "If a wombat played baseball, would it be a good catcher? Because of the pouch?", '', 'N:h'],
+    ['C', "I challenge the pouch.", '', 'C:s'],
+    ['', "At the next table, Bibi is giggling into her sandwich.", 'sfx:pop', 'DB:l'],
+    ['DB', "(whispering) They are SO weird. I love them.", '', 'DB:h'],
+    ['R', "Noor. Bad news. Look at the comments.", 'enter:R:600|phone:R:DOGSNOSE · “Sniff Sniff (Boop Boop)” · top comment: “one-hit wonder. calling it now.” · 41,000 likes', 'R:o,DA:o'],
+    ['DB', "What's a one-hit wonder?", '', 'DB:c'],
+    ['R', "A band that only ever has one song.", '', 'R:s'],
+    ['DA', "...We only have one song.", '', 'DA:o'],
+    ['R', "Exactly.", '', 'R:sad,DA:sad'],
+    ['PA', "Attention, Wombats. The Battle of the Bands is this Friday. First prize: one free pizza.", 'sfx:chime', 'N:h,DA:o'],
+    ['DA', "Then by Friday, we need a second song.", '', 'DA:s'],
+    ['DC', "...And a second hit.", 'rim', 'DC:n,DA:o,DB:o'],
+  ]
+});
+
+EPISODE22.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 3'],['TITLE','Episode 5: "The Next Table"']] });
+
+EPISODE22.push({
+  wear:[['G','catears']],
+  title:'Catsear', bg:'hallway',
+  cast:[['DA',260],['DB',420],['DC',580],['M',860,1],['G',1020,1]],
+  props:[['signupsheet',120]],
+  lines:[
+    ['', "Tuesday. The east hallway. Somebody has signed up a second band.", 'swap:G|rename:G:Sofie|sfx:noir', 'DA:o,DB:o,DC:n,M:s,G:s'],
+    ['G', "Hi! Catsear. We're your competition.", '', 'G:s'],
+    ['DB', "Who else is in Catsear?", '', 'DB:c'],
+    ['G', "Just me. And the ears.", '', 'G:s'],
+    ['G', "Want to hear our song? It's called “Hiss Hiss (Scratch Scratch).”", 'sfx:beatdrop', 'G:h'],
+    ['', "It's exactly the same beat.", 'sfx:xylo', 'DA:o,DB:o,DC:a'],
+    ['DA', "...Milo. That is OUR beat.", '', 'DA:a'],
+    ['M', "No. Yours was called “Wednesday.”", '', 'M:s'],
+    ['DA', "And this one?", '', 'DA:a'],
+    ['M', "“Wednesday Two.”", '', 'M:s'],
+    ['DB', "You can't just make the SAME song TWICE!", 'shake', 'DB:a'],
+    ['M', "Different Wednesday.", '', 'M:s'],
+    ['DC', "...Traitor.", 'rim', 'DC:a,M:o,G:h'],
+  ]
+});
+
+EPISODE22.push({
+  title:'The Managers', bg:'courtyard', music:'hustle',
+  cast:[['L',260],['Y',420],['DA',760,1],['DB',900,1],['H',1100,1]],
+  lines:[
+    ['', "Meanwhile. The courtyard. Lars & Giancarlo Inc. has spotted an opportunity.", 'sfx:cash', 'L:h,Y:s,DA:n,DB:h,H:n'],
+    ['L', "Dogsnose. You need managers. We need talent. Let's talk.", '', 'L:s'],
+    ['Y', "We already booked your world tour.", '', 'Y:s'],
+    ['DB', "A WORLD TOUR?!", 'jump:DB', 'DB:h'],
+    ['Y', "Thursday night. Pizzeria Tony. My cousin's place. Named after my goldfish.", '', 'Y:s'],
+    ['H', "That's not a world tour. That's one pizzeria.", '', 'H:n'],
+    ['L', "It's in the world, isn't it?", '', 'L:a'],
+    ['DA', "How much do they pay us?", '', 'DA:c'],
+    ['Y', "Pay YOU? No. We pay THEM. Three hundred euros.", '', 'Y:s,DA:o'],
+    ['H', "So you're paying to lose money.", '', 'H:n'],
+    ['L', "It's called an INVESTMENT, Farah.", '', 'L:a'],
+    ['H', "It's called losing money with extra steps.", 'rim', 'H:n,L:sad,Y:o'],
+  ]
+});
+
+EPISODE22.push({
+  title:'Writer\'s Block', bg:'garage',
+  cast:[['DA',300],['DB',480],['DC',660],['EN',1000,1]],
+  lines:[
+    ['', "Tuesday night. Bibi's garage. The new song is going badly.", 'hold:DA:clipboard|sfx:rustle', 'DA:sad,DB:h,DC:n,EN:n'],
+    ['DA', "“Sniff sniff, boop boop, wag it if you want it...” No. We already did that.", '', 'DA:sad'],
+    ['DA', "Everything I write is about noses. Everything rhymes with nose.", 'note:SONG 2 (??) • nose • rose • goes • toes • NOSE AGAIN', 'DA:sad'],
+    ['EN', "Statistically, ninety-one percent of viral bands never have a second hit.", '', 'EN:n'],
+    ['DB', "Enno! Why are you even HERE?", '', 'DB:a'],
+    ['EN', "Bibi's my neighbor. Her garage is louder than my house.", '', 'EN:s'],
+    ['', "Then the side door opens. In walks Daniel. Wearing the dog ears.", 'enter:D:820|wear:dogears:D|sfx:squeak', 'D:a,DB:h'],
+    ['D', "I'M NOT IN THE BAND!", 'shake', 'D:a'],
+    ['DB', "Daniel! You came to rehearsal!", 'jump:DB', 'DB:h'],
+    ['D', "I WAS WALKING PAST! I WALK PAST EVERY DAY! WITH THE EARS!", '', 'D:a'],
+    ['DC', "...He's in the band.", '', 'DC:s'],
+    ['D', "I'M NOT IN THE BAND!", 'rim', 'D:a,DB:l,DC:s,DA:h'],
+  ]
+});
+
+EPISODE22.push({
+  title:'The Sign-Up Sheet', bg:'hallway',
+  cast:[['T',440],['W',760,1]],
+  props:[['signupsheet',600]],
+  lines:[
+    ['', "Wednesday. The sign-up sheet.", 'shirt:W:TREBLE MAKER|sfx:tick', 'T:h,W:h'],
+    ['W', "I'm running sound for the Battle of the Bands. Like my shirt? Treble Maker.", '', 'W:h'],
+    ['T', "Raaf! Guess how many bands I think signed up?", 'jump:T', 'T:h'],
+    ['W', "...Seven?", '', 'W:s'],
+    ['T', "SEVEN!", '', 'T:h'],
+    ['W', "It's three. Dogsnose, Catsear, and Sichen Li and the Punchlines.", '', 'W:s'],
+    ['T', "...My streak. My beautiful streak.", 'faint:T|sfx:wahwah', 'T:sad'],
+    ['W', "It was a good streak, Thomas. Two whole times.", '', 'W:sad'],
+    ['T', "(from the floor) ...Who are the Punchlines?", '', 'T:c'],
+    ['W', "Nobody knows. Not even Sichen.", 'rim', 'W:o'],
+  ]
+});
+
+EPISODE22.push({
+  title:'The World Tour', bg:'street', music:'hustle',
+  cast:[['DA',300],['DB',460],['DC',620],['L',860,1],['Y',1000,1],['V',1180,1]],
+  props:[['pizzeria',640]],
+  lines:[
+    ['', "Thursday. 7:00 PM. Pizzeria Tony. The Dogsnose world tour.", 'sfx:applause', 'DA:o,DB:h,DC:n,L:h,Y:s,V:n'],
+    ['', "The audience is one person. It's Ruben.", 'sfx:cricket', 'DA:o,DB:o'],
+    ['Y', "He PAID! A paying customer!", '', 'Y:h'],
+    ['V', "(not looking up) I didn't pay.", '', 'V:n'],
+    ['L', "...We paid for him.", '', 'L:sad'],
+    ['DA', "Okay. Ruben. This is “Sniff Sniff (Boop Boop).”", 'hold:DA:mic|sfx:beatdrop', 'DA:s'],
+    ['DA', "♪ Sniff sniff! ♪", '', 'DA:h'],
+    ['DC', "♪ Boop boop! ♪", '', 'DC:s'],
+    ['', "Ruben does not look up.", 'sfx:beep', 'V:n,DA:sad'],
+    ['V', "(not looking up) Told you.", '', 'V:n'],
+    ['DB', "Told us WHAT? You've never TALKED to us!", '', 'DB:a'],
+    ['V', "One-hit wonder. I said it in the comments.", '', 'V:n,DB:o,DA:o'],
+    ['DC', "...Rude.", '', 'DC:a'],
+    ['Y', "So. Three hundred euros, minus one pizza for Ruben. The tour is going great.", 'rim', 'Y:s,L:sad,DA:sad'],
+  ]
+});
+;
+/* ===== script_s3e5_2.js ===== */
+// THE SICHEN LI SHOW: Season 3, Episode 5 "The Next Table" (part 2)
+
+EPISODE22.push({
+  title:'The Next Table', bg:'cafeteria', zoom:0.9,
+  cast:[['N',140],['F',280],['C',420],['H',560],['DA',840,1],['DB',980,1],['DC',1120,1]],
+  lines:[
+    ['', "Friday. Lunch. Six hours until the Battle of the Bands. Noor still has no song.", 'sfx:tick', 'N:h,F:n,C:s,H:n,DA:sad,DB:n,DC:n'],
+    ['N', "Remember the snow day? Daniel put FOUR spoons under his pillow.", '', 'N:h'],
+    ['C', "And it WORKED.", '', 'C:h'],
+    ['H', "It didn't work. It was the weather.", '', 'H:n'],
+    ['F', "Farah was Empress of Rome for five hours.", '', 'F:s'],
+    ['H', "Don't.", '', 'H:a'],
+    ['C', "SIEBAU!", 'jump:C', 'C:h'],
+    ['F', "Nobody asked a question.", '', 'F:o'],
+    ['C', "I'm practicing.", '', 'C:s'],
+    ['', "At the next table, Noor has stopped eating. She's writing. Fast.", 'hold:DA:clipboard|sfx:typing', 'DA:o,DB:c'],
+    ['DA', "(whispering) Bibi. Kiki. All my songs are about noses. But the best stuff in this whole school happens right there.", '', 'DA:s'],
+    ['DB', "(whispering) At the next table!", 'jump:DB', 'DB:h'],
+    ['DA', "We write about THEM.", 'note:SONG 2 • “THE NEXT TABLE” • spoons • an Empress • a pouch • nobody asked • they never finish anything', 'DA:h'],
+    ['DC', "...Finally.", 'hold:DA|rim', 'DC:s,DA:h,DB:h'],
+  ]
+});
+
+EPISODE22.push({
+  wear:[['D','dogears'],['D','nosedot']],
+  title:'Backstage', bg:'stage',
+  cast:[['DA',260],['DB',440],['DC',620],['D',880,1]],
+  lines:[
+    ['', "Friday. 6:45 PM. Behind the curtain.", 'sfx:kids', 'DA:o,DB:h,DC:n,D:a'],
+    ['DB', "I have practiced the backflip four hundred times. I have landed it zero times.", '', 'DB:sad'],
+    ['D', "Then do it ANGRY. Everything works better angry.", '', 'D:a'],
+    ['DB', "...Grrr.", 'jump:DB', 'DB:a'],
+    ['D', "MORE ANGRY!", 'shake', 'D:a'],
+    ['DB', "GRRRR!", 'shake', 'DB:a,D:h'],
+    ['', "Deniz walks past backstage. He stops next to Kiki.", 'enter:Z:760|sfx:freeze', 'Z:n,DC:o'],
+    ['Z', "...Good luck.", '', 'Z:n'],
+    ['DC', "...Good loud?", '', 'DC:s'],
+    ['Z', "...Good loud.", 'exit:Z', 'Z:s'],
+    ['D', "Did Deniz just say GOOD LUCK? Out LOUD? To a PERSON?", 'rim', 'D:o,DC:h,DB:o'],
+  ]
+});
+
+EPISODE22.push({
+  title:'Sichen Li and the Punchlines', bg:'assembly', music:'show',
+  cast:[['W',140],['O',360],['S',560],['RM',760],['K',1020,1],['Q',1180,1]],
+  props:[['bandsbanner',640],['judges',1100]],
+  lines:[
+    ['', "7:00 PM. The assembly hall. Battle of the Bands. Act one.", 'shirt:W:FEEDBACK WELCOME|hold:S:mic|sfx:applause', 'S:h,O:s,RM:h,K:n,Q:n,W:h'],
+    ['S', "Good evening! We are Sichen Li and the Punchlines! On drums: Duco!", '', 'S:h'],
+    ['O', "I have never touched a drum. But I have played a drummer.", '', 'O:s'],
+    ['S', "And on backup laughing: MONI!", '', 'S:h'],
+    ['RM', "HA. HA. HA.", 'jump:RM', 'RM:h'],
+    ['S', "♪ So I walk into the zoo, right... ♪", '', 'S:h'],
+    ['', "The speakers screech.", 'sfx:static|shake', 'S:o,O:o,RM:o,K:o,Q:o'],
+    ['W', "SORRY! FEEDBACK!", '', 'W:o'],
+    ['S', "...Every. Single. Time.", '', 'S:sad'],
+    ['Q', "Zero points. That's not judging. That's reporting.", '', 'Q:s'],
+    ['K', "One point. For the drummer.", '', 'K:n'],
+    ['O', "(bowing) I've trained for this my whole life.", 'rim', 'O:h,S:sad,RM:h'],
+  ]
+});
+
+EPISODE22.push({
+  wear:[['G','catears']],
+  title:'Hiss Hiss', bg:'assembly', music:'dogsnose',
+  cast:[['M',180],['G',560],['K',1020,1],['Q',1180,1]],
+  props:[['bandsbanner',640],['judges',1100]],
+  lines:[
+    ['', "Act two. Catsear.", 'hold:G:mic|sfx:beatdrop', 'G:s,M:s,K:n,Q:n'],
+    ['G', "♪ Hiss hiss! Scratch scratch! Swish it if you want it! ♪", 'jump:G', 'G:h'],
+    ['Q', "That's the same song as Dogsnose. That's not an opinion. That's reporting.", '', 'Q:s,G:o'],
+    ['G', "It's Milo's beat! Milo! You said this beat was just for ME!", '', 'G:a'],
+    ['M', "It was. On Wednesday.", '', 'M:s'],
+    ['G', "...We're done. Catsear is done. And so are you.", 'hold:G|exit:G|sfx:slam', 'G:a,M:o'],
+    ['M', "...That's fair.", '', 'M:sad'],
+    ['K', "Catsear. Two points.", 'rim', 'K:n,Q:s,M:sad'],
+  ]
+});
+
+EPISODE22.push({
+  wear:[['D','dogears'],['D','nosedot']],
+  title:'Song Two', bg:'assembly', music:'dogsnose', zoom:0.9,
+  cast:[['N',120],['H',260],['DA',480],['DB',640],['DC',800],['K',1050,1],['Q',1190,1]],
+  props:[['bandsbanner',640],['judges',1120]],
+  lines:[
+    ['', "Act three. Dogsnose. The whole school holds its breath.", 'hold:DA:mic|hold:DC:mic|sfx:shimmer', 'DA:s,DB:h,DC:n,N:o,H:n'],
+    ['DA', "This one's new. It's called “The Next Table.”", '', 'DA:s'],
+    ['DA', "♪ Four spoons under a pillow. An Empress on a bus. ♪", 'sfx:beatdrop', 'DA:h'],
+    ['DB', "♪ A wombat with a baseball pouch. And nobody asked us! ♪", 'jump:DB', 'DB:h'],
+    ['DA', "♪ They never finish anything, the jokes or the debate... ♪", '', 'DA:h'],
+    ['DA', "♪ We sit at the next table. And the next table is GREAT! ♪", 'confetti|sfx:cheer', 'DA:h,DB:h,DC:s'],
+    ['N', "...That's US! That song is about US!", 'jump:N', 'N:h'],
+    ['H', "...It's actually good.", '', 'H:s'],
+    ['', "Farah said something was good. Out loud. Several people faint.", 'sfx:gasp', 'N:o'],
+    ['', "Then Bibi runs. She jumps. She flips.", 'jump:DB|spin:DB|sfx:whoosh', 'DB:a'],
+    ['', "She lands it.", 'confetti|sfx:cheer|shake', 'DB:h,DA:h,N:h'],
+    ['DB', "I DID IT! FOUR HUNDRED AND ONE!", 'jump:DB', 'DB:h'],
+    ['', "The music drops out. Kiki steps forward. Kiki has never sung a solo.", 'sfx:cricket', 'DC:n,DA:o,DB:o'],
+    ['DC', "♪ ...Boop. ♪", '', 'DC:s'],
+    ['', "EVERYONE: BOOP BOOP!", 'sfx:boop|confetti|sfx:cheer', 'DC:h,DA:h,DB:h,N:h,H:h'],
+    ['D', "I'M NOT IN THE BAND!", 'enter:D:960|jump:D|spin:D', 'D:h'],
+    ['', "He does the whole dance. He is absolutely in the band.", 'rim', 'D:h,DA:l,DB:l,DC:s'],
+  ]
+});
+
+EPISODE22.push({
+  title:'The Verdict', bg:'assembly',
+  cast:[['DA',300],['DB',460],['DC',620],['L',860],['Y',1000],['K',1160,1]],
+  props:[['bandsbanner',640]],
+  lines:[
+    ['K', "The winner of the Battle of the Bands... with ten points... DOGSNOSE!", 'sfx:drumroll', 'K:h,DA:o,DB:o,DC:o'],
+    ['', "EVERYONE: BOOP BOOP!", 'confetti|sfx:cheer', 'DA:h,DB:h,DC:h,L:h,Y:h'],
+    ['K', "Your prize: one free pizza. At Pizzeria Tony.", '', 'K:h'],
+    ['Y', "...That's our pizzeria. We PAID that pizzeria.", '', 'Y:o'],
+    ['L', "So the prize is our own money. As a pizza.", '', 'L:o'],
+    ['H', "(from the crowd) Minus three hundred euros. Plus one pizza.", '', 'L:o'],
+    ['L', "...That's the best we've EVER done!", 'jump:L|rim', 'L:h,Y:h'],
+  ]
+});
+
+EPISODE22.push({
+  title:'This Table', bg:'cafeteria', zoom:0.9,
+  cast:[['N',160],['F',300],['H',440],['Z',580],['DA',820,1],['DB',960,1],['DC',1100,1]],
+  lines:[
+    ['', "Monday. Lunch.", 'sfx:chime', 'N:n,F:n,H:n,Z:n,DA:s,DB:h,DC:n'],
+    ['N', "Hey. Do you guys want to sit with us?", '', 'N:h'],
+    ['DA', "We've been sitting next to you for three weeks.", '', 'DA:s'],
+    ['F', "Statistically, that's basically with us.", '', 'F:s'],
+    ['DB', "We're sitting with THEM!", 'jump:DB', 'DB:h'],
+    ['', "Kiki sits down next to Deniz. Neither of them says anything. It's perfect.", 'move:DC:700|sfx:shimmer', 'DC:s,Z:s'],
+    ['', "Then Milo walks in. With a girl nobody has seen before.", 'enter:M:1040|enter:G:1180|swap:G|rename:G:Robin|sfx:beatdrop', 'M:s,G:h,H:n'],
+    ['M', "This is Robin. She plays the tuba.", '', 'M:s'],
+    ['G', "Hi!", '', 'G:h'],
+    ['H', "Milo. It's Monday.", '', 'H:n'],
+    ['M', "I know. That's what the song's called.", 'rim', 'M:s,H:n,DA:l,DB:l'],
+  ]
+});
+
+EPISODE22.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Every table is the next table to somebody.']] });
+;
 /* ===== action.js ===== */
 // Action director: replaces the narrator. Every caption line is turned into something you SEE.
 //  - places/times  -> a sign that swings in at the top-left
@@ -6383,6 +8002,11 @@ const O={
   confettiCannon:`<path d="M-30,10 L20,-20 L28,-8 L-22,22 Z" fill="#ff4fa0" stroke="${K}" stroke-width="3"/>`,
   snowflake:`<text text-anchor="middle" y="10" font-size="34" fill="#dff4ff" stroke="#6ab0d8" stroke-width="1">❄</text>`,
   heartletter:`<rect x="-28" y="-18" width="56" height="36" rx="3" fill="#fffaf0" stroke="${K}" stroke-width="2.5"/><path d="M-28,-18 L0,4 L28,-18" stroke="${K}" stroke-width="2.5" fill="none"/><path d="M0,10 C-10,2 -6,-6 0,-2 C6,-6 10,2 0,10 Z" fill="#ff4fa0" stroke="${K}" stroke-width="1.5"/>`,
+  siebau:`<g transform="rotate(-8)"><path d="${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2, r=i%2?62:104; return (i?'L':'M')+(Math.cos(a)*r*1.5).toFixed(0)+','+(Math.sin(a)*r).toFixed(0);}).join(' ')} Z" fill="#ffd21f" stroke="${K}" stroke-width="5" stroke-linejoin="round"/><path d="${Array.from({length:24},(_,i)=>{const a=i/24*Math.PI*2, r=i%2?44:76; return (i?'L':'M')+(Math.cos(a)*r*1.5).toFixed(0)+','+(Math.sin(a)*r).toFixed(0);}).join(' ')} Z" fill="#ff5a1f"/><text y="16" text-anchor="middle" font-family="Impact,sans-serif" font-size="50" fill="#fffaf0" stroke="${K}" stroke-width="3" paint-order="stroke" letter-spacing="2">SIEBAU!</text></g>`,
+  forserious:`<g transform="rotate(5)"><rect x="-74" y="-22" width="148" height="44" rx="10" fill="#1aa39a" stroke="${K}" stroke-width="3.5"/><text y="9" text-anchor="middle" font-family="Marker Felt,cursive" font-size="24" fill="#fff">for serious...</text></g>`,
+  paw:`<g transform="rotate(-10)"><ellipse cx="0" cy="12" rx="34" ry="28" fill="#ff4fa0" stroke="${K}" stroke-width="4"/>${[[-34,-26],[-12,-42],[12,-42],[34,-26]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="11" ry="14" fill="#ff4fa0" stroke="${K}" stroke-width="3.5"/>`).join('')}<text y="22" text-anchor="middle" font-family="Impact,sans-serif" font-size="22" fill="#fff" stroke="${K}" stroke-width="1" paint-order="stroke">BOOP!</text></g>`,
+  merchshirt:`<g transform="rotate(-6)"><path d="M-40,-34 L-16,-44 Q0,-36 16,-44 L40,-34 L50,-12 L34,-6 L34,40 L-34,40 L-34,-6 L-50,-12 Z" fill="#fffaf0" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><text y="8" text-anchor="middle" font-family="Impact,sans-serif" font-size="13" fill="#ff4fa0">DOGNOSE</text><text y="26" text-anchor="middle" font-size="14">🐾</text></g>`,
+  snowball:`<circle r="15" fill="#fbfdff" stroke="${K}" stroke-width="3"/><path d="M-6,-6 q4,-3 8,0" stroke="#cfe2f2" stroke-width="3" fill="none"/>`,
   raindrop:`<path d="M0,-14 Q8,0 0,8 Q-8,0 0,-14 Z" fill="#7fd1ff" stroke="#1f56b0" stroke-width="2"/>`,
   donation:`<rect x="-22" y="-12" width="44" height="24" rx="3" fill="#8fd07a" stroke="${K}" stroke-width="2.5"/><text y="6" text-anchor="middle" font-family="Impact,sans-serif" font-size="13" fill="#2e6b3e">€10</text>`,
   scale:`<rect x="-34" y="-8" width="68" height="20" rx="5" fill="#e8e8e8" stroke="${K}" stroke-width="3"/><rect x="-14" y="-4" width="28" height="12" rx="2" fill="#10302a"/><text y="6" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold" font-size="10" fill="#7dffb0">999</text><path d="M-26,-8 Q-30,-40 0,-44 Q30,-40 26,-8 Z" fill="#a8a070" stroke="${K}" stroke-width="3"/><circle cx="-8" cy="-28" r="3" fill="#5a5a2a"/><circle cx="10" cy="-22" r="3" fill="#5a5a2a"/>`,
@@ -6415,6 +8039,7 @@ const rollingBall=()=>`<g class="amb-ballroll"><g class="amb-ballspin"><circle r
 const mobile=(x)=>`<g class="amb-mobile" style="transform-origin:${x}px 0"><path d="M${x},0 V60 M${x-60},60 H${x+60} M${x-60},60 V90 M${x},60 V110 M${x+60},60 V84" stroke="${K}" stroke-width="2"/><circle cx="${x-60}" cy="100" r="12" fill="#ff8fc8" stroke="${K}" stroke-width="2"/><path d="M${x},112 l6,12 l13,2 l-10,9 l3,13 l-12,-7 l-12,7 l3,-13 l-10,-9 l13,-2 Z" fill="#ffd21f" stroke="${K}" stroke-width="2"/><path d="M${x+60},84 q14,0 14,14 q-14,6 -14,-14 Z" fill="#7fd1ff" stroke="${K}" stroke-width="2"/></g>`;
 const notesFloat=(x,y)=>['♪','♫','♪','♬'].map((t,i)=>`<text class="amb-note" style="animation-delay:${i*1.4}s" x="${x+i*30}" y="${y}" font-size="30" fill="#ff4fa0" stroke="${K}" stroke-width="1.5" paint-order="stroke">${t}</text>`).join('');
 
+const snowfall=n=>Array.from({length:n},()=>`<circle class="amb-snow" style="animation-delay:${(-Math.random()*7).toFixed(2)}s;animation-duration:${(5+Math.random()*4).toFixed(2)}s" cx="${(Math.random()*1300-10).toFixed(0)}" cy="-20" r="${(3+Math.random()*4).toFixed(1)}" fill="#fff" opacity=".9"/>`).join('');
 const AMB={
   hallway:()=>motes(8,0,1280,80,420),
   cafeteria:()=>steam(980,380)+steam(260,400,2)+bug(640,200),
@@ -6438,6 +8063,7 @@ const AMB={
   hareoffice:()=>motes(12,100,1200,60,440),
   courtyardnight:()=>twinkles(30)+motes(14,0,1280,300,560,'#e8ff7a'),
   courtyardstorm:()=>Array.from({length:70},(_,i)=>`<path class="amb-rain" style="animation-delay:${(-Math.random()*1.2).toFixed(2)}s;animation-duration:${(.55+Math.random()*.35).toFixed(2)}s" d="M${(Math.random()*1400-60).toFixed(0)},-40 l-14,46" stroke="#9fd0ff" stroke-width="2.5" stroke-linecap="round" opacity=".55"/>`).join(''),
+  snowstreet:()=>snowfall(46), snowpark:()=>snowfall(40), snowparknight:()=>snowfall(24)+twinkles(20),
 };
 function ambient(bg){ const f=AMB[bg]; if(!f) return; const g=document.createElementNS(NS,'g'); g.setAttribute('class','ambient'); g.innerHTML=f(); C().bgL.appendChild(g); }
 
@@ -6509,6 +8135,10 @@ let used=new Set(), lastScene=-1;
 function onLine(l,animate){
   if(!animate) return; const c=C(); if(c.S!==lastScene){ lastScene=c.S; used=new Set(); }
   const [id,text]=l; if(!text||id==='TITLE') return; const cap=id==='';
+  // Dogsnose: every line that starts with BOOP gets a paw burst over the speaker and a boop sound (fires every time)
+  if(id&&/^(\([^)]*\)\s*)?(\.\.\.)?\s*(♪\s*)?BOOP/i.test(text)){ const h=c.headPos(id); if(h){ put('paw',Math.max(160,Math.min(1120,h.x)),Math.max(140,h.y-130),'o-pop',1300); sfx('boop'); } }
+  if(id&&/^(\([^)]*\)\s*)?(\.\.\.)?\s*SIEBAU/i.test(text)){ const h=c.headPos(id); if(h){ put('siebau',Math.max(200,Math.min(1080,h.x)),Math.max(150,h.y-150),'o-pop',1500); sfx('boing'); setTimeout(()=>sfx('cheer'),120); } }
+  else if(id&&/^(\([^)]*\)\s*)?(\.\.\.)?\s*for serious/i.test(text)){ const h=c.headPos(id); if(h) put('forserious',Math.max(140,Math.min(1140,h.x)),Math.max(120,h.y-110),'o-pop',1300); }
   RULES.forEach(([re,fn,scope],i)=>{ if(scope==='cap'&&!cap) return; if(!re.test(text)) return; const key=i+(cap?'':'d'); if(!cap&&used.has(key)) return; used.add(key); try{ fn(l,id); }catch(e){} });
 }
 // ---------------- wearables: costumes & accessories that stay on a character for a scene ----------------
@@ -6532,6 +8162,19 @@ const W={
   headset:{svg:`<path d="M-62,-196 Q-62,-262 0,-264 Q62,-262 62,-196" stroke="${K}" stroke-width="7" fill="none"/><rect x="-72" y="-208" width="16" height="28" rx="6" fill="#333" ${OLW}/><rect x="56" y="-208" width="16" height="28" rx="6" fill="#333" ${OLW}/><path d="M62,-184 Q60,-152 22,-150" stroke="${K}" stroke-width="4" fill="none"/><circle cx="20" cy="-150" r="6" fill="#333" stroke="${K}" stroke-width="2"/>`},
   podphones:{svg:`<path d="M-64,-200 Q-64,-272 0,-274 Q64,-272 64,-200" stroke="${K}" stroke-width="13" fill="none"/><path d="M-64,-200 Q-64,-272 0,-274 Q64,-272 64,-200" stroke="#ff4fa0" stroke-width="7" fill="none"/><ellipse cx="-66" cy="-194" rx="15" ry="22" fill="#2a2244" ${OLW}/><ellipse cx="66" cy="-194" rx="15" ry="22" fill="#2a2244" ${OLW}/>`},
   headmic:{svg:`<path d="M-60,-196 Q-62,-260 0,-262 Q62,-260 60,-196" stroke="${K}" stroke-width="5" fill="none"/><path d="M-60,-196 Q-58,-160 -20,-150" stroke="${K}" stroke-width="3.5" fill="none"/><circle cx="-18" cy="-150" r="5" fill="#333" stroke="${K}" stroke-width="2"/>`},
+  dogears:{svg:`<path d="M-60,-214 Q0,-256 60,-214" stroke="${K}" stroke-width="9" fill="none"/><path d="M-60,-214 Q0,-256 60,-214" stroke="#ff4fa0" stroke-width="5" fill="none"/><path d="M-52,-236 Q-90,-240 -86,-190 Q-82,-156 -66,-160 Q-60,-196 -48,-226 Z M52,-236 Q90,-240 86,-190 Q82,-156 66,-160 Q60,-196 48,-226 Z" fill="#6a4228" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/>`},
+  catears:{top:1,svg:`<path d="M-60,-214 Q0,-260 60,-214" stroke="${K}" stroke-width="9" fill="none"/><path d="M-60,-214 Q0,-260 60,-214" stroke="#7b2fa8" stroke-width="5" fill="none"/><path d="M-54,-226 L-46,-282 L-14,-246 Z M54,-226 L46,-282 L14,-246 Z" fill="#26262e" stroke="${K}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-44,-236 L-42,-262 L-26,-244 Z M44,-236 L42,-262 L26,-244 Z" fill="#ff8fc8"/>`},
+  nosedot:{svg:`<path d="M-11,-178 Q0,-184 11,-178 Q12,-170 0,-164 Q-12,-170 -11,-178 Z" fill="${K}"/><ellipse cx="-4" cy="-177" rx="3.5" ry="2" fill="#fff" opacity=".7"/>`},
+  toga:{svg:`<path d="M-54,-146 Q-20,-152 14,-146 L58,-66 Q52,-40 58,-22 L-56,-22 Q-62,-70 -58,-110 Z" fill="#f4efe2" ${OLW}/><path d="M-30,-142 Q12,-104 44,-62 M-46,-112 Q-4,-74 20,-26 M-50,-70 Q-30,-44 -26,-24" stroke="#cfc6b0" stroke-width="3" fill="none"/><path d="M-54,-146 Q-70,-118 -62,-86 L-48,-92 Q-54,-120 -40,-142 Z" fill="#e8e0cc" ${OLW}/>`},
+  togapurple:{svg:`<path d="M-54,-146 Q-20,-152 14,-146 L58,-66 Q52,-40 58,-22 L-56,-22 Q-62,-70 -58,-110 Z" fill="#6a2a8a" ${OLW}/><path d="M14,-146 L58,-66 Q52,-40 58,-22" stroke="#ffd21f" stroke-width="7" fill="none"/><path d="M-30,-142 Q12,-104 44,-62 M-46,-112 Q-4,-74 20,-26" stroke="#4a1a66" stroke-width="3" fill="none"/><path d="M-56,-26 H56" stroke="#ffd21f" stroke-width="5"/>`},
+  togastripe:{svg:`<path d="M-54,-146 Q-20,-152 14,-146 L58,-66 Q52,-40 58,-22 L-56,-22 Q-62,-70 -58,-110 Z" fill="#f4efe2" ${OLW}/><path d="M14,-146 L58,-66 Q52,-40 58,-22" stroke="#b3202a" stroke-width="8" fill="none"/><path d="M-30,-142 Q12,-104 44,-62 M-46,-112 Q-4,-74 20,-26" stroke="#cfc6b0" stroke-width="3" fill="none"/>`},
+  armor:{svg:`<path d="M-48,-144 Q0,-154 48,-144 L52,-66 Q0,-56 -52,-66 Z" fill="#c8923a" ${OLW}/><path d="M-30,-124 Q0,-110 30,-124 M-34,-100 Q0,-86 34,-100 M0,-140 V-62" stroke="#8a5a1a" stroke-width="3" fill="none"/>${[-44,-26,-8,10,28].map(x=>`<rect x="${x}" y="-64" width="16" height="36" rx="3" fill="#8a2a1a" stroke="${K}" stroke-width="2.5"/>`).join('')}<circle cx="-34" cy="-136" r="5" fill="#ffd21f" stroke="${K}" stroke-width="2"/><circle cx="34" cy="-136" r="5" fill="#ffd21f" stroke="${K}" stroke-width="2"/>`},
+  laurel:{top:1,svg:`<g>${Array.from({length:9},(_,i)=>{const a=Math.PI*(1.05+i*0.11), x=Math.cos(a)*62, y=-208+Math.sin(a)*44; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="13" ry="6" fill="${i%2?'#7cb342':'#9ccc4a'}" stroke="${K}" stroke-width="2" transform="rotate(${(a*57.3+80).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;}).join('')}${Array.from({length:9},(_,i)=>{const a=Math.PI*(1.95-i*0.11), x=Math.cos(a)*62, y=-208+Math.sin(a)*44; return `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="13" ry="6" fill="${i%2?'#7cb342':'#9ccc4a'}" stroke="${K}" stroke-width="2" transform="rotate(${(a*57.3+100).toFixed(0)} ${x.toFixed(0)} ${y.toFixed(0)})"/>`;}).join('')}<circle cx="0" cy="-252" r="5" fill="#ffd21f" stroke="${K}" stroke-width="2"/></g>`},
+  romanhelmet:{top:1,svg:`<path d="M-62,-200 Q-64,-266 0,-268 Q64,-266 62,-200 L50,-200 Q48,-236 0,-238 Q-48,-236 -50,-200 Z" fill="#c8923a" ${OLW}/><path d="M-62,-200 L-60,-160 L-46,-162 L-50,-200 M62,-200 L60,-160 L46,-162 L50,-200" fill="#c8923a" ${OLW}/><path d="M-64,-214 H64" stroke="#8a5a1a" stroke-width="5"/><path d="M-40,-262 Q0,-326 40,-262 Q0,-284 -40,-262 Z" fill="#e8202a" ${OLW}/>${[-30,-15,0,15,30].map(x=>`<path d="M${x},-276 L${x*1.1},-300" stroke="#a81818" stroke-width="3"/>`).join('')}`},
+  scarf:{svg:`<path d="M-30,-152 Q0,-138 30,-152 L32,-134 Q0,-120 -32,-134 Z" fill="#e8202a" ${OLW}/><path d="M12,-136 L22,-84 L6,-80 L-2,-132 Z" fill="#e8202a" ${OLW}/><path d="M8,-92 L20,-90 M10,-100 L21,-98" stroke="#fff" stroke-width="3"/><path d="M-26,-146 L24,-146" stroke="#fff" stroke-width="3" opacity=".7"/>`},
+  puffycoat:{svg:`<path d="M-58,-146 Q0,-158 58,-146 L64,-46 Q0,-36 -64,-46 Z" fill="#1f56b0" ${OLW}/>${[-122,-98,-74].map(y=>`<path d="M-60,${y} Q0,${y+10} 60,${y}" stroke="#163f86" stroke-width="4" fill="none"/>`).join('')}<path d="M0,-150 V-42" stroke="#ffd21f" stroke-width="3"/><path d="M-34,-152 Q0,-136 34,-152 Q30,-164 0,-162 Q-30,-164 -34,-152 Z" fill="#fffaf0" ${OLW}/>`},
+  earmuffs:{svg:`<path d="M-58,-200 Q-58,-262 0,-262 Q58,-262 58,-200" stroke="${K}" stroke-width="8" fill="none"/><path d="M-58,-200 Q-58,-262 0,-262 Q58,-262 58,-200" stroke="#ff8fc8" stroke-width="4" fill="none"/><circle cx="-60" cy="-192" r="18" fill="#ff8fc8" ${OLW}/><circle cx="60" cy="-192" r="18" fill="#ff8fc8" ${OLW}/>`},
+  pajamas:{svg:`<path d="M-50,-144 Q0,-152 50,-144 L54,-50 Q0,-42 -54,-50 Z" fill="#9fd0ff" ${OLW}/>${[-120,-96,-72].map(y=>`<path d="M-52,${y} H52" stroke="#fffaf0" stroke-width="7"/>`).join('')}<g transform="translate(-20,-140)"><rect x="-8" y="-2" width="16" height="14" fill="#fffaf0" stroke="${K}" stroke-width="2"/><text y="9" text-anchor="middle" font-size="7" fill="${K}">TAG</text></g>`},
   badge:{svg:`<g transform="translate(-26,-104) rotate(-10)"><path d="M0,-20 L6,-7 20,-6 9,3 13,18 0,10 -13,18 -9,3 -20,-6 -6,-7 Z" fill="#e8c890" ${OLW}/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="8" fill="#7a5a30">DEPUTY</text></g>`},
   sticker:{svg:`<g transform="translate(-24,-106)"><path d="M0,-14 L4,-5 14,-4 6,2 9,12 0,7 -9,12 -6,2 -14,-4 -4,-5 Z" fill="#ffd21f" stroke="${K}" stroke-width="2.5"/><circle cx="-1" cy="-1" r="3" fill="#fff"/></g>`},
   medal:{svg:`<path d="M-22,-146 L-6,-96 M22,-146 L6,-96" stroke="#1f56b0" stroke-width="9"/><path d="M-22,-146 L-6,-96 M22,-146 L6,-96" stroke="#e8202a" stroke-width="3"/><circle cx="0" cy="-86" r="16" fill="#ffd21f" ${OLW}/><path d="M0,-96 l3,7 l8,1 l-6,5 l2,8 l-7,-4 l-7,4 l2,-8 l-6,-5 l8,-1 Z" fill="#e8a33a"/>`},
@@ -6563,7 +8206,7 @@ const W={
 };
 let wearing={};
 function wearSVG(id,name){ const w=W[name]; if(!w) return ''; const lift=(w.top&&CHARS[id].egg)?-26:0; return `<g transform="translate(0,${lift})">${w.svg}</g>`; }
-const BODY_WEAR=['raincoat','mathlete','parentbadge','votef','votel','votex','presidentsash','neckerchief','survivalbadge','bigbadge','principalsash','badge','sticker','medal','bowtie','whistle','sash','volunteer'];
+const BODY_WEAR=['scarf','puffycoat','pajamas','toga','togapurple','togastripe','armor','raincoat','mathlete','parentbadge','votef','votel','votex','presidentsash','neckerchief','survivalbadge','bigbadge','principalsash','badge','sticker','medal','bowtie','whistle','sash','volunteer'];
 function putOn(id,name,animate){ const s=slot(id); if(!s||!W[name]) return; if(s.el.querySelector(`.wear-${name}`)) return;
   // head items ride along with head tilts, body items with breathing/bobbing; both inherit the character's scale & facing
   const host=s.el.querySelector(BODY_WEAR.includes(name)?'.char .bod':'.char .head')||s.el.querySelector('.actor')||s.el;
@@ -6671,6 +8314,8 @@ const AUDIO = (() => {
     radio(){const t=now();noise(t,.18,2200,.22,'bandpass',sfxBus,null,.7,.01);tone(1400,t+.18,.08,'square',.05);},
     clap(){const t=now();noise(t,.06,3500,.55,'highpass');tone(800,t,.05,'square',.15,300);},
     grind(){const t=now();noise(t,1.1,2600,.18,'bandpass',sfxBus,1800,4,.05);tone(420,t,1.1,'sawtooth',.03,380);},
+    boop(){const t=now();tone(880,t,.09,'sine',.2,1320);tone(1320,t+.12,.12,'sine',.18,1760);},
+    bark(){const t=now();[0,.24].forEach(d=>{tone(440,t+d,.14,'sawtooth',.15,230);noise(t+d,.1,1400,.12,'bandpass');});},
     sniff(){const t=now();noise(t,.18,2400,.16,'bandpass',sfxBus,null,2,.04);noise(t+.28,.22,2000,.14,'bandpass',sfxBus,null,2,.04);},
     yogurt(){const t=now();[[72,.2],[76,.2],[79,.2],[84,.4],[83,.2],[79,.2],[81,.6]].reduce((tt,[m,d])=>{tone(mf(m),tt,d*.95,'triangle',.14);tone(mf(m-24),tt,d*.95,'sine',.1);return tt+d;},t);},
     buzzer(){const t=now();tone(220,t,.45,'sawtooth',.14);tone(223,t,.45,'square',.07);},
@@ -6718,6 +8363,10 @@ const AUDIO = (() => {
     hustle:{bpm:96, bass:[38,0,38,0,41,0,0,43,38,0,38,0,45,0,43,0], lead:[0,0,62,0,0,65,0,0,67,0,0,0,65,0,62,0], lw:'square', drums:'k..hs..hk.h.s..h'},
     campaign:{bpm:112, bass:[43,0,50,0,43,0,50,0,48,0,55,0,47,0,50,0], lead:[67,0,67,71,74,0,74,0,72,71,69,0,71,0,0,0], lw:'square', drums:'k.s.k.s.kks.k.ss'},
     hush:{bpm:70, bass:[45,0,0,0,0,0,0,0,41,0,0,0,0,0,0,0], lead:[0,0,69,0,0,72,0,0,0,0,71,0,0,67,0,0], lw:'sine', drums:'................'},
+    dogsnose:{bpm:122, bass:[45,0,45,52,0,52,50,0,48,0,48,55,0,55,52,0], lead:[81,0,81,0,79,76,0,0,81,0,84,0,83,81,79,0], lw:'square', drums:'k.hsk.hsk.hskkhs'},
+    fyonsong:{bpm:72, bass:[48,0,0,0,48,0,0,0,48,0,0,0,48,0,0,0], lead:[72,0,72,0,72,0,72,0,74,0,74,0,72,0,0,0], lw:'sine', drums:'k.......k.......'},
+    roman:{bpm:108, bass:[43,0,0,43,50,0,0,0,41,0,0,41,48,0,50,0], lead:[67,0,67,71,74,0,0,0,72,0,71,69,67,0,0,0], lw:'square', drums:'k..sk..sk.k.s.hh'},
+    snow:{bpm:112, bass:[48,0,0,55,0,0,53,0,52,0,0,55,0,0,50,0], lead:[79,0,84,0,83,0,79,0,76,0,79,0,77,0,74,0], lw:'sine', drums:'..h...h...h..hh.'},
   };
   // ---- ARRANGER: turns each 1-bar loop above into an 8-bar piece ----
   // form: intro, A, answer, bridge, A, A-high, bridge 2, turnaround with a drum fill.
@@ -6792,7 +8441,7 @@ const AUDIO = (() => {
   function duck(on){ if(!ctx) return; muted=on; musicBus.gain.setTargetAtTime(on?0:.5,ctx.currentTime,.05); }
 
   // ---- BABBLE: gibberish syllables per character ----
-  const VOX={N:[200,'square',1],L:[330,'square',1.25],C:[210,'sawtooth',1.35],J:[260,'triangle',1.1],F:[240,'triangle',.95],D:[170,'sawtooth',1.4],R:[230,'square',1.15],M:[160,'triangle',.9],Z:[95,'sine',.55],S:[290,'square',1.15],A:[175,'sawtooth',.85],B:[420,'square',1.3],P:[120,'sawtooth',1],T:[360,'square',1.45],G:[380,'triangle',1],K:[130,'triangle',.85],W:[250,'square',1.05],I:[400,'triangle',1],Q:[370,'square',1.4],U:[350,'triangle',1.15],E:[150,'triangle',.9],O:[230,'sine',1.05],X:[440,'triangle',1.45],Y:[150,'sawtooth',.8],H:[260,'sine',.9],V:[300,'square',1.2],RM:[180,'square',1.7],EN:[275,'triangle',1.55],PA:[130,'square',.85]};
+  const VOX={N:[200,'square',1],L:[330,'square',1.25],C:[210,'sawtooth',1.35],J:[260,'triangle',1.1],F:[240,'triangle',.95],D:[170,'sawtooth',1.4],R:[230,'square',1.15],M:[160,'triangle',.9],Z:[95,'sine',.55],S:[290,'square',1.15],A:[175,'sawtooth',.85],B:[420,'square',1.3],P:[120,'sawtooth',1],T:[360,'square',1.45],G:[380,'triangle',1],K:[130,'triangle',.85],W:[250,'square',1.05],I:[400,'triangle',1],Q:[370,'square',1.4],U:[350,'triangle',1.15],E:[150,'triangle',.9],O:[230,'sine',1.05],X:[440,'triangle',1.45],Y:[150,'sawtooth',.8],H:[260,'sine',.9],V:[300,'square',1.2],RM:[180,'square',1.7],EN:[275,'triangle',1.55],DA:[360,'triangle',1.2],DB:[430,'square',1.5],DC:[300,'sine',.8],RX:[150,'sawtooth',.75],RS:[170,'triangle',.85],RL:[110,'square',1.1],PA:[130,'square',.85]};
   function babble(id,text,mood){
     if(!state.babble) return; const v=VOX[id]; if(!v) return; const c=ac(); let t=c.currentTime+.05;
     const syl=Math.min(40,Math.max(2,Math.round(text.replace(/[^a-zA-ZÀ-ž]/g,'').length/2.6)));
@@ -6850,7 +8499,7 @@ const sfx=(n,...a)=>AUDIO.sfx(n,...a);
 
 let S=0, L=0, playing=false, gen=0, timers=[], lineStart=0;
 const slots={}; let zoom=1; const GIRLS=[['#2a1a10','#ff8fc8'],['#e0b040','#7fd1ff'],['#8a2a1a','#b6f07a'],['#3a2a6a','#ffd27a']]; let girlIdx=0;
-const MUSIC_FOR={hallway:'bounce',cafeteria:'walk',house:'tense',garage:'beat',street:'sneak',stage:'show',classroom:'study',techroom:'chip',office:'noir',courtyard:'sunny',library:'hush',quizhall:'quiz',gym:'hoops',detention:'drone',skatepark:'skate',rooftop:'sunset',primary:'tiny',assembly:'finale',assemblyempty:'hush',hareoffice:'chief',courtyardnight:'camp',mathbowl:'quiz',courtyardstorm:'finale'};
+const MUSIC_FOR={hallway:'bounce',cafeteria:'walk',house:'tense',garage:'beat',street:'sneak',stage:'show',classroom:'study',techroom:'chip',office:'noir',courtyard:'sunny',library:'hush',quizhall:'quiz',gym:'hoops',detention:'drone',skatepark:'skate',rooftop:'sunset',primary:'tiny',assembly:'finale',assemblyempty:'hush',hareoffice:'chief',courtyardnight:'camp',mathbowl:'quiz',courtyardstorm:'finale',romanvillage:'roman',forum:'roman',forumnight:'sneak',bus:'bounce',snowstreet:'snow',snowpark:'snow',snowparknight:'hush'};
 
 // ---------- episodes ----------
 const EPS={1:{title:'Talent Night',data:EPISODE}};
@@ -6870,6 +8519,11 @@ if(typeof EPISODE14!=='undefined') EPS[14]={title:'Lina Drops In',data:EPISODE14
 if(typeof EPISODE15!=='undefined') EPS[15]={title:'Enno Counts',data:EPISODE15};
 if(typeof EPISODE16!=='undefined') EPS[16]={title:'Guessy',data:EPISODE16};
 if(typeof EPISODE17!=='undefined') EPS[17]={title:'Save the Courtyard',data:EPISODE17};
+if(typeof EPISODE18!=='undefined') EPS[18]={title:'For Serious',data:EPISODE18};
+if(typeof EPISODE19!=='undefined') EPS[19]={title:'Dogsnose',data:EPISODE19};
+if(typeof EPISODE20!=='undefined') EPS[20]={title:'Hail, Farah',data:EPISODE20};
+if(typeof EPISODE21!=='undefined') EPS[21]={title:'Mandatory Snow Day',data:EPISODE21};
+if(typeof EPISODE22!=='undefined') EPS[22]={title:'The Next Table',data:EPISODE22};
 let EPN=1, EP=EPS[1].data;
 const DEFAULT_SHIRT={W:'BYTE ME',N:'KU'};
 
@@ -6914,7 +8568,7 @@ computeTiming();
 
 // ---------- expressions ----------
 // n neutral, h happy, a angry, o shocked, sad, s smug, c confused, l laughing
-const BASE={EN:'n',RM:'n',X:'h',Y:'s',H:'n',V:'n',D:'a',A:'a',L:'s',Z:'n',S:'h',T:'h',P:'n',M:'s',B:'h',W:'h',I:'n',Q:'s',U:'c',E:'h',O:'n'};
+const BASE={RX:'s',RS:'s',RL:'a',DA:'s',DB:'h',DC:'n',EN:'n',RM:'n',X:'h',Y:'s',H:'n',V:'n',D:'a',A:'a',L:'s',Z:'n',S:'h',T:'h',P:'n',M:'s',B:'h',W:'h',I:'n',Q:'s',U:'c',E:'h',O:'n'};
 const base=id=>BASE[id]||'n';
 const OVERRIDE=[ // [text fragment, {id:mood, ALL:mood}]
   ['Who is that?',{N:'c',F:'n',L:'c'}],['barely in this',{S:'s',N:'c',L:'c',F:'c'}],['Exactly.',{N:'c',L:'o',F:'s'}],
@@ -7341,10 +8995,25 @@ const SERIES = [
   { n:17, season:2, ep:9, title:"Save the Courtyard", ready:true, mins:13, bg:"courtyard", finale:true,
     blurb:"SEASON FINALE SPECIAL. At the parking lot meeting, Gary Eldgie says yes. To the courtyard. The whole school has one week and one rainy festival to raise €2,000, and the headliner is the guy who never finishes his jokes.",
     thumb:[["X",330,"o"],["S",640,"h"],["O",950,"sad"]], props:[["parkingnotice",1150]] },
+  { n:18, season:3, ep:1, title:"For Serious", ready:true, mins:11, bg:"hallway",
+    blurb:"Chemmy invents the Siebau game: answer any question without starting with “for serious,” and whoever asked gets to yell SIEBAU. It lasts the whole day. Fyon writes the rules, MONI adds it to the rulebook, and Deniz is undefeated.",
+    thumb:[["C",330,"h"],["J",640,"o"],["Z",950,"n"]], props:[["siebau2",1150]] },
+  { n:19, season:3, ep:2, title:"Dogsnose", ready:true, mins:10, bg:"hallway",
+    blurb:"Three girls from 2C post a song overnight, and by breakfast the whole school is doing the Boop. Mr. Hare bans it, Fyon and Enno write a statistically perfect song, Lars sells misprinted shirts, and Daniel really, really hates the dance he secretly knows by heart.",
+    thumb:[["DA",380,"h"],["D",640,"a"],["DB",900,"h"]], props:[["dogsnoseposter",1150]] },
+  { n:20, season:3, ep:3, title:"Hail, Farah", ready:true, mins:10, bg:"forum",
+    blurb:"Room 2B's field trip to Roma Parva, a “real” Roman village built in 1997. At the daily Fall of Caesar show, the laurel wreath lands on Farah, and the actors make her Empress. Everything she says becomes law. They will not break character. Ever.",
+    thumb:[["RL",360,"a"],["H",640,"n"],["RS",920,"h"]], props:[["throne",640]] },
+  { n:21, season:3, ep:4, title:"Mandatory Snow Day", ready:true, mins:10, bg:"snowpark",
+    blurb:"Mr. Hare has never closed the school in 31 years. Then Nathan, Chemmy and Daniel do every snow-day ritual at once, and it snows 31 centimeters. School is closed, fun is mandatory, and MONI is handing out violations to anyone who isn't having it. Fyon, mostly.",
+    thumb:[["N",360,"h"],["RM",640,"h"],["F",920,"o"]], props:[["snowman",1160]] },
+  { n:22, season:3, ep:5, title:"The Next Table", ready:true, mins:9, bg:"cafeteria",
+    blurb:"The internet calls Dogsnose a one-hit wonder, and the Battle of the Bands is Friday. Noor can't write song two, Catsear has a very familiar beat, Lars and Giancarlo book a world tour (one pizzeria), and Daniel is NOT in the band. The best material in school turns out to be at the next table.",
+    thumb:[["DA",380,"s"],["DC",640,"n"],["DB",900,"h"]], props:[["bandsbanner",640]] },
 ];
 
 // season info + labels used across the site
-const SEASONS={1:{title:'Season 1',blurb:'Eight episodes. One very patient comedian.'},2:{title:'Season 2',blurb:'Nine episodes. A robot, a pigeon, and one finished joke.'}};
+const SEASONS={1:{title:'Season 1',blurb:'Eight episodes. One very patient comedian.'},2:{title:'Season 2',blurb:'Nine episodes. A robot, a pigeon, and one finished joke.'},3:{title:'Season 3',blurb:'For serious. A brand new season.'}};
 SERIES.forEach(e=>{ e.season=e.season||1; e.ep=e.ep||e.n; });
 const EP_LABEL=e=>e.season>1?`Season ${e.season} · Episode ${e.ep}`:`Episode ${e.ep}`;
 window.EP_LABEL=EP_LABEL;
@@ -7449,13 +9118,16 @@ const CAST=[
   ['O','school','Not an actor. Definitely not.',"Former yogurt commercial baby who swears he has retired. Will play any role, including your dad, for as long as it takes.","Son. The bit is never over.",'S1E6'],
   ['X','new','President. Age ten.',"The youngest scout in Troop 7. Signed the wrong sheet, won the election by promising pizza, and discovered a wild man.","I PROMISE PIZZA FOR EVERYONE!",'S2E2'],
   ['Y','new','Deals in anything.',"Big jacket, gold chain, and a goldfish named Tony. Lars's biggest rival, then his business partner.","I deal in anything.",'S2E2'],
-  ['H','new','The realist.',"Says what everyone else is thinking, right to their face. Has ruined every business she has ever touched.","That's stamps.",'S2E2'],
+  ['H','new','The realist.',"Says what everyone else is thinking, right to their face. Has ruined every business she has ever touched. Was Empress of Rome for five hours.","That's stamps.",'S2E2'],
   ['V','new','Never looks up.',"Always on his console, somehow always knows what's going on. Made a game with forty thousand levels in one night.","Different day.",'S2E2'],
   ['RM','new','Robot. Ex-hall monitor.',"Built by the tech team. Read all four hundred pages of the rulebook, then gave itself detention. Laughs at every one of Sichen's jokes.","VIOLATION.",'S2E3'],
   ['EN','new','Gives you the odds.',"Math-obsessed new kid. Was called “Calculator” at his old school, which Nathan says is a great nickname.","Statistically, you were.",'S2E7'],
+  ['DA','s3','Dogsnose: the lead singer.',"Noor writes the songs, sings the sniff, and is the only member who can explain what the band name means. She hasn't yet. Wrote song two about the gang's lunch table.","We write about THEM.",'S3E2'],
+  ['DB','s3','Dogsnose: the dancer.',"Bibi has more energy than the rest of the school combined. Landed her backflip on try four hundred and one, at the Battle of the Bands.","Do you love us? You love us.",'S3E2'],
+  ['DC','s3','Dogsnose: the mysterious one.',"Kiki barely talks, which the internet finds fascinating. Had the longest conversation of her life with Deniz. It was six words. Sang her first solo: one word.","...Boop.",'S3E2'],
 ];
-const GROUPS={all:'Everyone',gang:'The Gang',school:'Around School',new:'New in Season 2'};
-const TINT={gang:'#ffd21f',school:'#7fd1ff',new:'#ff8fc8'};
+const GROUPS={all:'Everyone',gang:'The Gang',school:'Around School',new:'New in Season 2',s3:'New in Season 3'};
+const TINT={gang:'#ffd21f',school:'#7fd1ff',new:'#ff8fc8',s3:'#b6f07a'};
 const MOODS=['h','s','o','l','c','a','sad','n'];
 const epName=code=>{ const m=/S(\d)E(\d+)/.exec(code); if(!m||!window.SERIES) return code; const e=SERIES.find(x=>(x.season||1)==+m[1]&&(x.ep||x.n)==+m[2]); return e?`${EP_LABEL(e)} · “${e.title}”`:code; };
 
