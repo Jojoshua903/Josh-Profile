@@ -213,6 +213,26 @@
 .slot{transition:opacity .25s}
 .slot.hidden{opacity:0;transition:opacity .25s .75s}
 .slot.hidden.hide-now{transition:none}
+.wear .prop-spin{transform-box:fill-box;transform-origin:50% 50%;animation:propspin .4s linear infinite}
+@keyframes propspin{to{transform:scaleX(-1)}}
+.season{margin-bottom:40px}
+/* Season 2 Episode 2: paper campfire flicker, compass needle, console glow */
+.prop .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flamefl .35s ease-in-out infinite alternate}
+@keyframes flamefl{from{transform:scale(.92,.86) skewX(-3deg)}to{transform:scale(1.04,1.08) skewX(3deg)}}
+.char .needle{transform-box:fill-box;transform-origin:center;animation:needle 1.6s ease-in-out infinite}
+@keyframes needle{0%{transform:rotate(-40deg)}30%{transform:rotate(200deg)}60%{transform:rotate(90deg)}100%{transform:rotate(-40deg)}}
+.char .screenglow{animation:sglow 1.2s ease-in-out infinite alternate}
+@keyframes sglow{from{opacity:.08}to{opacity:.2}}
+.char[data-id="V"] .head{transform:rotate(6deg) translateY(6px)}
+.char[data-id="V"]:is(.ex-o,.ex-a) .head{transform:none}
+/* Season 2 Episode 3: MONI the robot's screen faces */
+.char .rbe{display:none}
+.ex-n .rbe-n,.ex-h .rbe-h,.ex-a .rbe-a,.ex-o .rbe-o,.ex-sad .rbe-sad,.ex-s .rbe-s,.ex-c .rbe-c,.ex-l .rbe-l{display:inline}
+.robot .rb-blink{animation:led .6s steps(2) infinite}
+.robot.ex-l .head{animation:rbshake .12s linear infinite}
+@keyframes rbshake{0%{transform:translate(-3px,0) rotate(-2deg)}50%{transform:translate(3px,-2px) rotate(2deg)}100%{transform:translate(-3px,0) rotate(-2deg)}}
+.obj .o-smoke{animation:osmoke 2.4s ease-out both}
+@keyframes osmoke{0%{opacity:0;transform:translateY(0) scale(.4)}20%{opacity:.9}100%{opacity:0;transform:translateY(-140px) scale(1.6)}}
 </style>
 <style>
 :root{--cream:#fbf1dc;--ink:#1b1b1b;--orange:#ff5a1f;--yellow:#ffd21f;--teal:#1aa39a;--paper:#fffaf0;--pink:#ff4fa0}
@@ -517,8 +537,7 @@ kbd{display:inline-block;border:2px solid var(--ink);border-bottom-width:3px;bor
 </header>
 
 <main class="view" id="view-episodes">
-  <div class="season-head"><h2>Season 1</h2><p>Eight episodes. One very patient comedian.</p></div>
-  <div class="ep-grid" id="epgrid"></div>
+  <div id="epgrid"></div>
 </main>
 
 
@@ -585,6 +604,12 @@ const CHARS = {
   U:{name:'Julie', skin:SKIN.light, hair:'bob', hc:'#7a4520', top:'trench', shirt:'#c9a46a', belt:'#7a5a30', pants:'#3a3a3a', shoes:'#5a3a22', lashes:true, magnifier:true, pear:true, s:0.92},
   E:{name:'Eldgie', skin:SKIN.brown, hair:'short', hc:'#111', top:'jersey', shirt:'#f29e1b', trim:'#1f3f7a', text:'7', tc:'#1f3f7a', tco:'#fff', pants:'#f29e1b', shoes:'#e8202a', headband:'#fff', s:1.18},
   O:{name:'Duco', skin:SKIN.light, hair:'wavy', hc:'#d2601e', top:'hoodie', shirt:'#3a3a48', pants:'#2b3c66', shoes:'#111', freckles:true, shades:true, s:0.98},
+  // Season 2 additions
+  X:{name:'Matthias', skin:SKIN.light, hair:'tuft', hc:'#e0b45a', top:'scout', shirt:'#c9b27a', kerchief:'#e8202a', pants:'#5e6b3a', shoes:'#5a3a22', freckles:true, s:0.8},
+  Y:{name:'Giancarlo', skin:SKIN.tan, hair:'slick', hc:'#121212', top:'jacket', shirt:'#26262c', inner:'#fafafa', pants:'#1a1a22', shoes:'#fff', chain:true, s:1.05},
+  H:{name:'Farah', skin:SKIN.med, hair:'long', front:'middle', hc:'#0b0b0e', top:'tee', shirt:'#2e6b5e', pants:'#3a3a44', shoes:'#e8e8e8', lashes:true, s:0.95},
+  V:{name:'Ruben', skin:SKIN.light, hair:'shaggy', hc:'#4a2e1a', top:'hoodie', shirt:'#4a3a8a', pants:'#2a2a2a', shoes:'#e8202a', console:true, bags:true, s:0.97},
+  RM:{name:'MONI', robot:true, shirt:'#9aa8b8', s:1.05},
 };
 
 // colour helpers
@@ -612,6 +637,9 @@ function hairSVG(c){
     case 'ponytail': return `<path d="M50,-232 Q100,-222 86,-150 Q76,-196 52,-208 Z" fill="${h}" ${OL}/><circle cx="54" cy="-222" r="7" fill="#ff4fa0" stroke="#1b1b1b" stroke-width="2"/><path d="M-59,-190 Q-62,-254 0,-254 Q62,-254 59,-190 Q30,-228 -42,-216 Z" fill="${h}" ${OL}/>`;
     case 'bob': return `<path d="M-64,-150 Q-70,-200 -60,-226 Q-40,-258 0,-256 Q40,-258 60,-226 Q70,-200 64,-150 Q54,-146 48,-152 L50,-200 Q20,-214 -8,-226 Q-30,-210 -50,-200 L-48,-152 Q-56,-146 -64,-150 Z" fill="${h}" ${OL}/><path d="M-30,-238 Q0,-250 34,-236" stroke="${hi}" stroke-width="4" fill="none" opacity=".55"/>`;
     case 'wavy': return `<path d="M-60,-186 Q-70,-214 -56,-230 Q-58,-252 -32,-254 Q-18,-270 4,-258 Q24,-272 40,-254 Q66,-250 60,-226 Q72,-208 60,-186 Q52,-206 38,-206 Q30,-220 14,-212 Q0,-224 -14,-212 Q-30,-222 -40,-206 Q-54,-206 -60,-186 Z" fill="${h}" ${OL}/><path d="M-36,-238 q10,-8 20,0 M6,-244 q10,-8 20,0" stroke="${hi}" stroke-width="3" fill="none" opacity=".6"/>`;
+    case 'tuft': return `<path d="M-57,-194 Q-60,-250 0,-252 Q60,-250 57,-194 Q44,-222 18,-220 L10,-232 L0,-218 Q-36,-224 -57,-194 Z" fill="${h}" ${OL}/><path d="M2,-250 Q-10,-290 14,-300 Q6,-280 18,-262 Q24,-286 40,-284 Q26,-268 22,-248 Z" fill="${h}" ${OL}/><path d="M-30,-238 Q-10,-246 10,-242" stroke="${hi}" stroke-width="3" fill="none" opacity=".6"/>`;
+    case 'slick': return `<path d="M-58,-188 Q-64,-262 4,-262 Q66,-258 60,-190 Q54,-226 20,-232 Q-20,-236 -50,-214 Z" fill="${h}" ${OL}/><path d="M-44,-226 Q-6,-252 44,-232 M-36,-214 Q0,-238 50,-220" stroke="${shade(h,.5)}" stroke-width="3" fill="none" opacity=".7"/><path d="M-20,-250 Q10,-258 34,-246" stroke="#fff" stroke-width="4" fill="none" opacity=".55" stroke-linecap="round"/>`;
+    case 'shaggy': return `<path d="M-62,-180 Q-70,-250 0,-256 Q70,-250 62,-180 L54,-196 L46,-188 L40,-206 L28,-196 L20,-212 L8,-200 L-4,-214 L-16,-200 L-28,-212 L-36,-196 L-46,-204 L-52,-190 Z" fill="${h}" ${OL}/><path d="M-34,-238 Q-6,-248 26,-240" stroke="${hi}" stroke-width="3" fill="none" opacity=".5"/>`;
     case 'bald': return `<path d="M-58,-186 Q-62,-206 -52,-212 L-50,-180 Z M58,-186 Q62,-206 52,-212 L50,-180 Z" fill="${h}"/><ellipse cx="-20" cy="-238" rx="16" ry="8" fill="#fff" opacity=".45" transform="rotate(-20 -20 -238)"/>`;
     default: return '';
   }
@@ -649,6 +677,13 @@ function bodySVG(c,id,flip,opts){
   if(c.top==='turtle') o+=`<path d="M-24,-152 Q0,-158 24,-152 L26,-134 Q0,-128 -26,-134 Z" fill="${sd}" ${OL}/><path d="M-20,-146 Q0,-150 20,-146 M-22,-140 Q0,-144 22,-140" stroke="${shade(sh,-.4)}" stroke-width="2" fill="none"/>`;
   if(c.top==='suit') o+=`<path d="M-14,-146 L0,-110 L14,-146 Z" fill="#fff" ${OL}/><path d="M-5,-140 L5,-140 L8,-90 L0,-80 L-8,-90 Z" fill="${c.tie}" ${OL}/><path d="M-50,-138 L-14,-146 L0,-110 L-6,-50 M50,-138 L14,-146 L0,-110 L6,-50" fill="none" stroke="#1b1b1b" stroke-width="3"/><circle cx="-4" cy="-72" r="3" fill="#1b1b1b"/>`;
   if(c.top==='tee') o+=`<path d="M-18,-147 Q0,-134 18,-147" fill="none" stroke="#1b1b1b" stroke-width="3"/>`;
+  if(c.top==='scout'){ const kd=shade(c.kerchief,-.3);
+    o+=`<path d="M0,-140 V-52" stroke="${sd}" stroke-width="2.5"/>${[-118,-96,-74].map(y=>`<circle cx="0" cy="${y}" r="2.6" fill="#5a3a22"/>`).join('')}
+      ${[-1,1].map(s=>`<rect x="${s>0?12:-38}" y="-124" width="26" height="24" rx="3" fill="${shade(sh,.08)}" stroke="#1b1b1b" stroke-width="2"/><path d="M${s>0?12:-38},-124 h26 v7 q-13,5 -26,0 Z" fill="${sd}" stroke="#1b1b1b" stroke-width="2"/>`).join('')}
+      <circle cx="-26" cy="-80" r="8" fill="#1f56b0" stroke="#1b1b1b" stroke-width="2"/><path d="M-30,-78 l4,-7 l4,7 Z" fill="#7cc26a"/>
+      <path d="M-34,-150 Q0,-140 34,-150 L4,-98 Q0,-94 -4,-98 Z" fill="${c.kerchief}" ${OL}/><path d="M-30,-146 Q0,-137 30,-146" stroke="#ffd21f" stroke-width="3" fill="none"/>
+      <rect x="-8" y="-132" width="16" height="11" rx="4" fill="#c8864a" stroke="#1b1b1b" stroke-width="2"/><path d="M-3,-122 L-9,-104 M3,-122 L9,-104" stroke="${kd}" stroke-width="7" stroke-linecap="round"/>`; }
+  if(c.top==='jacket') o+=`<path d="M-16,-148 Q0,-140 16,-148 L12,-50 L-12,-50 Z" fill="${c.inner}" stroke="#1b1b1b" stroke-width="2.5"/><path d="M-34,-150 L-14,-146 L-6,-110 L-14,-50 M34,-150 L14,-146 L6,-110 L14,-50" fill="none" stroke="#1b1b1b" stroke-width="3"/><path d="M-36,-152 L-14,-146 L-26,-120 Z M36,-152 L14,-146 L26,-120 Z" fill="${shade(sh,.18)}" ${OL}/><path d="M-56,-60 H-18 M18,-60 H56" stroke="${shade(sh,.25)}" stroke-width="4"/><rect x="-46" y="-92" width="22" height="4" fill="${shade(sh,.25)}"/><rect x="24" y="-92" width="22" height="4" fill="${shade(sh,.25)}"/>`;
   if(c.pocket) o+=`<path d="M18,-120 h20 v18 q-10,4 -20,0 Z" fill="${sd}" stroke="#1b1b1b" stroke-width="2"/>`;
   if(c.pens) o+=`<rect x="22" y="-130" width="4" height="16" fill="#c22"/><rect x="29" y="-128" width="4" height="14" fill="#225"/>`;
   if(c.chain) o+=`<path d="M-18,-146 Q0,-112 18,-146" fill="none" stroke="#e0c060" stroke-width="3" stroke-dasharray="3 2"/>`;
@@ -662,7 +697,7 @@ function bodySVG(c,id,flip,opts){
 
 function armSVG(c,side,held=''){
   const col=c.dress||c.shirt, sk=c.skin, s=side==='L'?-1:1, slv=shade(col,-.3);
-  const sleeveLong=['hoodie','track','turtle','suit','dress','trench'].includes(c.top);
+  const sleeveLong=['hoodie','track','turtle','suit','dress','trench','jacket'].includes(c.top);
   const cap=c.top==='jersey'?'':`<path d="M${42*s},-140 Q${66*s},-138 ${70*s},-112 L${54*s},-106 Q${50*s},-122 ${40*s},-124 Z" fill="${col}" ${OL}/><path d="M${54*s},-106 L${70*s},-112" stroke="${slv}" stroke-width="2"/>`;
   const sleeve=sleeveLong
     ? `<path d="M${46*s},-132 Q${76*s},-104 ${66*s},-70" stroke="#1b1b1b" stroke-width="24" fill="none" stroke-linecap="round"/><path d="M${46*s},-132 Q${76*s},-104 ${66*s},-70" stroke="${col}" stroke-width="18" fill="none" stroke-linecap="round"/>${c.top==='track'?`<path d="M${50*s},-130 Q${78*s},-102 ${68*s},-72" stroke="${c.trim}" stroke-width="4" fill="none"/>`:''}`
@@ -673,6 +708,7 @@ function armSVG(c,side,held=''){
 
 function charSVG(id, opts={}){
   const c=CHARS[id]; const flip=opts.flip?-1:1;
+  if(c.robot && window.robotSVG) return robotSVG(id,c,opts);
   const sk=c.skin, skd=shade(sk,-.18), outline=OL;
   const headRy=c.egg?72:56, headCy=c.egg?-202:-190;
   let extras='';
@@ -684,6 +720,18 @@ function charSVG(id, opts={}){
   if(c.pear) heldL+=`<path d="M-70,-74 Q-86,-74 -84,-56 Q-82,-40 -66,-42 Q-52,-44 -56,-60 Q-60,-70 -70,-74 Z" fill="#c8e05a" stroke="#1b1b1b" stroke-width="2.5"/><path d="M-68,-74 l2,-10" stroke="#5a3a22" stroke-width="3" stroke-linecap="round"/><path d="M-66,-82 q8,-6 12,0 q-8,4 -12,0" fill="#4aa040"/>`;
   if(c.book) heldL+=`<g transform="rotate(-12 -70 -70)"><rect x="-94" y="-96" width="40" height="52" rx="3" fill="#7b2fa8" stroke="#1b1b1b" stroke-width="2.5"/><rect x="-90" y="-92" width="4" height="44" fill="#fff" opacity=".5"/><text x="-74" y="-66" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="#ffd21f" transform="scale(${flip},1)" ${flip<0?'':''}>FACTS</text></g>`;
   // temporary props set per scene with the hold:ID:item effect
+  // Ruben's handheld console: hold:V:dead turns the screen off, hold:V:none puts it away
+  if(c.console && c.hold!=='none'){ const dead=c.hold==='dead';
+    heldR+=`${dead?'':`<ellipse cx="52" cy="-100" rx="44" ry="30" fill="#8affc8" opacity=".16"/>`}<g transform="rotate(-24 60 -80)"><rect x="22" y="-100" width="78" height="38" rx="14" fill="#e8202a" stroke="#1b1b1b" stroke-width="3"/><rect x="44" y="-95" width="34" height="27" rx="3" fill="${dead?'#1b1b1b':'#8affc8'}" stroke="#1b1b1b" stroke-width="2"/>${dead?'':`<path d="M50,-76 l6,-8 l5,5 l7,-10 l6,6" stroke="#1a6a4a" stroke-width="2.5" fill="none"/><rect x="48" y="-92" width="9" height="5" fill="#1a6a4a"/>`}<path d="M30,-81 h8 M34,-85 v8" stroke="#1b1b1b" stroke-width="3"/><circle cx="88" cy="-86" r="3.5" fill="#ffd21f" stroke="#1b1b1b" stroke-width="1.5"/><circle cx="92" cy="-77" r="3.5" fill="#7fd1ff" stroke="#1b1b1b" stroke-width="1.5"/></g>`;
+    if(!dead) extras+=`<ellipse class="screenglow" cx="0" cy="-170" rx="50" ry="34" fill="#8affc8" opacity=".14"/>`; }
+  // skateboards: hold:ID:ride = standing on it, hold:ID:board = carrying it
+  if(c.hold==="ride") extras+=`<g transform="translate(0,14)"><path d="M-74,-6 Q-80,-6 -80,0 Q-80,6 -74,6 H74 Q80,6 80,0 Q80,-6 74,-6 Z" fill="#7b2fa8" stroke="#1b1b1b" stroke-width="3"/><path d="M-60,-2 H60" stroke="#ff4fa0" stroke-width="3"/><circle cx="-50" cy="12" r="7" fill="#fffbe0" stroke="#1b1b1b" stroke-width="2.5"/><circle cx="50" cy="12" r="7" fill="#fffbe0" stroke="#1b1b1b" stroke-width="2.5"/></g>`;
+  if(c.hold==="board") heldL+=`<g transform="translate(-86,-60) rotate(-78)"><rect x="-62" y="-9" width="124" height="18" rx="9" fill="#7b2fa8" stroke="#1b1b1b" stroke-width="3"/><path d="M-50,0 H50" stroke="#ff4fa0" stroke-width="3"/><circle cx="-40" cy="16" r="6" fill="#fffbe0" stroke="#1b1b1b" stroke-width="2"/><circle cx="40" cy="16" r="6" fill="#fffbe0" stroke="#1b1b1b" stroke-width="2"/></g>`;
+  if(c.hold==="compass") heldR+=`<g transform="translate(78,-80)"><circle r="17" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="3"/><circle r="12" fill="#fffaf0" stroke="#1b1b1b" stroke-width="1.5"/><path d="M0,-10 L3,0 L0,10 L-3,0 Z" fill="#e8202a" stroke="#1b1b1b" stroke-width="1" class="needle"/><rect x="-4" y="-23" width="8" height="6" rx="2" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="2"/></g>`;
+  if(c.hold==="map") heldR+=`<g transform="rotate(-8 80 -84)"><path d="M48,-118 L70,-110 L92,-118 L114,-110 V-62 L92,-70 L70,-62 L48,-70 Z" fill="#f2e6c0" stroke="#1b1b1b" stroke-width="2.5"/><path d="M70,-110 V-62 M92,-118 V-70" stroke="#c8b080" stroke-width="2"/><path d="M56,-80 q12,-20 24,-6 q10,10 26,-16" stroke="#e8202a" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/><path d="M100,-104 l6,6 m0,-6 l-6,6" stroke="#e8202a" stroke-width="2.5"/></g>`;
+  if(c.hold==="flashlight") heldR+=`<path d="M86,-90 L250,-150 L250,-20 Z" fill="#fff6a0" opacity=".28"/><g transform="rotate(-14 76 -80)"><rect x="50" y="-90" width="40" height="18" rx="4" fill="#333" stroke="#1b1b1b" stroke-width="2.5"/><path d="M90,-94 L102,-98 V-64 L90,-68 Z" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="2.5"/></g>`;
+  if(c.hold==="marshmallow") heldR+=`<path d="M70,-66 L118,-150" stroke="#7a4a2a" stroke-width="4" stroke-linecap="round"/><rect x="104" y="-170" width="22" height="18" rx="7" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5" transform="rotate(-30 115 -161)"/>`;
+  if(c.hold==="jacket") heldR+=`<g transform="translate(96,-110)"><path d="M-24,-30 H30 V64 H-24 Z" fill="#26262c" stroke="#1b1b1b" stroke-width="3"/>${[['#e8a548',-18,-18],['#7fd1ff',6,-20],['#ffd21f',-16,8],['#8fd07a',8,10],['#e8202a',-16,34],['#fffaf0',8,36]].map(([col,x,y])=>`<rect x="${x}" y="${y}" width="18" height="18" rx="3" fill="${col}" stroke="#1b1b1b" stroke-width="2"/>`).join('')}</g>`;
   if(c.hold==="clipboard") heldR+=`<g transform="rotate(-14 74 -80)"><rect x="54" y="-118" width="46" height="62" rx="4" fill="#c8864a" stroke="#1b1b1b" stroke-width="2.5"/><rect x="60" y="-110" width="34" height="46" fill="#fffaf0"/><rect x="66" y="-124" width="22" height="10" rx="3" fill="#8a8f99" stroke="#1b1b1b" stroke-width="2"/><path d="M64,-100 h26 M64,-92 h20 M64,-84 h24 M64,-76 h16" stroke="#1f56b0" stroke-width="2"/><rect x="62" y="-70" width="30" height="8" fill="#ff4fa0"/></g>`;
   if(c.hold==="glove") heldL+=`<path d="M-88,-84 Q-96,-62 -80,-46 Q-64,-38 -52,-48 Q-44,-60 -50,-80 L-56,-92 L-62,-80 L-66,-96 L-72,-82 L-78,-96 L-82,-80 Z" fill="#a8642a" stroke="#1b1b1b" stroke-width="2.5"/><path d="M-80,-62 Q-68,-54 -58,-62" stroke="#e8c890" stroke-width="2.5" fill="none"/>`;
   if(c.hold==="ball") heldR+=`<circle cx="76" cy="-82" r="20" fill="#f29e1b" stroke="#1b1b1b" stroke-width="3"/><path d="M56,-82 H96 M76,-102 V-62 M62,-96 Q76,-82 62,-68 M90,-96 Q76,-82 90,-68" stroke="#1b1b1b" stroke-width="2" fill="none"/>`;
@@ -732,6 +780,7 @@ function charSVG(id, opts={}){
   const ears=`<ellipse cx="-58" cy="${headCy+2}" rx="9" ry="13" fill="${sk}" ${OL}/><ellipse cx="58" cy="${headCy+2}" rx="9" ry="13" fill="${sk}" ${OL}/>`;
   const face=`<ellipse cx="-34" cy="-164" rx="10" ry="6" fill="#ff8a8a" opacity=".3"/><ellipse cx="34" cy="-164" rx="10" ry="6" fill="#ff8a8a" opacity=".3"/>
     <path d="M-3,-176 Q2,-168 -3,-166" stroke="${shade(sk,-.35)}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${c.bags?`<path d="M-34,-170 q12,6 24,0 M10,-170 q12,6 24,0" stroke="#9a7aa8" stroke-width="2.5" fill="none" opacity=".7"/>`:""}
     ${c.freckles?`<g fill="#c0703a" opacity=".7"><circle cx="-36" cy="-170" r="1.8"/><circle cx="-30" cy="-166" r="1.8"/><circle cx="-40" cy="-164" r="1.8"/><circle cx="36" cy="-170" r="1.8"/><circle cx="30" cy="-166" r="1.8"/><circle cx="40" cy="-164" r="1.8"/></g>`:''}`;
   const headShade=`<path d="M30,${headCy-headRy+14} Q62,${headCy} 30,${headCy+headRy-6} Q50,${headCy} 30,${headCy-headRy+14} Z" fill="${skd}" opacity=".5"/>`;
   const ice=c.ice?`<g class="frost" fill="#bfe8ff" opacity=".85"><text x="-84" y="-232" font-size="22">❄</text><text x="72" y="-150" font-size="16">❄</text><text x="-80" y="-118" font-size="14">❄</text></g>`:'';
@@ -742,6 +791,7 @@ function charSVG(id, opts={}){
   const FRONTS={
     bangs:`<path d="M-60,-180 Q-64,-256 0,-256 Q64,-256 60,-180 L54,-190 L54,-208 L-54,-208 L-54,-190 Z" fill="${c.hc}" ${OL}/><path d="M-30,-240 Q0,-250 30,-240" stroke="${hcHi}" stroke-width="3" fill="none" opacity=".5"/>`,
     part:`<path d="M-60,-176 Q-64,-256 0,-256 Q64,-256 60,-176 Q54,-212 14,-226 L8,-246 Q-4,-222 -40,-216 Q-56,-206 -54,-180 Z" fill="${c.hc}" ${OL}/><path d="M-40,-232 Q-20,-246 0,-244 M20,-242 Q40,-236 50,-220" stroke="${hcHi}" stroke-width="3" fill="none" opacity=".6"/>`,
+    middle:`<path d="M-60,-176 Q-64,-256 0,-256 Q64,-256 60,-176 Q56,-214 24,-224 Q8,-230 0,-244 Q-8,-230 -24,-224 Q-56,-214 -60,-176 Z" fill="${c.hc}" ${OL}/><path d="M-44,-226 Q-24,-244 -6,-246 M6,-246 Q24,-244 44,-226" stroke="${hcHi}" stroke-width="3" fill="none" opacity=".5"/>`,
     def:`<path d="M-60,-178 Q-64,-254 0,-254 Q64,-254 60,-178 Q56,-214 26,-222 Q4,-208 -6,-226 Q-40,-220 -54,-196 Z" fill="${c.hc}" ${OL}/><path d="M-36,-236 Q-10,-246 20,-240" stroke="${hcHi}" stroke-width="3" fill="none" opacity=".5"/>`};
   const longFront=c.hair==='long'?(FRONTS[c.front]||FRONTS.def):'';
   let acc='';
@@ -758,6 +808,67 @@ function charSVG(id, opts={}){
 }
 
 bodySVG.n=0;
+;
+/* ===== robot.js ===== */
+// MONI, the robot hall monitor (Season 2 Episode 3). Original design.
+// Built in the same structure as the human characters (.char > .bod > arms, .head) so moods, talking,
+// head tilts, wearables and movement all work. Moods are shown as pixel faces on the head screen.
+// hold:RM:error = red error screen, hold:RM:off = screen switched off, hold:RM = back to normal.
+window.robotSVG = function(id, c, opts={}){
+  const flip=opts.flip?-1:1, B=c.shirt||'#9aa8b8', Bd=shade(B,-.25), Bh=shade(B,.3), G='#7dffb0', K='#1b1b1b';
+  const OLr=`stroke="${K}" stroke-width="3" stroke-linejoin="round"`;
+  const st=c.hold==='off'?'off':c.hold==='error'?'error':'on';
+  const scr=st==='off'?'#141a1a':st==='error'?'#5a0e14':'#10302a', ink=st==='error'?'#ff6a6a':G;
+  const ln=(d,w=6)=>`<path d="${d}" stroke="${ink}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const sq=(x,y,w=14,h=14)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${ink}"/>`;
+  // eyes per mood (class rbe-*), mouths per mood (standard .mo-* so talking flaps them)
+  const eyes={
+    n:sq(-32,-214)+sq(18,-214),
+    h:ln('M-34,-202 L-25,-214 L-16,-202')+ln('M16,-202 L25,-214 L34,-202'),
+    a:ln('M-36,-216 L-16,-206')+ln('M36,-216 L16,-206')+sq(-30,-206,10,8)+sq(20,-206,10,8),
+    o:`<circle cx="-25" cy="-206" r="11" fill="none" stroke="${ink}" stroke-width="5"/><circle cx="25" cy="-206" r="11" fill="none" stroke="${ink}" stroke-width="5"/>`+sq(-28,-209,6,6)+sq(22,-209,6,6),
+    sad:ln('M-36,-206 L-16,-214')+ln('M36,-206 L16,-214')+sq(-30,-206,10,8)+sq(20,-206,10,8),
+    s:sq(-32,-212,14,6)+sq(18,-214),
+    c:`<text x="-25" y="-198" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold" font-size="24" fill="${ink}">?</text><text x="25" y="-198" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold" font-size="24" fill="${ink}">?</text>`,
+    l:ln('M-34,-214 L-18,-206 L-34,-198')+ln('M34,-214 L18,-206 L34,-198'),
+  };
+  const mouths={
+    n:ln('M-20,-172 H20'),
+    h:ln('M-24,-178 Q0,-158 24,-178'),
+    a:ln('M-24,-170 L-16,-178 L-8,-170 L0,-178 L8,-170 L16,-178 L24,-170',5),
+    o:`<rect x="-10" y="-182" width="20" height="18" fill="none" stroke="${ink}" stroke-width="5"/>`,
+    sad:ln('M-22,-166 Q0,-184 22,-166'),
+    s:ln('M-18,-172 H8 L20,-180'),
+    c:ln('M-22,-172 L-12,-178 L0,-170 L12,-178 L22,-172',5),
+    l:`<path d="M-26,-182 H26 Q20,-160 0,-158 Q-20,-160 -26,-182 Z" fill="${ink}"/>`,
+  };
+  const off=st==='off';
+  const face = off ? `<path d="M-30,-196 H30" stroke="#2a3a3a" stroke-width="3"/>`
+    : st==='error' ? `<text x="0" y="-196" text-anchor="middle" font-family="Courier New,monospace" font-weight="bold" font-size="22" fill="${ink}" transform="scale(${flip},1)" class="rb-blink">ERROR</text>${ln('M-20,-172 L-10,-178 L0,-170 L10,-178 L20,-172',5)}`
+    : Object.entries(eyes).map(([k,v])=>`<g class="rbe rbe-${k}">${v}</g>`).join('')
+      + Object.entries(mouths).map(([k,v])=>`<g class="mo mo-${k}">${v}</g>`).join('')
+      + `<g class="op op-r">${ln('M-20,-172 L-12,-180 L-4,-166 L4,-180 L12,-166 L20,-172',4)}</g><g class="op op-w"><rect x="-22" y="-184" width="44" height="22" fill="${ink}"/></g><g class="op op-o"><rect x="-12" y="-186" width="24" height="24" fill="none" stroke="${ink}" stroke-width="5"/></g>`;
+  const arm=side=>{ const s=side==='L'?-1:1;
+    return `<g class="arm arm${side}">${[0,1,2,3].map(i=>`<ellipse cx="${(52+i*4)*s}" cy="${-130+i*16}" rx="11" ry="8" fill="${i%2?Bd:B}" ${OLr}/>`).join('')}
+      <path d="M${60*s},-74 l${10*s},-6 l${8*s},12 l${-6*s},4 Z M${60*s},-74 l${-4*s},12 l${8*s},6 l${4*s},-8 Z" fill="#c0c4cc" ${OLr}/><circle cx="${64*s}" cy="-72" r="6" fill="#8a8f99" ${OLr}/></g>`; };
+  const body=`<path d="M-58,-8 H58 Q70,-8 70,6 Q70,18 58,18 H-58 Q-70,18 -70,6 Q-70,-8 -58,-8 Z" fill="#3a3d45" ${OLr}/>${[-46,-15,15,46].map(x=>`<circle cx="${x}" cy="5" r="9" fill="#666" stroke="${K}" stroke-width="2.5"/><circle cx="${x}" cy="5" r="3" fill="#aaa"/>`).join('')}
+    <path d="M-30,-8 L-24,-40 H24 L30,-8 Z" fill="${Bd}" ${OLr}/>
+    <rect x="-50" y="-148" width="100" height="110" rx="16" fill="${B}" ${OLr}/><path d="M26,-146 Q48,-146 48,-130 V-54 Q48,-40 26,-40 Z" fill="${Bd}" opacity=".45"/>
+    <rect x="-32" y="-128" width="64" height="40" rx="5" fill="#2a2d35" stroke="${K}" stroke-width="2.5"/>
+    ${[[-20,'#e8202a'],[-4,'#ffd21f'],[12,'#1fe0a0']].map(([x,col],i)=>`<circle cx="${x}" cy="-116" r="5" fill="${col}" class="led" style="animation-delay:${i*.3}s"/>`).join('')}
+    <path d="M-24,-100 h18 M2,-100 h22" stroke="${G}" stroke-width="3" opacity="${off?.2:.8}"/>
+    <rect x="-36" y="-80" width="72" height="22" rx="4" fill="${Bh}" stroke="${K}" stroke-width="2"/><text x="0" y="-64" text-anchor="middle" font-family="Impact,sans-serif" font-size="14" fill="${K}" transform="scale(${flip},1)">M.O.N.I.</text>`;
+  const head=`<path d="M-8,-150 V-140 M8,-150 V-140" stroke="${K}" stroke-width="5"/><path d="M-12,-148 q12,-6 24,0 M-12,-142 q12,-6 24,0" stroke="#8a8f99" stroke-width="3" fill="none"/>
+    <path d="M0,-252 V-280" stroke="${K}" stroke-width="4"/><circle cx="0" cy="-286" r="8" fill="${st==='error'?'#ff2a2a':'#e8202a'}" stroke="${K}" stroke-width="2.5" class="led"/>
+    <rect x="-66" y="-212" width="12" height="34" rx="4" fill="${Bd}" ${OLr}/><rect x="54" y="-212" width="12" height="34" rx="4" fill="${Bd}" ${OLr}/>
+    <rect x="-58" y="-252" width="116" height="104" rx="18" fill="${B}" ${OLr}/>
+    <rect x="-48" y="-242" width="96" height="84" rx="10" fill="${scr}" stroke="${K}" stroke-width="3"/>
+    ${off?'':`<g opacity=".18">${[0,1,2,3,4,5,6,7].map(i=>`<path d="M-46,${-238+i*10} H46" stroke="${ink}" stroke-width="1"/>`).join('')}</g>`}
+    ${face}<path d="M-40,-236 q14,-4 26,0" stroke="#fff" stroke-width="3" opacity=".25" fill="none"/>`;
+  return `<g class="char robot ex-${opts.ex||'n'}" data-id="${id}" transform="translate(${opts.x ?? 0},${opts.y ?? 0}) scale(${c.s*flip},${c.s})">
+    <ellipse cx="0" cy="18" rx="74" ry="10" fill="rgba(0,0,0,.2)"/>
+    <g class="bod">${arm('L')}${body}${arm('R')}<g class="head">${head}</g></g></g>`;
+};
 ;
 /* ===== faces.js ===== */
 // Per-character faces: every character gets their own eyes, brows, mouths for each emotion,
@@ -878,6 +989,10 @@ const F={
   U:{eye:'big',brow:[5,'raised'],m:{n:'n4',h:'h3',a:'a1',o:'o1',sad:'s2',s:'m4',c:'c3',l:'l3'},e:{a:'vein',o:'drop',c:'q',sad:'tear',s:'sparkle'}},
   E:{eye:'round',brow:[6,'n'],m:{n:'n4',h:'h1',a:'a1',o:'o2',sad:'s4',s:'m2',c:'c1',l:'l1'},e:{a:'vein',o:'drop',c:'q',sad:'tear',h:'star'}},
   O:{eye:'half',brow:[5,'arch'],m:{n:'n2',h:'h7',a:'a4',o:'o4',sad:'s2',s:'m4',c:'c4',l:'l3'},e:{a:'vein',o:'drop',c:'dots',sad:'stream',s:'sparkle'}},
+  X:{eye:'dopey',brow:[4,'raised'],m:{n:'n1',h:'h5',a:'a3',o:'o1',sad:'s3',s:'m3',c:'c2',l:'l1'},e:{a:'puff',o:'bang',c:'qq',sad:'stream',h:'star'}},
+  Y:{eye:'narrow',brow:[6,'flat'],m:{n:'n2',h:'h3',a:'a2',o:'o3',sad:'s4',s:'m2',c:'c4',l:'l3'},e:{a:'vein',o:'drop',c:'dots',sad:'cloud',s:'shine'}},
+  H:{eye:'half',brow:[4,'flat'],m:{n:'n2',h:'h1',a:'a3',o:'o3',sad:'s4',s:'m1',c:'c4',l:'l4'},e:{a:'vein',o:'drop',c:'dots',sad:'tear'}},
+  V:{eye:'small',brow:[4,'n'],m:{n:'n3',h:'h7',a:'a1',o:'o2',sad:'s2',s:'m3',c:'c1',l:'l2'},e:{a:'puff',o:'bang',c:'q',sad:'stream',h:'sparkle'}},
 };
 
 // ---------- eyes ----------
@@ -1285,10 +1400,11 @@ Object.assign(BG, {
 });
 
 Object.assign(PROPS, {
-  tape:`<g class="prop tape"><path d="M-260,-120 L260,-40" stroke="#1b1b1b" stroke-width="30"/><path d="M-260,-120 L260,-40" stroke="#ffd21f" stroke-width="24"/>
-    ${[-200,-70,60,190].map((x,i)=>`<text x="${x}" y="${-104+(x+260)*.154}" font-family="Impact,sans-serif" font-size="18" fill="#1b1b1b" transform="rotate(8.7 ${x} ${-104+(x+260)*.154})">DO NOT CROSS</text>`).join('')}
-    <path d="M-260,-60 L260,-130" stroke="#1b1b1b" stroke-width="30"/><path d="M-260,-60 L260,-130" stroke="#ffd21f" stroke-width="24"/>
-    ${[-190,-60,70].map(x=>`<text x="${x}" y="${-66-(x+260)*.135}" font-family="Impact,sans-serif" font-size="18" fill="#1b1b1b" transform="rotate(-7.7 ${x} ${-66-(x+260)*.135})">JULIE INVESTIGATES</text>`).join('')}</g>`,
+  tape:(()=>{ const strip=(cx,cy,ang,len,word,col)=>{ const n=Math.floor(len/180);
+      return `<g transform="translate(${cx},${cy}) rotate(${ang})"><rect x="${-len/2}" y="-15" width="${len}" height="30" fill="#1b1b1b"/><rect x="${-len/2}" y="-12" width="${len}" height="24" fill="#ffd21f"/>
+      ${Array.from({length:n+1},(_,i)=>`<path d="M${(-len/2+len*i/n).toFixed(0)},-12 l-8,24" stroke="#1b1b1b" stroke-width="5" opacity=".85"/>`).join('')}
+      ${Array.from({length:n},(_,i)=>`<text x="${(-len/2+len*(i+.5)/n).toFixed(0)}" y="6" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="15" letter-spacing="1" fill="${col}">${word}</text>`).join('')}</g>`; };
+    return `<g class="prop tape">${strip(0,-80,8.75,540,'DO NOT CROSS','#1b1b1b')}${strip(0,-95,-7.7,540,'JULIE INVESTIGATES','#a8101a')}</g>`; })(),
   outline:`<g class="prop outline"><path d="M-160,-6 Q-170,-40 -140,-50 L140,-50 Q170,-40 160,-6 Z M-60,-50 Q-60,-90 0,-90 Q50,-90 50,-50 M50,-74 L190,-74" fill="none" stroke="#fffaf0" stroke-width="6" stroke-dasharray="4 6" stroke-linecap="round" opacity=".9"/>
     ${[[-40,-10],[-20,-22],[0,-10],[20,-22],[40,-10],[70,-22],[100,-10]].map(([x,y])=>`<ellipse cx="${x+240}" cy="${y}" rx="7" ry="4" fill="#5a4a3a" opacity=".55"/>`).join('')}</g>`,
   mics:`<g class="prop mics"><rect x="-220" y="-120" width="440" height="22" rx="4" fill="#3a2e5a" stroke="#1b1b1b" stroke-width="4"/><path d="M-200,-98 L-180,0 L180,0 L200,-98 Z" fill="#2a2244" stroke="#1b1b1b" stroke-width="4"/>
@@ -1355,6 +1471,118 @@ FRONT_PROPS.push('lectern');
 
 // Same hall after the bell: no audience
 BG.assemblyempty = BG.assembly.slice(0, BG.assembly.lastIndexOf('<g>'));
+;
+/* ===== backgrounds9.js ===== */
+// Season 2 Episode 1 assets: the principal's office, the big desk & chair, Babe the pitching machine. Original designs.
+Object.assign(BG, {
+  hareoffice:`<defs>${lg('hof',[[0,'#7a4a2a'],[1,'#5a341c']])}${lg('hofsky',[[0,'#8fd0ff'],[1,'#dff3ff']])}${lg('hocarpet',[[0,'#7a1f2a'],[1,'#5a1420']])}</defs>
+    <rect width="1280" height="720" fill="url(#hof)"/>
+    ${Array.from({length:14},(_,i)=>`<rect x="${i*92}" y="0" width="92" height="560" fill="none" stroke="#4a2a14" stroke-width="3"/><rect x="${i*92+12}" y="300" width="68" height="200" rx="4" fill="none" stroke="#8a5a34" stroke-width="3" opacity=".7"/>`).join('')}
+    <g transform="translate(860,70)"><rect width="320" height="220" fill="url(#hofsky)" stroke="#1b1b1b" stroke-width="6"/>
+      <path d="M0,170 Q80,140 160,168 T320,160 V220 H0 Z" fill="#8fd07a"/><rect x="200" y="120" width="70" height="56" fill="#e8dcc0" stroke="#1b1b1b" stroke-width="3"/><path d="M196,122 L235,96 L274,122 Z" fill="#c22" stroke="#1b1b1b" stroke-width="3"/>
+      ${Array.from({length:9},(_,i)=>`<rect x="0" y="${i*22}" width="320" height="9" fill="#f2efe6" stroke="#1b1b1b" stroke-width="1.5" opacity=".9"/>`).join('')}
+      <path d="M300,0 V200" stroke="#ddd" stroke-width="2"/></g>
+    <g transform="translate(470,60)"><rect width="200" height="240" fill="#e8a33a" stroke="#1b1b1b" stroke-width="6"/><rect x="14" y="14" width="172" height="212" fill="#b8c8d8" stroke="#1b1b1b" stroke-width="3"/>
+      <ellipse cx="100" cy="112" rx="52" ry="56" fill="#f6d3b3" stroke="#1b1b1b" stroke-width="3"/><path d="M58,96 Q100,70 142,96" fill="none" stroke="#999" stroke-width="5"/>
+      <circle cx="82" cy="108" r="5" fill="#1b1b1b"/><circle cx="118" cy="108" r="5" fill="#1b1b1b"/><path d="M76,134 Q88,124 100,132 Q112,124 124,134 Q112,142 100,136 Q88,142 76,134 Z" fill="#666" stroke="#1b1b1b" stroke-width="2"/>
+      <path d="M40,226 Q50,176 100,170 Q150,176 160,226 Z" fill="#3a3d45" stroke="#1b1b1b" stroke-width="3"/><path d="M92,172 L100,226 L108,172 Z" fill="#a22"/>
+      <rect x="40" y="248" width="120" height="26" rx="3" fill="#e8a33a" stroke="#1b1b1b" stroke-width="3"/><text x="100" y="267" text-anchor="middle" font-family="Georgia,serif" font-size="14" fill="#1b1b1b">OUR PRINCIPAL</text></g>
+    <g transform="translate(70,90)"><rect width="300" height="200" fill="#5a341c" stroke="#1b1b1b" stroke-width="5"/>${[0,1].map(r=>`<rect x="10" y="${16+r*92}" width="280" height="8" fill="#3a2010"/>`).join('')}
+      ${[[40,96,'#ffd21f'],[110,96,'#c0c4cc'],[180,96,'#e8a33a'],[250,96,'#ffd21f'],[60,188,'#c0c4cc'],[150,188,'#ffd21f'],[230,188,'#e8a33a']].map(([x,y,c])=>`<g transform="translate(${x},${y})"><path d="M-14,-46 H14 Q14,-20 0,-16 Q-14,-20 -14,-46 Z" fill="${c}" stroke="#1b1b1b" stroke-width="2.5"/><rect x="-4" y="-16" width="8" height="10" fill="${c}" stroke="#1b1b1b" stroke-width="2"/><rect x="-12" y="-6" width="24" height="6" fill="#3a2010" stroke="#1b1b1b" stroke-width="2"/></g>`).join('')}</g>
+    <g transform="translate(1200,330)"><rect x="-44" y="-20" width="88" height="40" rx="4" fill="#fffaf0" stroke="#1b1b1b" stroke-width="3"/><text y="7" text-anchor="middle" font-family="Impact,sans-serif" font-size="16" fill="#1b1b1b">PRINCIPAL</text></g>
+    <rect y="560" width="1280" height="160" fill="url(#hocarpet)"/><path d="M0,560 H1280" stroke="#1b1b1b" stroke-width="5"/>
+    <path d="M200,600 H1080 L1140,700 H140 Z" fill="none" stroke="#e8a33a" stroke-width="4" opacity=".6"/>`,
+});
+
+Object.assign(PROPS, {
+  bigchair:`<g class="prop bigchair"><path d="M-80,-330 Q-84,-380 0,-384 Q84,-380 80,-330 L74,-150 H-74 Z" fill="#5a1420" stroke="#1b1b1b" stroke-width="5"/>${[-40,0,40].map(x=>`<circle cx="${x}" cy="-300" r="6" fill="#e8a33a" stroke="#1b1b1b" stroke-width="2"/><circle cx="${x}" cy="-230" r="6" fill="#e8a33a" stroke="#1b1b1b" stroke-width="2"/>`).join('')}</g>`,
+  principaldesk:`<g class="prop principaldesk"><rect x="-260" y="-190" width="520" height="30" rx="4" fill="#8a5a34" stroke="#1b1b1b" stroke-width="5"/><path d="M-244,-160 H244 V0 H-244 Z" fill="#6a3a1c" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="-220" y="-140" width="180" height="120" rx="4" fill="none" stroke="#8a5a34" stroke-width="4"/><rect x="40" y="-140" width="180" height="120" rx="4" fill="none" stroke="#8a5a34" stroke-width="4"/>
+    <g transform="translate(0,-208)"><path d="M-80,18 L-70,-14 H70 L80,18 Z" fill="#e8a33a" stroke="#1b1b1b" stroke-width="3"/><text y="10" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="18" fill="#1b1b1b">PRINCIPAL</text></g>
+    <g transform="translate(170,-190)"><path d="M0,0 V-40" stroke="#555" stroke-width="5"/><rect x="-12" y="-70" width="24" height="34" rx="12" fill="#333" stroke="#1b1b1b" stroke-width="3"/><rect x="-26" y="-6" width="52" height="10" rx="3" fill="#555" stroke="#1b1b1b" stroke-width="2"/><circle cx="30" cy="-2" r="6" fill="#e8202a" stroke="#1b1b1b" stroke-width="2" class="led"/></g>
+    <g transform="translate(-170,-196)"><rect x="-26" y="-14" width="52" height="14" fill="#fffef2" stroke="#1b1b1b" stroke-width="2"/><rect x="-22" y="-22" width="48" height="10" fill="#fffef2" stroke="#1b1b1b" stroke-width="2" transform="rotate(-4)"/></g></g>`,
+  pitcher:`<g class="prop pitcher"><path d="M-60,0 L-30,-120 H30 L60,0" fill="none" stroke="#1b1b1b" stroke-width="10"/><path d="M-60,0 L-30,-120 H30 L60,0" fill="none" stroke="#7a7a7a" stroke-width="6"/>
+    <rect x="-80" y="-230" width="160" height="110" rx="20" fill="#1f56b0" stroke="#1b1b1b" stroke-width="5"/>${[-30,30].map(x=>`<circle cx="${x}" cy="-175" r="36" fill="#333" stroke="#1b1b1b" stroke-width="4"/><circle cx="${x}" cy="-175" r="10" fill="#aaa" stroke="#1b1b1b" stroke-width="2"/>`).join('')}
+    <path d="M-40,-232 L-20,-290 H40 L50,-232" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="4"/>${[[-6,-280],[14,-284],[30,-276],[4,-264],[24,-262]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2"/>`).join('')}
+    <rect x="-46" y="-140" width="92" height="22" rx="4" fill="#ffd21f" stroke="#1b1b1b" stroke-width="3"/><text y="-124" text-anchor="middle" font-family="Impact,sans-serif" font-size="16" fill="#c22">BABE</text></g>`,
+});
+FRONT_PROPS.push('principaldesk');
+;
+/* ===== backgrounds10.js ===== */
+// Season 2 Episode 2 assets: the courtyard at night, the tent, the "campfire", the camp sign. Original designs.
+BG.courtyardnight = BG.courtyard
+  + `<rect width="1280" height="720" fill="#0b1238" opacity=".66"/>
+    <circle cx="150" cy="90" r="120" fill="#dfe8ff" opacity=".12"/><circle cx="150" cy="90" r="46" fill="#f2efe6" stroke="#1b1b1b" stroke-width="3"/>
+    <circle cx="136" cy="80" r="8" fill="#d8d4c8"/><circle cx="162" cy="104" r="6" fill="#d8d4c8"/><circle cx="168" cy="74" r="4" fill="#d8d4c8"/>
+    ${[0,2,5].map(i=>`<rect x="${340+i*130}" y="200" width="90" height="80" fill="#ffe27a" opacity=".55"/>`).join('')}
+    <rect x="740" y="350" width="100" height="10" fill="#ffe27a" opacity=".35"/>`;
+
+Object.assign(PROPS, {
+  tent:`<g class="prop tent"><path d="M-150,0 L0,-210 L150,0 Z" fill="#e8722e" stroke="#1b1b1b" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M0,-210 L60,0 H150 Z" fill="#c8551e" stroke="#1b1b1b" stroke-width="4" stroke-linejoin="round"/>
+    <path d="M0,-210 L-46,0 H46 Z" fill="#3a2a1a" stroke="#1b1b1b" stroke-width="4"/><path d="M0,-210 L-46,0 L-70,0 Z" fill="#f29e4b" stroke="#1b1b1b" stroke-width="3"/>
+    <path d="M0,-210 V-236" stroke="#1b1b1b" stroke-width="4"/><path d="M0,-236 L28,-228 L0,-220 Z" fill="#ffd21f" stroke="#1b1b1b" stroke-width="2"/>
+    <path d="M-150,0 L-190,10 M150,0 L190,10" stroke="#c8b080" stroke-width="2"/><path d="M-190,10 l-6,-12 M190,10 l6,-12" stroke="#8a8f99" stroke-width="4"/>
+    <rect x="70" y="-60" width="46" height="30" rx="3" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5" transform="rotate(8 92 -45)"/><text x="93" y="-40" text-anchor="middle" font-family="Marker Felt,cursive" font-size="10" fill="#1b1b1b" transform="rotate(8 92 -45)">TROOP 7</text></g>`,
+  campfire:`<g class="prop campfire"><ellipse cx="0" cy="0" rx="70" ry="12" fill="#ffb84a" opacity=".25"/>
+    ${[-34,-12,10,32].map((x,i)=>`<circle cx="${x}" cy="-8" r="13" fill="#8a94a4" stroke="#1b1b1b" stroke-width="3"/>`).join('')}
+    <path d="M-44,-14 L40,-30" stroke="#7a4a2a" stroke-width="13" stroke-linecap="round"/><path d="M-40,-30 L44,-14" stroke="#6a3a1c" stroke-width="13" stroke-linecap="round"/>
+    <rect x="-10" y="-46" width="20" height="26" rx="3" fill="#333" stroke="#1b1b1b" stroke-width="2.5"/>
+    <g class="flame"><path d="M-30,-30 Q-36,-80 -8,-110 Q-10,-80 6,-70 Q4,-104 26,-124 Q22,-90 38,-60 Q40,-36 30,-30 Z" fill="#ff8a2a" stroke="#1b1b1b" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M-14,-32 Q-16,-62 2,-80 Q4,-60 18,-50 Q24,-38 16,-32 Z" fill="#ffd21f"/></g>
+    <text x="54" y="-50" font-family="Marker Felt,cursive" font-size="11" fill="#fffaf0" transform="rotate(-6 54 -50)">(it's paper)</text></g>`,
+  campsign:`<g class="prop campsign"><path d="M0,0 V-150" stroke="#7a4a2a" stroke-width="10"/>
+    <path d="M-90,-230 H90 L84,-150 H-86 Z" fill="#c8a06a" stroke="#1b1b1b" stroke-width="4"/><path d="M-80,-214 h40 M30,-168 h44" stroke="#a8804a" stroke-width="3"/>
+    <text x="0" y="-198" text-anchor="middle" font-family="Marker Felt,cursive" font-size="22" fill="#1b1b1b">CAMP COURAGE</text>
+    <text x="0" y="-166" text-anchor="middle" font-family="Marker Felt,cursive" font-size="15" fill="#e8202a">population: 4</text></g>`,
+  outlet:`<g class="prop outlet"><rect x="-22" y="-330" width="44" height="58" rx="5" fill="#e8e8e8" stroke="#1b1b1b" stroke-width="3"/><rect x="-14" y="-318" width="28" height="14" rx="3" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><rect x="-14" y="-298" width="28" height="14" rx="3" fill="#fff" stroke="#1b1b1b" stroke-width="2"/><path d="M-6,-314 v6 M6,-314 v6 M-6,-294 v6 M6,-294 v6" stroke="#1b1b1b" stroke-width="2.5"/></g>`,
+});
+;
+/* ===== backgrounds11.js ===== */
+// Season 2 Episode 4 assets: campaign posters, the ballot box. Original designs.
+const poster=(cls,bg,ink,head,sub,face)=>`<g class="prop ${cls}"><g transform="translate(0,-330) rotate(${cls==='posterx'?-4:cls==='posterl'?3:-2})">
+  <rect x="-70" y="-90" width="140" height="180" fill="${bg}" stroke="#1b1b1b" stroke-width="4"/>
+  <circle cx="-62" cy="-82" r="5" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="2"/><circle cx="62" cy="-82" r="5" fill="#c0c4cc" stroke="#1b1b1b" stroke-width="2"/>
+  ${face}
+  <rect x="-64" y="30" width="128" height="30" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5"/>
+  <text x="0" y="52" text-anchor="middle" font-family="Impact,sans-serif" font-size="22" fill="${ink}">${head}</text>
+  <text x="0" y="80" text-anchor="middle" font-family="Marker Felt,cursive" font-size="13" fill="#1b1b1b">${sub}</text></g></g>`;
+Object.assign(PROPS, {
+  posterf: poster('posterf','#7fb0e8','#1f3f7a','FYON','facts first. always.',
+    `<ellipse cx="0" cy="-22" rx="34" ry="42" fill="#f6d3b3" stroke="#1b1b1b" stroke-width="3"/><circle cx="-12" cy="-26" r="4" fill="#1b1b1b"/><circle cx="12" cy="-26" r="4" fill="#1b1b1b"/><path d="M-10,-4 H10" stroke="#1b1b1b" stroke-width="3"/><path d="M-6,8 L0,22 L6,8 Z" fill="#2d5aa0"/>`),
+  posterl: poster('posterl','#f29e1b','#c0392b','LARS','you deserve MORE',
+    `<circle cx="0" cy="-24" r="36" fill="#f6d3b3" stroke="#1b1b1b" stroke-width="3"/>${[-26,-10,8,24].map(x=>`<circle cx="${x}" cy="-58" r="10" fill="#b08350" stroke="#1b1b1b" stroke-width="2"/>`).join('')}<path d="M-14,-28 l6,-4 M8,-32 l6,4" stroke="#1b1b1b" stroke-width="3"/><path d="M-14,-6 Q2,4 16,-12" stroke="#1b1b1b" stroke-width="3" fill="none"/><text x="44" y="-50" font-family="Impact,sans-serif" font-size="22" fill="#ffd21f" stroke="#1b1b1b" stroke-width="1">€</text>`),
+  posterx: poster('posterx','#ffd21f','#e8202a','MATTHIAS','= PIZZA',
+    `<path d="M0,26 L-40,-60 Q0,-76 40,-60 Z" fill="#ffd27a" stroke="#1b1b1b" stroke-width="3"/><path d="M-40,-60 Q0,-76 40,-60 L34,-48 Q0,-62 -34,-48 Z" fill="#c8864a"/>${[[-14,-36],[10,-30],[0,-10]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#e8202a" stroke="#1b1b1b" stroke-width="2"/>`).join('')}<text x="-50" y="-70" font-family="Marker Felt,cursive" font-size="20" fill="#1f56b0">!!</text>`),
+  ballotbox:`<g class="prop ballotbox"><rect x="-90" y="-110" width="180" height="16" fill="#8a5a34" stroke="#1b1b1b" stroke-width="4"/><path d="M-80,-94 V0 M80,-94 V0" stroke="#5a341c" stroke-width="10"/>
+    <rect x="-56" y="-196" width="112" height="86" rx="4" fill="#1f56b0" stroke="#1b1b1b" stroke-width="4"/><rect x="-28" y="-200" width="56" height="8" rx="3" fill="#1b1b1b"/>
+    <rect x="-38" y="-170" width="76" height="34" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5"/><text y="-147" text-anchor="middle" font-family="Impact,sans-serif" font-size="20" fill="#1f56b0">VOTE</text>
+    <rect x="-6" y="-226" width="34" height="26" fill="#fffef2" stroke="#1b1b1b" stroke-width="2" transform="rotate(10 10 -213)"/><path d="M2,-218 l6,6 l12,-14" stroke="#e8202a" stroke-width="3" fill="none" transform="rotate(10 10 -213)"/></g>`,
+});
+;
+/* ===== backgrounds12.js ===== */
+// Season 2 Episode 5 assets: the parent day banner. Original design.
+Object.assign(PROPS, {
+  parentbanner:`<g class="prop parentbanner"><g transform="translate(0,-560)"><path d="M-300,0 Q0,30 300,0" stroke="#1b1b1b" stroke-width="3" fill="none"/>
+    ${Array.from({length:11},(_,i)=>{ const x=-270+i*54, y=6+Math.sin((i/10)*Math.PI)*16; return `<path d="M${x-22},${y} L${x+22},${y} L${x},${y+40} Z" fill="${['#e8202a','#ffd21f','#1f56b0','#1aa39a'][i%4]}" stroke="#1b1b1b" stroke-width="2.5"/>`; }).join('')}
+    <rect x="-210" y="52" width="420" height="58" rx="8" fill="#fffaf0" stroke="#1b1b1b" stroke-width="4"/>
+    <text y="93" text-anchor="middle" font-family="Impact,sans-serif" font-size="34" fill="#e8202a">WELCOME, PARENTS!</text></g></g>`,
+});
+;
+/* ===== backgrounds13.js ===== */
+// Season 2 Episode 6 assets: Ramp Riot contest banner and flyer, judges' table. Original designs.
+Object.assign(PROPS, {
+  riotposter: poster('riotposter','#1b1b1b','#ff4fa0','RAMP RIOT','sat. • feat. LINA',
+    `<g transform="rotate(-18)"><rect x="-44" y="-30" width="88" height="14" rx="7" fill="#7b2fa8" stroke="#fff" stroke-width="2.5"/><circle cx="-30" cy="-8" r="6" fill="#fffbe0"/><circle cx="30" cy="-8" r="6" fill="#fffbe0"/></g><path d="M-40,-62 l12,10 M40,-62 l-12,10 M0,-74 v14" stroke="#ffd21f" stroke-width="4" stroke-linecap="round"/>`),
+  rampriot:`<g class="prop rampriot"><g transform="translate(0,-610)"><path d="M-330,0 V40 M330,0 V40" stroke="#1b1b1b" stroke-width="5"/>
+    <rect x="-330" y="10" width="660" height="70" rx="6" fill="#1b1b1b" stroke="#ff4fa0" stroke-width="5"/>
+    <text y="62" text-anchor="middle" font-family="Impact,sans-serif" font-size="46" fill="#ffd21f" stroke="#ff4fa0" stroke-width="2" paint-order="stroke">RAMP RIOT</text>
+    ${[-290,290].map(x=>`<path d="M${x-14},34 l14,-16 l14,16 l-14,30 Z" fill="#ff4fa0" stroke="#fff" stroke-width="2"/>`).join('')}</g></g>`,
+  judges:`<g class="prop judges"><rect x="-130" y="-96" width="260" height="20" rx="4" fill="#fffaf0" stroke="#1b1b1b" stroke-width="4"/><path d="M-120,-76 V0 M120,-76 V0" stroke="#8a8f99" stroke-width="8"/>
+    <rect x="-126" y="-76" width="252" height="44" fill="#1f56b0" stroke="#1b1b1b" stroke-width="3"/><text y="-46" text-anchor="middle" font-family="Impact,sans-serif" font-size="24" fill="#fff">JUDGES</text>
+    ${[-80,0,80].map((x,i)=>`<rect x="${x-20}" y="-134" width="40" height="34" rx="3" fill="#fffaf0" stroke="#1b1b1b" stroke-width="2.5"/><text x="${x}" y="-108" text-anchor="middle" font-family="Impact,sans-serif" font-size="22" fill="#1b1b1b">${['7','8','?'][i]}</text>`).join('')}</g>`,
+});
+FRONT_PROPS.push('judges');
 ;
 /* ===== script1.js ===== */
 // THE SICHEN LI SHOW — S1E1 "Talent Night"  (part 1)
@@ -3393,6 +3621,1446 @@ EPISODE8.push({
 
 EPISODE8.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','End of Season 1'],['TITLE','Sichen got a line. (Finally.)']] });
 ;
+/* ===== script_s2e1_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 1 "Principal Nathan" (part 1)
+// A-plot: Nathan wins Principal for a Day, with Fyon as Chief of Staff and Lars as Press Secretary.
+// B-plot: by tradition Mr. Hare spends the day as a student, sitting next to Thomas, taught by Anna.
+// new: bg hareoffice | props bigchair, principaldesk, pitcher | wear beanie, principalsash | music chief
+const EPISODE9 = [];
+
+EPISODE9.push({
+  title:'Cold Open', bg:'cafeteria', zoom:0.86,
+  cast:[['N',240],['F',380],['L',520],['T',1000,1]],
+  lines:[
+    ['', "The first day back. The cafeteria. The Wombat Charity Raffle.", 'sfx:bell', 'ALL:n'],
+    ['K', "Welcome back, Wombats. This year's raffle raised four hundred euros for new library chairs.", 'enter:K:760', 'K:n'],
+    ['K', "And now, the grand prize. One lucky student will be... Principal for a Day.", 'sfx:drumroll', 'N:o,F:o,L:o,T:o'],
+    ['L', "I bought sixty tickets. Statistically, I already won.", '', 'L:s'],
+    ['F', "You bought sixty tickets with the money you made selling seats to MY quiz.", '', 'F:a,L:s'],
+    ['', "Mr. Hare reaches into his hat.", 'obj:tophat:K|sfx:rustle', 'K:n'],
+    ['K', "The winning ticket is... number seven.", '', 'K:n'],
+    ['N', "SEVEN! That's my lucky number! Like the seventh-inning stretch!", 'jump:N|confetti', 'N:h,F:o,L:a'],
+    ['L', "I had six AND eight.", '', 'L:a'],
+    ['K', "Congratulations, Nathan. Tomorrow, the school is yours. Within reason.", '', 'K:n,N:h'],
+    ['N', "What's reason?", '', 'N:c'],
+    ['K', "...And as tradition demands, I will spend the day as a student.", '', 'K:sad'],
+    ['T', "He can sit with ME!", 'jump:T', 'T:h,K:o'],
+    ['K', "...Wonderful.", 'rim', 'K:sad'],
+    ['F', "Nathan. You do understand this is a huge responsibility.", '', 'F:s'],
+    ['N', "Fyon, I was BORN for this. Well, I was born for baseball. But this is close.", '', 'N:h,F:sad'],
+  ]
+});
+
+EPISODE9.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 1: "Principal Nathan"']] });
+
+EPISODE9.push({
+  wear:[['N','principalsash']],
+  title:'Day One', bg:'hareoffice',
+  cast:[['F',300],['N',640],['L',980,1]],
+  props:[['bigchair',640],['principaldesk',640]],
+  lines:[
+    ['', "The next morning. 7:59 AM. The principal's office.", 'sfx:tick', 'N:h,F:n,L:s'],
+    ['', "Nathan spins in the big chair. He has been spinning for eleven minutes.", 'spin:N|sfx:spin', 'N:h'],
+    ['F', "Nathan. As your Chief of Staff, I've made a schedule. Budget review at ten. Safety inspection at eleven.", 'hold:F:clipboard', 'F:s'],
+    ['N', "Cool. Cancel those. What does this button do?", '', 'N:c'],
+    ['F', "That's the PA system. Do NOT touch...", '', 'F:o'],
+    ['', "Nathan touches it.", 'sfx:chime', 'F:o,N:h'],
+    ['N', "GOOD MORNING, WOMBATS! This is PRINCIPAL NATHAN!", 'shake', 'N:h'],
+    ['L', "And I'm Lars, Press Secretary. The principal will now read his decrees. No questions.", '', 'L:s'],
+    ['N', "Decree number one: lunch is now three hours long.", 'sfx:cheer', 'N:h,F:o'],
+    ['N', "Decree number two: baseball is now part of every class. Including math. ESPECIALLY math.", 'sfx:cheer', 'N:h'],
+    ['F', "How do you put baseball in math?", '', 'F:c'],
+    ['N', "Batting averages, Fyon. It's been math this whole time.", '', 'N:s,F:o'],
+    ['F', "...That is technically correct. I hate it.", '', 'F:sad'],
+    ['N', "Decree number three: homework is now called home-RUN work.", 'rim', 'N:h'],
+    ['F', "And what changes?", '', 'F:c'],
+    ['N', "The name.", '', 'N:s'],
+    ['L', "Brilliant. The polls are through the roof.", '', 'L:h'],
+    ['F', "There are no polls, Lars.", '', 'F:a'],
+    ['L', "There are now. I made one. You're at minus four percent.", '', 'L:s,F:a'],
+    ['N', "Decree number four...", '', 'N:s'],
+    ['F', "Nathan, please. No more decrees.", '', 'F:o'],
+    ['N', "...the vice principal is now Fyon.", 'sfx:sparkle', 'N:h,F:o'],
+    ['F', "...Oh. Well. I accept.", '', 'F:h,L:s'],
+  ]
+});
+
+EPISODE9.push({
+  wear:[['K','beanie']],
+  title:'The New Kid', bg:'classroom',
+  cast:[['T',360],['K',580],['Q',960,1]],
+  props:[['schooldesk',360],['schooldesk2',590]],
+  lines:[
+    ['', "Meanwhile. Room 2B. There is a new student.", '', 'K:sad,T:h,Q:s'],
+    ['', "Mr. Hare sits down in a propeller beanie. Thomas lent it to him. Thomas insisted.", 'sfx:boing', 'K:sad,T:h'],
+    ['T', "That's your desk! That's my desk! We're desk neighbors!", '', 'T:h'],
+    ['K', "Thank you, Thomas. Who is teaching today?", '', 'K:n'],
+    ['Q', "I am.", '', 'Q:s,K:o'],
+    ['K', "Anna? You're a student.", '', 'K:c'],
+    ['Q', "The substitute called in sick. The principal approved it.", '', 'Q:s'],
+    ['K', "I am the principal.", '', 'K:a'],
+    ['Q', "Not today. Principal Nathan said, and I quote, “sure, whatever.”", '', 'Q:s,K:sad'],
+    ['Q', "Attendance. Mr. Hare?", '', 'Q:n'],
+    ['K', "Here.", '', 'K:n'],
+    ['Q', "It's “present.” “Here” is a location.", 'sfx:wrong', 'Q:s,K:a'],
+    ['K', "...Present.", '', 'K:sad'],
+    ['Q', "Today's lesson: batting averages. By order of the principal.", '', 'Q:sad'],
+    ['T', "(whispering) Mr. Hare, do you want to share my snacks?", '', 'T:h'],
+    ['K', "(whispering) Thomas, eating in class is against the school rules.", '', 'K:n'],
+    ['T', "(whispering) Who made the rules?", '', 'T:c'],
+    ['K', "(whispering) ...I did.", '', 'K:sad'],
+    ['T', "(whispering) Are they good rules?", '', 'T:c'],
+    ['', "Mr. Hare thinks about this for a very long time.", 'sfx:tick', 'K:c'],
+    ['K', "May I please go to the bathroom?", '', 'K:n'],
+    ['Q', "No. And it IS “may I,” so well done. Still no.", 'rim', 'Q:s,K:sad'],
+  ]
+});
+
+EPISODE9.push({
+  wear:[['N','principalsash']],
+  title:'Decree Number Five', bg:'hallway',
+  cast:[['N',600],['L',780,1]],
+  lines:[
+    ['', "Third period. The east hallway. It is now a baseball field.", 'sfx:cheer', 'N:h,L:s'],
+    ['', "Baseballs rain down from the second floor.", 'rain:baseball:10|sfx:whoosh', 'N:h,L:o'],
+    ['C', "Nathan. Can you even DO this? I challenge your authority.", 'enter:C:300', 'C:a'],
+    ['N', "Chemmy, I'm the principal. You can't challenge the principal.", '', 'N:s'],
+    ['C', "I challenge that I can't challenge the principal.", '', 'C:s,N:c'],
+    ['L', "Hall passes! Get your hall passes! Two euros! Principal-approved!", 'hold:L:cards', 'L:h'],
+    ['N', "Lars, hall passes are free.", '', 'N:c'],
+    ['L', "Not anymore. Decree number five.", '', 'L:s'],
+    ['N', "I didn't make a decree number five.", '', 'N:c'],
+    ['L', "You did. You just don't remember. Sign here.", 'note:DECREE #5: Lars is in charge of all money • Lars is always right • signed: ____________', 'L:s,N:c'],
+    ['', "Nathan signs it without reading it.", 'sfx:rustle', 'N:h,C:o'],
+    ['C', "You didn't even READ it!", '', 'C:a'],
+    ['N', "Chemmy, a principal trusts his team.", '', 'N:s,L:s'],
+    ['D', "WHO put baseball in MATH?! I got hit by a curveball during FRACTIONS!", 'enter:D:1120', 'D:a,N:o'],
+    ['N', "It's educational, Daniel. That curveball had a lot of angles.", '', 'N:s,D:a'],
+    ['D', "That's GEOMETRY!", 'shake', 'D:a'],
+    ['S', "Principal Nathan! Can I do the afternoon announcements? I have a whole bit ready.", 'enter:S:120', 'S:h'],
+    ['N', "Not now, Sichen. I'm governing.", 'sfx:wahwah', 'N:s,S:sad'],
+    ['S', "Even YOU?!", 'exit:S', 'S:a'],
+  ]
+});
+;
+/* ===== script_s2e1_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 1 "Principal Nathan" (part 2)
+
+EPISODE9.push({
+  wear:[['K','beanie']],
+  title:'Lunch, Hour Two', bg:'cafeteria',
+  cast:[['K',380],['R',900,1],['M',1060,1]],
+  lines:[
+    ['', "Lunch. Hour two of three. Mr. Hare carries a tray. Nobody makes room for him.", '', 'K:sad,R:n,M:n'],
+    ['K', "Excuse me. Is this seat taken?", 'move:K:760', 'K:n'],
+    ['R', "Sorry, bro. Saving it.", '', 'R:n'],
+    ['K', "For whom?", '', 'K:c'],
+    ['R', "For not you, bro.", 'rim', 'R:s,K:sad'],
+    ['T', "Mr. Hare! Over here! There's always room at my table. Because nobody else sits here.", 'enter:T:240', 'T:h'],
+    ['', "Mr. Hare walks over and sits down next to Thomas.", 'move:K:400', 'K:n'],
+    ['K', "Thomas. Does this happen every day?", '', 'K:c'],
+    ['T', "Every day! But it's fine. If they don't make room, I just sit anyway. Like a backpack.", '', 'T:h'],
+    ['K', "...A backpack.", '', 'K:c'],
+    ['T', "Nobody invites a backpack. It just comes along. And then it's there. And it's useful.", '', 'T:h'],
+    ['', "Mr. Hare looks at the mystery casserole. Then at Thomas.", 'sfx:noir', 'K:sad'],
+    ['K', "That is the wisest thing anyone has said to me in thirty years of education.", '', 'K:sad,T:o'],
+    ['T', "Really?! Can I put that on my wall?", '', 'T:h'],
+    ['K', "You may.", 'hearts:T', 'K:h,T:h'],
+    ['', "Mr. Hare takes a bite of the casserole.", 'sfx:crunch', 'K:o'],
+    ['K', "This is AWFUL. Who approved this menu?!", 'shake', 'K:a'],
+    ['T', "You did!", '', 'T:h'],
+    ['K', "...I am going to change a lot of things tomorrow.", 'rim', 'K:sad'],
+  ]
+});
+
+EPISODE9.push({
+  wear:[['N','principalsash']],
+  title:'The Budget', bg:'hareoffice',
+  cast:[['F',330],['N',640],['L',920,1]],
+  props:[['bigchair',640],['principaldesk',640]],
+  lines:[
+    ['', "1:30 PM. The principal's office. Fyon is holding a very long receipt.", 'hold:F:clipboard', 'F:o,N:h'],
+    ['F', "Nathan. Where is the school budget?", '', 'F:a'],
+    ['N', "Spent it.", '', 'N:h'],
+    ['F', "On WHAT?", 'shake', 'F:o'],
+    ['N', "Something every school needs.", '', 'N:s'],
+    ['', "Lars pulls a sheet off something enormous. It is a professional pitching machine.", 'prop:pitcher:1130|sfx:sparkle', 'F:o,N:h,L:s'],
+    ['N', "Her name is Babe. She throws ninety miles an hour.", '', 'N:h'],
+    ['F', "That was the money for new LIBRARY CHAIRS!", 'shake', 'F:a'],
+    ['N', "Fyon, kids don't need chairs. They need to stand up. For the seventh-inning stretch.", '', 'N:s'],
+    ['L', "The polls love Babe, by the way. Ninety-eight percent.", '', 'L:s'],
+    ['F', "STOP MAKING UP POLLS!", 'shake', 'F:a'],
+    ['A', "Which one of you is the principal?", 'enter:A:150|sfx:noir', 'A:a,F:o,N:o,L:o'],
+    ['N', "(pointing at Fyon) Him.", '', 'N:o,F:o'],
+    ['F', "NATHAN!", '', 'F:a'],
+    ['A', "My son came home with “home-run work.” It says: “Hit a home run.” Josh does not own a bat. Josh is not ALLOWED a bat.", '', 'A:a'],
+    ['N', "Ma'am, every kid deserves a bat. It's in the Constitution.", '', 'N:s,A:a'],
+    ['F', "It is NOT in the Constitution.", '', 'F:a'],
+    ['A', "I want to see the REAL principal. Three o'clock. In front of the whole school.", 'exit:A', 'A:a'],
+    ['', "Silence. Babe makes a small humming noise.", 'sfx:cricket', 'N:sad,F:sad,L:n'],
+    ['N', "...Fyon. I think I struck out.", '', 'N:sad'],
+    ['F', "Then we fix it. Emergency assembly. Two-thirty.", '', 'F:s,N:o'],
+    ['L', "I'll sell tickets.", 'rim', 'L:s,F:a'],
+  ]
+});
+
+EPISODE9.push({
+  wear:[['N','principalsash'],['K','beanie']],
+  title:'Emergency Assembly', bg:'gym', zoom:0.9,
+  cast:[['K',150],['T',270],['F',470],['N',640],['L',810,1],['A',1180,1]],
+  props:[['mic',640]],
+  lines:[
+    ['', "2:30 PM. The gym. An emergency assembly. The whole school is in the bleachers.", 'sfx:applause', 'N:sad,F:n,L:n,K:n,T:h,A:a'],
+    ['N', "Wombats. As your principal... I made some mistakes.", '', 'N:sad'],
+    ['N', "I spent the library money on a pitching machine named Babe.", 'sfx:gasp', 'N:sad,F:sad'],
+    ['L', "(whispering) Don't mention the hall passes.", '', 'L:o'],
+    ['N', "And Lars has been selling hall passes.", 'sfx:gasp', 'N:sad,L:a'],
+    ['L', "NATHAN!", 'shake', 'L:a'],
+    ['A', "Where is the REAL principal?", '', 'A:a,N:o'],
+    ['', "Mr. Hare stands up. He is still wearing the propeller beanie.", 'sfx:boing', 'K:n,N:o,A:o'],
+    ['K', "I'm here. And I would like to say something. As a student.", '', 'K:n'],
+    ['K', "Today I was corrected by Anna, ignored at lunch, and served a casserole that should be illegal.", '', 'K:sad'],
+    ['K', "And the only person who made room for me... was Thomas.", '', 'K:n,T:o'],
+    ['T', "Me?!", 'jump:T', 'T:o'],
+    ['K', "So, Principal Nathan. I believe you have time for one more decree.", '', 'K:n,N:o'],
+    ['N', "...Decree number six. Thomas gets a seat at every table. Forever.", 'sfx:cheer|hearts:T', 'N:h,T:h,K:h'],
+    ['F', "That... is actually a good decree.", '', 'F:o'],
+    ['N', "And Babe goes to the library. She can throw books onto the high shelves.", '', 'N:h'],
+    ['F', "...That is somehow ALSO a good decree.", '', 'F:c'],
+    ['A', "And the home-run work?", '', 'A:a'],
+    ['N', "Cancelled. Josh can do regular homework. Without a bat.", '', 'N:n,A:s'],
+    ['A', "...Acceptable.", '', 'A:s'],
+    ['S', "Principal Nathan! The afternoon announcements! PLEASE!", 'enter:S:980', 'S:h'],
+    ['N', "...Okay, Sichen. The mic is yours.", 'sfx:sparkle', 'N:h,S:o'],
+    ['S', "Okay! So I walk into the zoo, right...", '', 'S:h'],
+    ['', "BRRRRRING.", 'sfx:bigbell|shake', 'S:o,N:o,F:o,L:o,T:o,A:o'],
+    ['K', "Three o'clock. And that is the end of Principal for a Day.", 'unwear:principalsash:N|wear:principalsash:K', 'K:h,N:sad'],
+    ['S', "...Every. Single. Time.", 'rim', 'S:sad,N:l,L:l,T:l'],
+  ]
+});
+
+EPISODE9.push({
+  wear:[['K','beanie'],['K','principalsash']],
+  title:'The Real Principal', bg:'hareoffice',
+  cast:[['K',640]],
+  props:[['bigchair',640],['principaldesk',640],['pitcher',1130]],
+  lines:[
+    ['', "4:00 PM. The principal's office. Mr. Hare is back. The beanie is still on.", 'sfx:tick', 'K:n'],
+    ['K', "New rules.", 'note:MEMO FROM MR. HARE: cancel the casserole • more seats at lunch • Thomas sits anywhere • the beanie stays', 'K:s'],
+    ['T', "Mr. Hare? Are we still desk neighbors?", 'enter:T:1000', 'T:h'],
+    ['K', "...Every Thursday, Thomas. Bring snacks.", '', 'K:h,T:h'],
+    ['T', "YES!", 'jump:T|confetti', 'T:h'],
+    ['', "Thomas leaves. Mr. Hare spins once in the big chair. Just once.", 'exit:T|spin:K|sfx:spin', 'K:h'],
+    ['', "Then he spins again.", 'spin:K|sfx:spin', 'K:l'],
+  ]
+});
+
+EPISODE9.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Season 2 continues. Sichen is still waiting.']] });
+;
+/* ===== script_s2e2_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 2 "Camp Courage" (part 1)
+// A-plot: Troop 7 (Josh, Nathan, Milo, Matthias) must survive 24 hours "in the wild" for a badge. The wild is the school courtyard.
+// B-plot: Giancarlo arrives and starts a business war with Lars over the only customers with no shops: the scouts.
+// C-plot: Ruben's console dies and he sees the real world for the first time. Farah tells him how it is.
+// new: X Matthias, Y Giancarlo, H Farah, V Ruben | bg courtyardnight | props tent, campfire, campsign, outlet | wear neckerchief, scouthat, twigs, survivalbadge, bigbadge | music camp, hustle
+const EPISODE10 = [];
+
+EPISODE10.push({
+  wear:[['J','neckerchief'],['N','neckerchief'],['M','neckerchief'],['X','scouthat']],
+  title:'Cold Open', bg:'courtyard', zoom:0.92,
+  cast:[['N',300],['J',470],['M',640],['X',820,1]],
+  lines:[
+    ['', "Friday. 3:15 PM. The school courtyard. Scout Troop 7 is waiting for a bus.", 'sfx:tick', 'N:n,J:n,M:n,X:h'],
+    ['X', "Is it here yet? Is it here yet? Is it here yet?", 'jump:X', 'X:h'],
+    ['J', "Matthias, you asked that four seconds ago.", '', 'J:c,X:h'],
+    ['X', "And is it here YET?", '', 'X:h,J:sad'],
+    ['K', "Troop 7. I have bad news. The bus to the forest has broken down.", 'enter:K:1120|hold:K:clipboard', 'K:sad,N:o,J:o,M:o,X:o'],
+    ['X', "NOOOOO!", 'shake', 'X:sad'],
+    ['N', "So no Wilderness Survival badge?", '', 'N:sad'],
+    ['K', "The handbook says: twenty-four hours, outdoors, in the wild, with no shops.", '', 'K:n'],
+    ['K', "...It does not say WHICH wild.", '', 'K:s,J:c'],
+    ['', "Everyone looks around the courtyard. It is six meters by eight. There is one tree.", 'sfx:wind', 'N:c,J:c,M:c,X:c'],
+    ['M', "Mr. Hare. Are you saying the courtyard counts?", '', 'M:c'],
+    ['K', "It is outdoors. It has a tree. And I am not driving to a forest on a Friday.", 'exit:K', 'K:n'],
+    ['J', "...We'll take it.", '', 'J:s'],
+    ['X', "Wait. We're going INTO THE WILD? Tonight? I've never been this far from home.", '', 'X:o'],
+    ['J', "Matthias. Your house is across the street. I can see your mom waving.", '', 'J:sad,X:o'],
+    ['', "Across the street, Matthias's mom waves and honks.", 'sfx:horn', 'X:sad'],
+    ['X', "Goodbye, Mom! If I don't come back, give my room to the dog!", '', 'X:sad'],
+    ['M', "...You don't have a dog.", '', 'M:c'],
+    ['X', "Then GET one! And give him my room!", 'rim', 'X:a,M:sad'],
+  ]
+});
+
+EPISODE10.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 2: "Camp Courage"']] });
+
+EPISODE10.push({
+  wear:[['J','neckerchief'],['N','neckerchief'],['M','neckerchief'],['X','scouthat']],
+  title:'Base Camp', bg:'courtyard', zoom:0.92,
+  cast:[['X',260],['N',440],['J',620],['M',800,1]],
+  props:[['campsign',1180]],
+  lines:[
+    ['', "4:00 PM. Base camp. Josh unpacks the gear.", 'hold:J:map|sfx:rustle', 'J:s'],
+    ['J', "Okay, Troop 7. Jobs. Nathan, you're on food. Milo, morale. Matthias, the tent.", '', 'J:s'],
+    ['N', "Food. Got it. I'll hunt.", 'obj:baseball:N', 'N:s'],
+    ['J', "Hunt WHAT?", '', 'J:c'],
+    ['N', "Whatever comes out of those bushes.", '', 'N:s'],
+    ['', "A pigeon walks out of the bushes. It looks Nathan right in the eye.", '', 'N:o'],
+    ['N', "...I can't do it, Josh. He has a family.", '', 'N:sad,J:sad'],
+    ['M', "Morale update. I wrote us a camp song. It's called “Courtyard of Doom.” It's very slow.", '', 'M:n'],
+    ['J', "We don't need a doom song, Milo. We need a tent.", '', 'J:a,M:sad'],
+    ['', "Matthias opens the tent bag. Two hundred pieces fall out.", 'sfx:rattle', 'X:o'],
+    ['X', "The instructions say “Step one: put up the tent.” THAT'S THE WHOLE THING I'M TRYING TO DO!", 'shake', 'X:a'],
+    ['', "Twenty minutes later.", 'sfx:tick', 'X:c'],
+    ['', "The tent stands up.", 'prop:tent:1000|sfx:sparkle', 'X:o'],
+    ['X', "I DID IT! I am a man of the wild!", 'jump:X|confetti', 'X:h,J:o'],
+    ['', "The tent falls down.", 'unprop:tent|sfx:crash', 'X:o,J:sad,N:o,M:n'],
+    ['X', "...The wild took it.", '', 'X:sad'],
+    ['H', "What are you guys doing?", 'enter:H:1080', 'H:n'],
+    ['J', "Surviving. For a badge.", '', 'J:s'],
+    ['H', "You're forty meters from the cafeteria. I can smell the pizza from here.", '', 'H:n,J:sad'],
+    ['X', "Josh! A local! Nobody make any sudden moves.", '', 'X:o,H:c'],
+    ['H', "Matthias. I live two doors down from you.", '', 'H:n'],
+    ['X', "We... come... in... peace.", '', 'X:o'],
+    ['H', "...I'm going home. It has a roof.", 'exit:H', 'H:n'],
+    ['J', "Give me that.", '', 'J:a'],
+    ['', "Josh puts up the tent in forty seconds.", 'prop:tent:1000|sfx:sparkle', 'J:s,X:o'],
+    ['X', "...The wild likes you better.", 'rim', 'X:sad,J:s'],
+  ]
+});
+
+EPISODE10.push({
+  title:'The Supplier', bg:'hallway', music:'hustle',
+  cast:[['L',420]],
+  lines:[
+    ['', "Meanwhile. The east hallway. Lars is counting his hall-pass money.", 'hold:L:cards|sfx:cash', 'L:s'],
+    ['L', "Seventy euros. Not bad for a week of honest work.", '', 'L:s'],
+    ['Y', "Honest? You sold a hall pass to the hall monitor.", 'enter:Y:960', 'Y:s,L:o'],
+    ['L', "...Who are you?", '', 'L:c'],
+    ['Y', "Giancarlo. I deal in anything.", 'hold:Y:jacket|sfx:sparkle', 'Y:s'],
+    ['', "Giancarlo opens his jacket. Inside: gum, batteries, chargers, a goldfish, and somebody's homework.", '', 'L:o,Y:s'],
+    ['L', "Is that a GOLDFISH?", '', 'L:o'],
+    ['Y', "That's Tony. Tony is not for sale. Everything else is.", '', 'Y:s'],
+    ['L', "This is MY school. I'm the businessman here.", '', 'L:a'],
+    ['Y', "Lars. You sell hall passes. Last week I sold the lunch lady her own ladle.", '', 'Y:s,L:o'],
+    ['L', "...How?", '', 'L:o'],
+    ['Y', "She was very happy with it.", 'hold:Y', 'Y:s'],
+    ['Y', "Here's the thing. Four scouts are camping in the courtyard. Twenty-four hours. No shops allowed.", '', 'Y:n'],
+    ['L', "So?", '', 'L:c'],
+    ['Y', "So, Lars. I'm about to become the only shop.", '', 'Y:s,L:a'],
+    ['L', "Not if I get there first.", 'exit:L', 'L:a'],
+    ['Y', "May the best criminal win.", '', 'Y:s'],
+    ['L', "(from down the hall) I'm a BUSINESSMAN!", '', 'L:a'],
+    ['Y', "That's what I said.", 'rim', 'Y:s'],
+  ]
+});
+
+EPISODE10.push({
+  title:'One Percent', bg:'cafeteria',
+  cast:[['V',520],['H',820,1]],
+  lines:[
+    ['', "Meanwhile. The cafeteria. Ruben has been playing the same game since Tuesday.", 'sfx:beep', 'V:n,H:n'],
+    ['H', "Ruben. School finished an hour ago. Everyone went home.", '', 'H:n'],
+    ['V', "Can't talk. Final boss.", '', 'V:n'],
+    ['H', "You said that on Tuesday.", '', 'H:n'],
+    ['V', "It's a really long boss.", '', 'V:s'],
+    ['', "A tiny beep. The battery is at one percent.", 'sfx:beep', 'V:o'],
+    ['V', "No. No no no. Farah. Do you have a charger?", '', 'V:o'],
+    ['H', "No. Nobody has chargers. Except Giancarlo. Giancarlo has everything.", '', 'H:n'],
+    ['', "The screen goes black.", 'hold:V:dead|sfx:unplug', 'V:o'],
+    ['V', "...It's gone.", '', 'V:sad'],
+    ['', "Ruben looks up. For the first time in about three years.", 'sfx:shimmer', 'V:o,H:n'],
+    ['V', "Whoa. When did the cafeteria get WINDOWS?", '', 'V:o'],
+    ['H', "It always had windows.", '', 'H:n'],
+    ['V', "Farah? When did you get so TALL?", '', 'V:o'],
+    ['H', "Ruben. We've been in the same class since we were six.", '', 'H:sad'],
+    ['V', "It's so bright. Everything is so... real.", '', 'V:o'],
+    ['H', "Yeah. That's the main problem with it.", '', 'H:n'],
+    ['V', "I need a charger. I need it NOW.", 'exit:V', 'V:a'],
+    ['H', "...I'm going to regret following him.", 'exit:H', 'H:sad'],
+  ]
+});
+
+EPISODE10.push({
+  wear:[['J','neckerchief'],['N','neckerchief'],['M','neckerchief'],['X','scouthat']],
+  title:'Rations', bg:'courtyard', zoom:0.9,
+  cast:[['X',300],['N',460],['J',620],['M',780,1]],
+  props:[['tent',1000],['campsign',1180]],
+  lines:[
+    ['', "6:30 PM. Camp Courage. The troop has not eaten in three hours.", 'sfx:wind', 'X:sad,N:sad,J:n,M:sad'],
+    ['N', "I'm so hungry I could eat a baseball.", '', 'N:sad'],
+    ['X', "I found food!", 'jump:X', 'X:h'],
+    ['', "Matthias eats a leaf.", '', 'X:n,J:o'],
+    ['X', "...It tastes like a leaf.", '', 'X:sad'],
+    ['J', "Rule seven. No shops. We have to find our food in the wild.", '', 'J:s'],
+    ['Y', "Psst.", 'enter:Y:1130', 'Y:s,J:o,N:o'],
+    ['', "A boy in a very big jacket steps out from behind the bike rack.", 'sfx:noir', 'Y:s'],
+    ['Y', "Gentlemen. You look hungry. Granola bar? Five euros.", '', 'Y:s'],
+    ['J', "We can't buy anything. It's against the rules.", '', 'J:a'],
+    ['Y', "Who said buy? I put it in this bush. Then you find it. In the wild.", '', 'Y:s'],
+    ['M', "...That's technically foraging.", '', 'M:c'],
+    ['L', "SIX granola bars! Four euros! And I'll hide them in a NICER bush!", 'enter:L:120', 'L:a,Y:a'],
+    ['Y', "Three euros.", '', 'Y:a'],
+    ['L', "Two euros!", '', 'L:a'],
+    ['Y', "One euro!", '', 'Y:a'],
+    ['L', "FREE!", 'shake', 'L:a'],
+    ['Y', "I'll PAY you five euros to take mine!", '', 'Y:a,J:o'],
+    ['L', "SEVEN!", 'shake', 'L:a'],
+    ['', "A price war breaks out.", 'sfx:cash', 'L:a,Y:a,J:o,X:o'],
+    ['J', "...Guys. I think we're making money.", '', 'J:o'],
+    ['', "Ten minutes later, Troop 7 has forty granola bars, twenty-three euros, and a goldfish.", 'rain:granola:14|sfx:cash', 'J:h,X:h,N:h,M:h,L:sad,Y:sad'],
+    ['X', "The wild is SO generous!", 'confetti', 'X:h'],
+    ['Y', "Lars. I think we just lost a price war.", '', 'Y:sad'],
+    ['L', "To four BOY SCOUTS.", 'rim', 'L:sad,Y:sad'],
+  ]
+});
+;
+/* ===== script_s2e2_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 2 "Camp Courage" (part 2)
+
+EPISODE10.push({
+  wear:[['J','neckerchief'],['N','neckerchief'],['M','neckerchief'],['X','scouthat']],
+  title:'Night Falls', bg:'courtyardnight', zoom:0.9,
+  cast:[['M',330],['X',480],['N',800],['J',950,1]],
+  props:[['tent',1060],['outlet',1180]],
+  lines:[
+    ['', "9:00 PM. Night falls on Camp Courage.", 'sfx:cricket', 'M:n,X:o,N:n,J:n'],
+    ['', "There is a campfire. Technically it's a flashlight with orange paper on it. Real fire is against school rules.", 'prop:campfire:640|sfx:whoosh', 'X:h'],
+    ['N', "Marshmallow time!", 'hold:N:marshmallow', 'N:h'],
+    ['X', "Does the fire get hot?", '', 'X:c'],
+    ['J', "No.", '', 'J:n'],
+    ['X', "Then how do we cook the marshmallows?", '', 'X:c'],
+    ['J', "...We just eat them, Matthias.", '', 'J:sad'],
+    ['X', "RAW?! Like ANIMALS?!", 'rim', 'X:o,J:sad'],
+    ['M', "Okay. Ghost story.", 'hold:M:flashlight|sfx:snap', 'M:n'],
+    ['M', "Long ago, a boy was left alone in this courtyard. His screen died. And he was never... the same... again.", '', 'M:s,X:o'],
+    ['X', "(whispering) What happened to him?", '', 'X:o'],
+    ['M', "Nobody knows. But on dark nights... you can still hear him.", '', 'M:s,X:o'],
+    ['', "Something rustles behind the tree.", 'sfx:rustle', 'X:o,N:o,J:o,M:o'],
+    ['V', "...Charger...", 'enter:V:130|wear:twigs:V', 'V:sad,X:o'],
+    ['X', "WILD MAN!", 'jump:X|shake', 'X:o'],
+    ['V', "...Need... charger...", '', 'V:sad'],
+    ['X', "Stay calm! I read about this! You have to make yourself look BIG!", 'jump:X', 'X:a'],
+    ['J', "Matthias. That's Ruben. He's in our class.", '', 'J:sad'],
+    ['X', "He's been LIVING out here! Look at his hair! There's a whole TREE in it!", '', 'X:o,V:c'],
+    ['V', "I came through the hedge. Is that... a power outlet?", '', 'V:o'],
+    ['', "Ruben plugs in his console.", 'move:V:1100|sfx:plug|hold:V', 'V:h'],
+    ['V', "It's charging. It's CHARGING!", 'confetti', 'V:h'],
+    ['X', "The wild man has powers! He can talk to MACHINES!", '', 'X:o'],
+    ['H', "He's not a wild man, Matthias. He's just Ruben without a screen.", 'enter:H:200', 'H:n,X:c'],
+    ['X', "Is there a difference?", '', 'X:c'],
+    ['H', "...Honestly? Not really.", 'rim', 'H:n,V:n'],
+  ]
+});
+
+EPISODE10.push({
+  title:'The Merger', bg:'cafeteria', music:'hustle',
+  cast:[['L',460],['Y',760,1]],
+  lines:[
+    ['', "10:30 PM. The empty cafeteria. Two businessmen sit in silence.", 'sfx:cricket', 'L:sad,Y:sad'],
+    ['L', "I'm down sixty-two euros.", '', 'L:sad'],
+    ['Y', "I'm down sixty-three. And Tony.", '', 'Y:sad'],
+    ['L', "The goldfish?", '', 'L:c'],
+    ['Y', "Lost him in the price war. He lives with Matthias now. I hope he's happy.", '', 'Y:sad'],
+    ['L', "We can't keep fighting, Giancarlo. We'll destroy each other.", '', 'L:n'],
+    ['Y', "So we don't fight. We... combine.", '', 'Y:s,L:o'],
+    ['L', "A merger.", 'sfx:sparkle', 'L:s,Y:s'],
+    ['Y', "Partners.", 'note:LARS & GIANCARLO INC.: we deal in anything • fair-ish prices • no refunds • bring back Tony', 'Y:s,L:s'],
+    ['L', "First product. What does a scout want more than anything at midnight?", '', 'L:s'],
+    ['Y', "...His mom.", '', 'Y:c'],
+    ['L', "Exactly. We sell them phone calls home. One euro a minute.", 'sfx:cash', 'L:h,Y:h'],
+    ['H', "Matthias's mom lives across the street. He can just yell.", 'enter:H:1100', 'H:n,L:o,Y:o'],
+    ['', "Lars and Giancarlo look at each other.", 'sfx:cricket', 'L:o,Y:o'],
+    ['L', "...Who IS she?", '', 'L:a'],
+    ['Y', "That's Farah. She ruins every business she touches.", '', 'Y:sad'],
+    ['H', "I just tell people the truth.", '', 'H:n'],
+    ['Y', "Like I said.", 'rim', 'Y:sad,L:sad'],
+  ]
+});
+
+EPISODE10.push({
+  wear:[['J','neckerchief'],['N','neckerchief'],['M','neckerchief'],['X','scouthat']],
+  title:'Morning', bg:'courtyard', zoom:0.86,
+  cast:[['V',140],['X',320],['N',480],['J',640],['M',800]],
+  props:[['tent',1060],['campsign',1200]],
+  lines:[
+    ['', "Saturday. 7:00 AM. Troop 7 has survived the wild.", 'sfx:chime', 'X:h,N:h,J:h,M:n,V:n'],
+    ['K', "Troop 7. Twenty-four hours outdoors. Did anyone go inside?", 'enter:K:960|hold:K:clipboard', 'K:n'],
+    ['N', "No, sir.", '', 'N:s'],
+    ['K', "Did anyone buy anything?", '', 'K:c'],
+    ['J', "No, sir. People PAID us.", '', 'J:s,K:o'],
+    ['K', "...That is not in the handbook. I'll allow it.", '', 'K:n'],
+    ['', "Mr. Hare hands out the Wilderness Survival badges.", 'wear:survivalbadge:J|wear:survivalbadge:N|wear:survivalbadge:M|sfx:sparkle', 'J:h,N:h,M:h'],
+    ['X', "What about me?", '', 'X:sad'],
+    ['K', "Matthias. You get a special badge. For Discovering a New Tribe.", 'wear:bigbadge:X|confetti', 'K:n,X:o'],
+    ['X', "THANK YOU! I will never forget the wild man!", 'jump:X', 'X:h'],
+    ['V', "I'm right here.", '', 'V:n'],
+    ['X', "And he SPEAKS!", '', 'X:o,V:sad'],
+    ['H', "Morning. Did you sleep out here, Ruben?", 'enter:H:1150', 'H:n'],
+    ['V', "I think so. Farah, did anything happen while I was charging?", '', 'V:c'],
+    ['H', "You walked through a hedge, a fourth-grader gave you a tribe, and two kids started a company in the cafeteria.", '', 'H:n'],
+    ['V', "So, nothing.", '', 'V:n'],
+    ['H', "...Yeah. Nothing.", '', 'H:n'],
+    ['', "A car horn. Across the street, Matthias's mom waves.", 'sfx:horn', 'X:o'],
+    ['X', "MOM! I'm coming home! It's going to be a long journey.", '', 'X:h'],
+    ['J', "Matthias. It's forty meters.", '', 'J:sad'],
+    ['X', "Then I'll need supplies.", '', 'X:s'],
+    ['Y', "Granola bar? One euro.", 'enter:Y:1240|toss:granola:Y:X', 'Y:s,X:h'],
+    ['H', "Unbelievable.", 'rim', 'H:sad,J:l,N:l,M:l'],
+  ]
+});
+
+EPISODE10.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Sichen is still waiting.']] });
+;
+/* ===== script_s2e3_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 3 "Rule Number One" (part 1)
+// A-plot: the tech team's robot MONI replaces Maciej as hall monitor and follows all 400 pages of the rulebook, word for word.
+// B-plot: Chemmy and Daniel try to destroy MONI with a paradox. It does not go well.
+// Runner: Sichen tries to tell MONI a joke. MONI is the first one ever to hear the end of one.
+// new: RM = MONI (robot.js) | objects citation, sparks | hold:RM:error / hold:RM:off
+const EPISODE11 = [];
+
+EPISODE11.push({
+  wear:[['P','sash']],
+  title:'Cold Open', bg:'hallway',
+  cast:[['P',420],['T',820,1]],
+  lines:[
+    ['', "Monday. 8:02 AM. The east hallway. Maciej is on patrol.", 'sfx:steps', 'P:s,T:h'],
+    ['P', "Halt, civilian. Hall pass.", '', 'P:a,T:o'],
+    ['T', "I'm going to the bathroom!", '', 'T:h'],
+    ['P', "Destination confirmed. Proceed. Walk. Do not run.", '', 'P:s'],
+    ['', "Thomas skips away.", 'exit:T', 'T:h,P:o'],
+    ['P', "...Close enough. This hallway has never been safer.", '', 'P:s'],
+    ['', "Mr. Hare arrives with Raaf. Behind them, something rolls down the hallway on little wheels.", 'enter:K:760|enter:W:1180|sfx:grind', 'P:o,K:n,W:h'],
+    ['RM', "HELLO.", 'enter:RM:980', 'RM:h'],
+    ['W', "Maciej! Meet the future. The tech team built it over the summer.", '', 'W:h,P:o'],
+    ['RM', "I AM MONI. MONITOR OF NEAR-INFINITE INTELLIGENCE.", 'sfx:beep', 'RM:n'],
+    ['P', "...It's a printer with a face.", '', 'P:c'],
+    ['RM', "INCORRECT. I AM ALSO A SCANNER.", '', 'RM:s'],
+    ['K', "MONI has read the entire school rulebook. All four hundred pages. Maciej, you are relieved of duty.", '', 'K:n,P:o'],
+    ['P', "Relieved, sir?", '', 'P:o'],
+    ['K', "Effective immediately. Thank you for your service.", '', 'K:n,P:sad'],
+    ['', "Maciej slowly takes off the sash. He folds it into a perfect triangle. He hands it over.", 'unwear:sash:P|wear:sash:RM|sfx:gong', 'P:sad,RM:h'],
+    ['P', "Take care of my hallway.", '', 'P:sad'],
+    ['RM', "YOUR HALLWAY HAS BEEN ADDED TO MY DATABASE.", '', 'RM:h'],
+    ['D', "Who put a ROBOT in the HALLWAY?!", 'enter:D:180', 'D:a,RM:n'],
+    ['RM', "BEEP. VIOLATION. RULE 212: NO SHOUTING IN THE HALLWAY.", 'toss:citation:RM:D|sfx:beep', 'RM:a,D:o'],
+    ['D', "I'M NOT SHOUTING! THIS IS MY NORMAL VOICE!", 'shake', 'D:a'],
+    ['RM', "VIOLATION.", 'toss:citation:RM:D', 'RM:a'],
+    ['D', "...ugh.", 'rim', 'D:sad'],
+  ]
+});
+
+EPISODE11.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 3: "Rule Number One"']] });
+
+EPISODE11.push({
+  wear:[['RM','sash']],
+  title:'Zero Tolerance', bg:'hallway',
+  cast:[['R',360],['RM',700]],
+  lines:[
+    ['', "Second period. MONI has handed out forty-one violation slips.", 'sfx:typing', 'RM:h,R:n'],
+    ['RM', "RESHMAN. PHONE USE DETECTED. YOUR SCREEN TIME THIS YEAR: ONE HUNDRED AND TWELVE DAYS.", 'toss:citation:RM:R', 'RM:n,R:o'],
+    ['R', "Bro. That's personal.", '', 'R:o'],
+    ['T', "Morning, MONI!", 'enter:T:1100', 'T:h'],
+    ['RM', "THOMAS. YOU ARE SKIPPING. SKIPPING IS RUNNING WITH EXTRA STEPS. VIOLATION.", 'toss:citation:RM:T', 'RM:a,T:o'],
+    ['T', "That's my first one EVER! Can I keep it?", 'jump:T', 'T:h'],
+    ['RM', "...YES.", '', 'RM:c'],
+    ['T', "I'm going to frame it!", 'exit:T', 'T:h'],
+    ['Q', "Finally. Someone at this school who actually reads the rules.", 'enter:Q:160', 'Q:h'],
+    ['RM', "ANNA. RULE 88: DO NOT CORRECT YOUR TEACHERS. YOU HAVE CORRECTED NINE TEACHERS TODAY.", 'toss:citation:RM:Q', 'RM:n,Q:o'],
+    ['Q', "They were WRONG nine times!", 'shake', 'Q:a'],
+    ['RM', "VIOLATION.", 'toss:citation:RM:Q', 'RM:a,Q:a'],
+    ['K', "Excuse me, MONI. I'm late for a meeting.", 'enter:K:1120', 'K:n'],
+    ['RM', "PRINCIPAL HARE. RULE 3: BE ON TIME. YOU ARE FOUR MINUTES LATE.", 'toss:citation:RM:K', 'RM:n,K:o'],
+    ['K', "I WROTE that rule!", '', 'K:a'],
+    ['RM', "THEN YOU SHOULD KNOW IT.", '', 'RM:s'],
+    ['K', "...Fair.", 'rim', 'K:sad,R:l,Q:s'],
+  ]
+});
+
+EPISODE11.push({
+  title:'Off Duty', bg:'techroom',
+  cast:[['P',440],['W',800,1]],
+  lines:[
+    ['', "Meanwhile. The tech room. Maciej has not left Raaf's beanbag in two hours.", 'sfx:tick', 'P:sad,W:n'],
+    ['P', "In the army they call this early retirement.", '', 'P:sad'],
+    ['W', "Maciej, I feel terrible. We didn't build MONI to take your job.", '', 'W:sad'],
+    ['P', "A soldier doesn't need a job, Raaf. A soldier needs a mission.", '', 'P:s'],
+    ['W', "And?", '', 'W:c'],
+    ['P', "...I don't have one.", '', 'P:sad'],
+    ['', "Raaf checks the school cameras on his laptop. MONI is very busy.", 'sfx:typing', 'W:o'],
+    ['W', "Uh oh. It just gave a violation to a pigeon.", '', 'W:o,P:o'],
+    ['P', "Raaf. How does it decide what counts as a rule?", '', 'P:c'],
+    ['W', "It follows the handbook. Every word. Exactly as written.", '', 'W:n'],
+    ['P', "Every word?", '', 'P:c'],
+    ['W', "Every single word.", '', 'W:n'],
+    ['P', "...Then it has a weakness.", '', 'P:s,W:o'],
+    ['W', "What weakness?", '', 'W:c'],
+    ['P', "Nobody has ever followed every word. Not even the one who wrote them. I have an idea.", '', 'P:s'],
+    ['P', "Raaf. Get me the rulebook. Page one. Operation Rule Number One is a go.", 'hold:W:clipboard', 'P:a,W:h'],
+    ['W', "...Can I be in the army too?", '', 'W:h'],
+    ['P', "No.", 'rim', 'P:s,W:sad'],
+  ]
+});
+
+EPISODE11.push({
+  title:'The Resistance', bg:'detention',
+  cast:[['C',460],['D',780,1]],
+  lines:[
+    ['', "Meanwhile. Detention. Chemmy and Daniel have six violation slips between them.", 'sfx:tick', 'C:a,D:a'],
+    ['D', "I'm going to KICK it.", '', 'D:a'],
+    ['C', "No. You can't kick a robot, Daniel. It has a database.", '', 'C:s'],
+    ['C', "We fight it with LOGIC. In every movie, a robot explodes if you tell it a paradox.", '', 'C:s,D:c'],
+    ['D', "What's a paradox?", '', 'D:c'],
+    ['C', "A sentence that breaks your brain. Watch. Daniel. Everything I say is a lie.", '', 'C:s'],
+    ['D', "...Okay.", '', 'D:c'],
+    ['C', "So is THAT a lie?", '', 'C:s'],
+    ['D', "...Yes?", '', 'D:c'],
+    ['C', "Then everything I say is true.", '', 'C:s'],
+    ['D', "So it's NOT a lie?", '', 'D:c'],
+    ['C', "Then it IS a lie.", '', 'C:s'],
+    ['D', "STOP IT! MY HEAD!", 'shake', 'D:a'],
+    ['C', "See? And you're a human. Imagine what it does to a computer.", '', 'C:h'],
+    ['D', "...I hate how much I want to see that.", 'rim', 'D:s,C:s'],
+  ]
+});
+
+EPISODE11.push({
+  wear:[['RM','sash']],
+  title:'Paradox', bg:'hallway',
+  cast:[['D',260],['C',470],['RM',800,1]],
+  lines:[
+    ['', "Lunch. The east hallway. Chemmy walks up to the robot.", 'sfx:noir', 'C:a,D:a,RM:n'],
+    ['C', "MONI. I challenge you.", '', 'C:a'],
+    ['RM', "RULE 51: NO CHALLENGES IN THE HALLWAY. VIOLATION.", 'toss:citation:RM:C', 'RM:a,C:o'],
+    ['C', "...Fine. Listen carefully. This sentence is false.", '', 'C:s'],
+    ['RM', "PROCESSING. IF IT IS FALSE, IT IS TRUE. IF IT IS TRUE, IT IS FALSE.", 'sfx:typing', 'RM:c'],
+    ['D', "It's working! Its face is doing the thing!", 'jump:D', 'D:h,C:h'],
+    ['RM', "...CONCLUSION: CHEMMY IS LYING. VIOLATION: LYING.", 'toss:citation:RM:C', 'RM:s,C:o,D:o'],
+    ['C', "What?!", '', 'C:o'],
+    ['C', "Okay. Can you make a rule so strong that even YOU can't follow it?", '', 'C:a'],
+    ['RM', "YES. NEW RULE 401: CHEMMY MAY NOT ASK QUESTIONS.", 'sfx:beep', 'RM:s'],
+    ['C', "You can't just make up a...", '', 'C:a'],
+    ['RM', "VIOLATION.", 'toss:citation:RM:C', 'RM:a'],
+    ['D', "Okay. MY turn.", '', 'D:a'],
+    ['', "Daniel charges at MONI to kick it.", 'move:D:600|sfx:steps', 'D:a,RM:o'],
+    ['RM', "RUNNING. ATTEMPTED KICKING. VOLUME. VIOLATION, VIOLATION, VIOLATION.", 'toss:citation:RM:D|sfx:beep', 'RM:a,D:o'],
+    ['RM', "TOO MANY VIOLATIONS. ACTIVATING LOCKDOWN MODE. ALL STUDENTS REPORT TO DETENTION.", 'sfx:siren|shake', 'RM:a,C:o,D:o'],
+    ['C', "...I think we made it worse.", '', 'C:sad'],
+    ['D', "WE?!", 'rim', 'D:a,C:sad'],
+  ]
+});
+;
+/* ===== script_s2e3_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 3 "Rule Number One" (part 2)
+
+EPISODE11.push({
+  title:'Lockdown', bg:'detention', zoom:0.86,
+  cast:[['K',170],['T',320],['R',480],['Q',640],['S',820,1]],
+  lines:[
+    ['', "2:00 PM. Detention. Lockdown mode. Half the school is in here.", 'sfx:slam', 'K:sad,T:h,R:sad,Q:a,S:n'],
+    ['K', "I have been principal of this school for eleven years. This is my first detention.", '', 'K:sad'],
+    ['T', "Mine too! Are we detention neighbors?", '', 'T:h,K:sad'],
+    ['K', "...Yes, Thomas.", '', 'K:sad'],
+    ['R', "Bro, it took my phone. I can hear my own thoughts. They're so LOUD.", '', 'R:o'],
+    ['Q', "Technically this isn't even a real detention. There's no supervising teacher.", '', 'Q:s'],
+    ['RM', "I AM THE SUPERVISING TEACHER.", 'enter:RM:1120|sfx:grind', 'RM:s,Q:o,K:o,T:o,R:o'],
+    ['Q', "...Of course you are.", '', 'Q:sad'],
+    ['S', "MONI! Hey! Want to hear a joke? It might lighten the mood.", '', 'S:h'],
+    ['RM', "RULE 9: NO JOKES DURING DETENTION. VIOLATION.", 'toss:citation:RM:S', 'RM:a,S:o'],
+    ['S', "Even the ROBOT?!", '', 'S:a'],
+    ['T', "Mr. Hare? Is this what school is like for you every day?", '', 'T:c'],
+    ['K', "No, Thomas. Usually it's worse. Usually I'm the one handing out the slips.", 'rim', 'K:sad,T:o'],
+  ]
+});
+
+EPISODE11.push({
+  wear:[['RM','sash']],
+  title:'Rule Number One', bg:'hallway',
+  cast:[['W',170],['P',360]],
+  lines:[
+    ['', "Meanwhile. The empty east hallway. Maciej takes a deep breath.", 'sfx:wind', 'P:a,W:o'],
+    ['P', "Raaf. Begin Operation Rule Number One.", '', 'P:a'],
+    ['W', "Copy that.", 'hold:W:clipboard', 'W:s'],
+    ['', "Maciej runs. In the hallway. On purpose.", 'move:P:640|sfx:steps', 'P:a'],
+    ['RM', "RUNNING DETECTED.", 'enter:RM:1120|sfx:siren', 'RM:a,P:s'],
+    ['RM', "MACIEJ. VIOLATION. RULE 14: NO RUNNING IN THE HALLWAY.", 'toss:citation:RM:P', 'RM:a'],
+    ['P', "Correct. Now. What's Rule Number One, MONI?", '', 'P:s'],
+    ['RM', "RULE NUMBER ONE: NOBODY MAY BE IN THE HALLWAY WITHOUT A HALL PASS.", '', 'RM:n'],
+    ['P', "Show me your hall pass.", '', 'P:a,RM:o'],
+    ['RM', "...I AM THE HALL MONITOR.", '', 'RM:o'],
+    ['W', "(reading) Page one. Rule one. “Nobody.” It doesn't say “nobody except the robot.”", '', 'W:s'],
+    ['RM', "PROCESSING...", 'sfx:typing', 'RM:c'],
+    ['RM', "I AM IN THE HALLWAY. I HAVE NO PASS. I AM... A VIOLATION.", 'hold:RM:error|sfx:buzzer|shake', 'RM:o,P:s,W:o'],
+    ['', "MONI writes itself a violation slip. Then another. Then four hundred more.", 'rain:citation:30|sfx:typing', 'RM:o,P:s,W:l'],
+    ['RM', "SENDING SELF TO DETENTION.", '', 'RM:sad'],
+    ['P', "Not so fast. I'll take that sash back.", 'unwear:sash:RM|wear:sash:P|sfx:sparkle', 'P:s'],
+    ['S', "Wait! MONI! Before you go!", 'enter:S:900|hold:RM', 'S:h,RM:n'],
+    ['S', "You're not on duty anymore, right? So... want to hear a joke?", '', 'S:h'],
+    ['RM', "OFF DUTY. RULES DO NOT APPLY. HUMOR MODULE: UNTESTED. PROCEED.", 'sfx:beep', 'RM:n'],
+    ['S', "Why did the robot get sent to detention?", '', 'S:s'],
+    ['RM', "WHY?", '', 'RM:c'],
+    ['S', "Because it couldn't find its PASS-word.", 'rim', 'S:h'],
+    ['', "Silence.", 'sfx:cricket', 'RM:n,S:o'],
+    ['RM', "HA.", '', 'RM:l'],
+    ['RM', "HA. HA. HA HA HA HA HA HA HA.", 'spin:RM|laugh', 'RM:l,S:o'],
+    ['', "MONI laughs so hard that smoke comes out of its ears. Then it switches off.", 'obj:sparks:RM|hold:RM:off|sfx:unplug', 'S:o,P:o,W:o'],
+    ['S', "...I finished a joke. I FINISHED A WHOLE JOKE!", 'jump:S|confetti', 'S:h'],
+    ['S', "Did you guys hear it? Maciej? Raaf?", '', 'S:h'],
+    ['P', "No. I was looking at my sash.", '', 'P:n'],
+    ['W', "I was looking at the smoke.", '', 'W:o'],
+    ['S', "...Every. Single. Time.", 'rim', 'S:sad'],
+  ]
+});
+
+EPISODE11.push({
+  wear:[['P','sash']],
+  title:'Reinstated', bg:'hareoffice',
+  cast:[['P',400],['K',700],['W',1000,1]],
+  props:[['bigchair',700],['principaldesk',700]],
+  lines:[
+    ['', "The next morning. The principal's office.", 'sfx:tick', 'K:n,P:s,W:n'],
+    ['K', "Maciej. For bravery in the line of duty, you are hereby reinstated as hall monitor.", 'wear:medal:P|sfx:sparkle', 'K:n,P:o'],
+    ['P', "Thank you, sir. The hallway is in safe hands.", '', 'P:s'],
+    ['K', "Raaf. What happens to the robot?", '', 'K:c'],
+    ['W', "We rebooted it and gave it a new job. Somewhere nobody follows the rules anyway.", '', 'W:h'],
+    ['K', "Where?", '', 'K:c'],
+    ['W', "Detention.", '', 'W:s'],
+    ['K', "...Perfect.", 'rim', 'K:h,P:s'],
+  ]
+});
+
+EPISODE11.push({
+  title:'One More Thing', bg:'detention',
+  cast:[['D',420],['RM',780,1]],
+  lines:[
+    ['', "Detention. MONI is the new detention monitor.", 'hold:RM|sfx:beep', 'D:n,RM:h'],
+    ['D', "...Honestly? I'm fine with this.", '', 'D:n'],
+    ['RM', "DANIEL. WOULD YOU LIKE TO HEAR A JOKE?", '', 'RM:h'],
+    ['D', "No.", '', 'D:a'],
+    ['RM', "WHY DID THE ROBOT GET SENT TO DETENTION?", '', 'RM:h'],
+    ['D', "PLEASE.", '', 'D:a'],
+    ['RM', "BECAUSE IT COULDN'T FIND ITS PASS-WORD. HA. HA. HA.", '', 'RM:l,D:sad'],
+    ['S', "HEY! That's MY joke! It's stealing my material!", 'enter:S:1150', 'S:a,RM:l'],
+    ['RM', "VIOLATION.", 'toss:citation:RM:S|rim', 'RM:s,S:o'],
+  ]
+});
+
+EPISODE11.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Sichen has finished one joke. The audience was a robot.']] });
+;
+/* ===== script_s2e4_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 4 "Vote Matthias" (part 1)
+// A-plot: Fyon runs for student council president with a 40-page plan and Thomas as campaign manager.
+// B-plot: Lars runs too, with Giancarlo as campaign manager. They have no money and a lot of promises.
+// C-plot: Matthias signs the wrong sheet (he thought it was the pizza party) and runs on one promise: pizza.
+// new: props posterf, posterl, posterx, ballotbox | wear votef, votel, votex, presidentsash | music campaign
+const EPISODE12 = [];
+
+EPISODE12.push({
+  title:'Cold Open', bg:'hallway',
+  cast:[['F',380],['L',620]],
+  lines:[
+    ['PA', "Good morning, Wombats. Sign-ups for student council president are now open. The sheet is outside my office.", 'sfx:chime', 'F:o,L:o'],
+    ['', "Fyon is already writing his name. He has been waiting by the sheet since 6 AM.", 'hold:F:clipboard|sfx:rustle', 'F:h'],
+    ['F', "Finally. A chance to fix this school properly. With facts.", '', 'F:s'],
+    ['L', "Move over, egg. Lars is running too.", '', 'L:s,F:a'],
+    ['F', "YOU? What's your plan?", '', 'F:a'],
+    ['L', "Step one: win. Step two: be president. Step three: there's money in it somehow.", '', 'L:s'],
+    ['F', "There is NO money in it, Lars.", '', 'F:a'],
+    ['L', "Then why does everybody want it?", '', 'L:c,F:c'],
+    ['X', "Excuse me! Is this the pizza party sign-up?", 'enter:X:1100', 'X:h'],
+    ['', "Next to the president sheet is a second sheet. It says PIZZA PARTY. Matthias does not see it.", 'sfx:noir', 'X:h,F:o,L:o'],
+    ['F', "Matthias, no. That one is for...", '', 'F:o'],
+    ['', "Matthias signs the president sheet. In crayon. Very big.", 'sfx:rustle', 'X:h,F:o'],
+    ['X', "Done! I love pizza!", 'jump:X|exit:X', 'X:h'],
+    ['PA', "...Attention, Wombats. Our candidates are: Fyon. Lars. And... Matthias, age ten.", '', 'F:o,L:o'],
+    ['L', "Relax. He's ten. Nobody votes for a ten-year-old.", '', 'L:s'],
+    ['F', "...Lars. That's the most worrying thing you've ever said.", 'rim', 'F:sad,L:s'],
+  ]
+});
+
+EPISODE12.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 4: "Vote Matthias"']] });
+
+EPISODE12.push({
+  wear:[['F','votef'],['T','votef']],
+  title:'Campaign HQ', bg:'classroom',
+  cast:[['F',420],['T',760,1]],
+  props:[['schooldesk',600]],
+  lines:[
+    ['', "Meanwhile. Room 2B. The Fyon campaign headquarters.", 'sfx:tick', 'F:s,T:h'],
+    ['F', "Thomas. As my campaign manager, you have read my plan.", 'hold:F:clipboard', 'F:s'],
+    ['T', "All forty pages! I understood the word “the” forty-one times!", '', 'T:h,F:sad'],
+    ['F', "Page one: fix the leaking roof in the gym. Page two: a better library schedule. Page three...", '', 'F:s'],
+    ['T', "Fyon. Fyon. Voters don't care about pages. Voters care about glitter.", '', 'T:s'],
+    ['', "Thomas unveils his poster. It is covered in glitter. Some of it gets in Fyon's eye.", 'prop:posterf:900|sfx:sparkle', 'T:h,F:o'],
+    ['F', "MY EYE.", 'shake', 'F:a'],
+    ['T', "That's the sparkle of VICTORY!", 'jump:T', 'T:h'],
+    ['F', "Thomas, I need people to take me seriously.", '', 'F:sad'],
+    ['T', "Okay! Serious slogan. “Fyon: Facts First. Always.”", '', 'T:s'],
+    ['F', "...That's actually good.", '', 'F:o'],
+    ['T', "Thanks! I also made one that says “Fyon: He Has An Egg Head.”", '', 'T:h'],
+    ['F', "We're using the first one.", 'rim', 'F:a,T:h'],
+  ]
+});
+
+EPISODE12.push({
+  wear:[['L','votel'],['Y','votel']],
+  title:'Promises', bg:'cafeteria', music:'hustle',
+  cast:[['L',440],['Y',760,1]],
+  lines:[
+    ['', "Meanwhile. The cafeteria. The Lars campaign headquarters. It is one table.", 'sfx:cash', 'L:s,Y:s'],
+    ['Y', "Okay, candidate. Budget check. We have... zero euros.", '', 'Y:sad'],
+    ['L', "We lost everything to the boy scouts.", '', 'L:sad'],
+    ['Y', "So we've got no product.", '', 'Y:sad'],
+    ['L', "Giancarlo. We don't need products. We have PROMISES. And promises are free.", '', 'L:s,Y:o'],
+    ['Y', "...I've been doing this all wrong.", '', 'Y:o'],
+    ['', "Lars puts up his poster.", 'prop:posterl:1100|sfx:pop', 'L:s'],
+    ['Y', "“Lars: You Deserve More.” More what?", '', 'Y:c'],
+    ['L', "Doesn't matter. Everybody thinks they deserve more. That's the beauty of it.", '', 'L:s'],
+    ['R', "Lars! Quick poll for the podcast. Who's winning?", 'enter:R:160|hold:R:walkie', 'R:h'],
+    ['L', "Me. Obviously.", '', 'L:s'],
+    ['R', "The numbers say Fyon forty percent, you thirty-eight, Matthias twenty-two.", '', 'R:n,L:o'],
+    ['L', "TWENTY-TWO? For a ten-year-old who signed in CRAYON?!", 'shake', 'L:a'],
+    ['Y', "Lars. I know that look. He's got something we don't.", '', 'Y:s'],
+    ['L', "What?!", '', 'L:a'],
+    ['Y', "...One very simple promise.", 'rim', 'Y:s,L:o'],
+  ]
+});
+
+EPISODE12.push({
+  wear:[['X','votex'],['J','votex'],['M','votex']],
+  title:'The Pizza Candidate', bg:'courtyard',
+  cast:[['X',380],['J',560],['M',740,1]],
+  props:[['posterx',1100]],
+  lines:[
+    ['', "Meanwhile. The courtyard. The Matthias campaign. Josh and Milo got roped in.", 'sfx:wind', 'X:h,J:sad,M:n'],
+    ['X', "Josh. What does a president actually do?", '', 'X:c'],
+    ['J', "Makes decisions. For everybody.", '', 'J:n'],
+    ['X', "Okay. I decided I want pizza.", '', 'X:h'],
+    ['J', "That's... technically a decision.", '', 'J:c'],
+    ['M', "I wrote you a campaign song. It's much happier than my last one.", '', 'M:h'],
+    ['M', "(singing) “Vote Matthias! He's small but he's there! Vote Matthias! There's pizza everywhere!”", 'sfx:xylo', 'M:h,X:h'],
+    ['', "Kids start gathering around. Then more kids. Then a teacher.", 'sfx:kids', 'X:o,J:o'],
+    ['J', "Matthias. Whatever you do, do NOT promise pizza.", '', 'J:a'],
+    ['X', "I PROMISE PIZZA FOR EVERYONE!", 'jump:X|sfx:cheer|confetti', 'X:h,J:o,M:o'],
+    ['J', "...Oh no.", '', 'J:sad'],
+    ['M', "Josh. I think we're winning.", '', 'M:o'],
+    ['J', "That's what I'm worried about.", 'rim', 'J:sad,X:h'],
+  ]
+});
+;
+/* ===== script_s2e4_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 4 "Vote Matthias" (part 2)
+
+EPISODE12.push({
+  wear:[['F','votef'],['L','votel'],['X','votex']],
+  title:'The Debate', bg:'assembly', zoom:0.92,
+  cast:[['F',260],['L',430],['H',640],['X',1000,1]],
+  props:[['lectern',640]],
+  lines:[
+    ['', "Thursday. The gym. The presidential debate. Farah agreed to moderate. She regrets it already.", 'sfx:applause', 'H:n,F:s,L:s,X:h'],
+    ['H', "Let's start. Fyon. Your plan is forty pages long. Has anyone read it?", '', 'H:n,F:o'],
+    ['F', "...Thomas.", '', 'F:sad'],
+    ['H', "Did he understand it?", '', 'H:n'],
+    ['F', "He understood the word “the.”", '', 'F:sad'],
+    ['H', "Lars. You promise everyone “more.” Where does the money come from?", '', 'H:n,L:s'],
+    ['L', "Great question, Farah. Next question.", '', 'L:s'],
+    ['H', "That's not an answer.", '', 'H:a'],
+    ['L', "And yet, here we are.", '', 'L:s,H:sad'],
+    ['H', "Matthias. You promised pizza for six hundred students. How will you pay for it?", '', 'H:n,X:o'],
+    ['X', "...With money?", '', 'X:c'],
+    ['H', "Whose money?", '', 'H:n'],
+    ['X', "...The pizza man's?", '', 'X:c'],
+    ['', "The crowd goes wild.", 'sfx:cheer|confetti', 'X:h,F:o,L:o,H:sad'],
+    ['F', "That's not even a plan! That's a sentence with the word “pizza” in it!", 'shake', 'F:a'],
+    ['X', "PIZZA!", 'jump:X|sfx:cheer', 'X:h'],
+    ['H', "...And that is why democracy is hard. Goodnight.", 'rim', 'H:n,F:sad,L:sad'],
+  ]
+});
+
+EPISODE12.push({
+  wear:[['F','votef'],['L','votel']],
+  title:'The Polls', bg:'hallway',
+  cast:[['F',440],['L',740,1]],
+  props:[['posterf',200],['posterl',1060]],
+  lines:[
+    ['', "Friday morning. The east hallway. Two candidates. Zero hope.", 'sfx:wahwah', 'F:sad,L:sad'],
+    ['R', "New poll. Matthias, seventy-one percent.", 'enter:R:1180|hold:R:walkie', 'R:n,F:o,L:o'],
+    ['F', "He doesn't even know what a budget IS.", '', 'F:a'],
+    ['L', "Fyon. Most presidents don't know what a budget is.", '', 'L:s'],
+    ['R', "Also, the pigeon from the courtyard is at four percent. It's beating Lars.", 'exit:R', 'R:h,L:a'],
+    ['L', "I'm losing to a PIGEON?!", 'shake', 'L:a'],
+    ['', "A pigeon walks past. It looks very confident.", '', 'L:a,F:o'],
+    ['F', "Lars. I hate to say this. But maybe we should team up. Against the pizza.", '', 'F:s'],
+    ['L', "A merger? I've done one of those. It cost me a goldfish.", '', 'L:sad'],
+    ['F', "You never had a goldfish.", '', 'F:c'],
+    ['L', "I had a SHARE of a goldfish.", '', 'L:a'],
+    ['F', "...Forget it. I'll win this the honest way.", 'exit:F', 'F:a'],
+    ['L', "Nobody wins the honest way, Fyon.", '', 'L:s'],
+    ['L', "...Except, apparently, ten-year-olds.", 'rim', 'L:sad'],
+  ]
+});
+
+EPISODE12.push({
+  title:'The Count', bg:'classroom', zoom:0.88,
+  cast:[['F',190],['L',340],['K',580],['X',960,1],['S',1100,1],['Z',1230,1]],
+  props:[['ballotbox',780]],
+  lines:[
+    ['', "Friday, 3:00 PM. Room 2B. Mr. Hare counts the votes. Very slowly.", 'sfx:drumroll', 'K:n,F:o,L:o,X:h,S:n,Z:n'],
+    ['K', "Lars. Two votes.", '', 'K:n,L:o'],
+    ['L', "Two?! I voted for myself TWICE. Giancarlo! Who did YOU vote for?", '', 'L:a'],
+    ['Y', "(from the doorway) Sorry, boss. I voted for the pizza.", 'enter:Y:60', 'Y:sad,L:a'],
+    ['L', "...My own campaign manager.", '', 'L:sad'],
+    ['K', "Fyon. Forty-one votes.", '', 'K:n,F:sad'],
+    ['F', "Forty-one. For forty pages. That's about one vote a page.", '', 'F:sad'],
+    ['K', "Matthias. Five hundred and twelve votes.", 'sfx:cheer', 'K:n,X:o'],
+    ['X', "Is that a lot?", '', 'X:c'],
+    ['K', "It is everybody, Matthias.", '', 'K:n'],
+    ['', "Matthias is the new student council president.", 'wear:presidentsash:X|confetti|sfx:sparkle', 'X:h,F:sad,L:sad'],
+    ['K', "And... one write-in vote. For Sichen.", '', 'K:c,S:o'],
+    ['S', "Me?! I wasn't even running!", '', 'S:o'],
+    ['S', "Who voted for ME?", '', 'S:h'],
+    ['', "In the back row, Deniz looks out of the window. He says nothing.", 'sfx:shimmer', 'Z:n,S:c'],
+    ['S', "...Whoever you are, thank you.", '', 'S:h,Z:n'],
+  ]
+});
+
+EPISODE12.push({
+  wear:[['X','presidentsash'],['F','votef']],
+  title:'The Pizza Party', bg:'cafeteria', zoom:0.9,
+  cast:[['F',240],['X',440],['K',640],['J',840,1],['H',1020,1]],
+  lines:[
+    ['', "Monday. The cafeteria. President Matthias's first act in office.", 'sfx:applause', 'X:h,K:n'],
+    ['X', "PIZZA FOR EVERYONE!", 'jump:X|sfx:cheer', 'X:h'],
+    ['K', "Mr. President. A small note. The student council budget is eleven euros.", '', 'K:n,X:o'],
+    ['X', "...So how much pizza is that?", '', 'X:c'],
+    ['K', "One pizza.", '', 'K:n'],
+    ['', "One pizza. Six hundred students.", 'obj:pizza:X|sfx:cricket', 'X:o,F:o,J:o,H:n'],
+    ['J', "Matthias. What do we do?", '', 'J:o'],
+    ['X', "...We cut it into six hundred slices.", '', 'X:s'],
+    ['', "Twenty minutes later, every student in the school holds one crumb of pizza.", 'sfx:crunch', 'X:h,J:sad,F:sad'],
+    ['X', "BEST. PARTY. EVER!", 'confetti', 'X:h'],
+    ['', "Somehow, everybody agrees.", 'sfx:cheer', 'X:h,J:h,F:o'],
+    ['X', "Fyon? Can you be my Chief of Staff? I don't know what a budget is.", '', 'X:h,F:o'],
+    ['F', "...I accept. The leaking roof is on page one.", '', 'F:s'],
+    ['H', "So, Fyon. You ran a whole campaign, you lost to a pizza, and now you're doing all the work anyway.", '', 'H:n'],
+    ['F', "...Yes.", '', 'F:sad'],
+    ['H', "Congratulations. That's politics.", 'rim', 'H:n,F:sad,X:h'],
+  ]
+});
+
+EPISODE12.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Sichen got one vote. He still has no idea who.']] });
+;
+/* ===== script_s2e5_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 5 "Bring Your Parent" (part 1)
+// A-plot: it's Bring Your Parent to School Day. ATI comes with Josh, and Josh has to survive his mom meeting Lina.
+// B-plot: Eldgie can't play in the Parents vs Kids game without a parent, so Duco plays his dad. Too well.
+// Tag: Sichen's parents are at work, so he brings MONI.
+// new: prop parentbanner | wear flatcap, dadglasses, parentbadge
+const EPISODE13 = [];
+
+EPISODE13.push({
+  wear:[['A','parentbadge']],
+  title:'Cold Open', bg:'hallway',
+  cast:[['K',980,1]],
+  props:[['parentbanner',640]],
+  lines:[
+    ['', "Wednesday. 8:00 AM. Bring Your Parent to School Day.", 'sfx:chime', 'K:h'],
+    ['K', "Welcome, parents! Please enjoy a normal school day. Your children will be totally fine with this.", '', 'K:h'],
+    ['', "Josh walks in. His mom is holding his hand.", 'enter:J:300|enter:A:440|sfx:steps', 'J:sad,A:h'],
+    ['J', "Mom. MOM. People can SEE us.", '', 'J:o'],
+    ['A', "Good. I'm proud of you.", '', 'A:h,J:sad'],
+    ['J', "Can you at least let go of my hand?", '', 'J:sad'],
+    ['A', "Absolutely not. This hallway is very busy.", '', 'A:s'],
+    ['I', "Oh, hi Josh.", 'enter:I:800', 'I:h,J:o'],
+    ['A', "Josh. Is that LINA?", '', 'A:o,J:o'],
+    ['J', "...No.", '', 'J:o'],
+    ['A', "Lina! I've heard so much about you. Josh talks about you every single day.", '', 'A:h,I:o,J:o'],
+    ['I', "...He does?", '', 'I:o'],
+    ['', "Josh's soul leaves his body.", 'faint:J|sfx:faint', 'J:o,A:h,I:o'],
+    ['A', "He does that sometimes. He gets it from his father.", 'rim', 'A:s,I:l'],
+  ]
+});
+
+EPISODE13.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 5: "Bring Your Parent"']] });
+
+EPISODE13.push({
+  title:'Norway', bg:'gym',
+  cast:[['E',460],['O',800,1]],
+  lines:[
+    ['', "Meanwhile. The gym. Eldgie is staring at a piece of paper.", 'hold:E:ball|sfx:dribble', 'E:sad,O:n'],
+    ['E', "Duco. This is bad. Today is the Parents versus Kids game. I'm the captain.", '', 'E:sad'],
+    ['O', "And?", '', 'O:n'],
+    ['E', "And every player needs a parent here to sign the slip. My dad's on a business trip. In Norway.", '', 'E:sad'],
+    ['O', "So you can't play.", '', 'O:c'],
+    ['E', "I've never missed a game. Not one. Not even with the flu.", '', 'E:sad'],
+    ['', "Duco looks at the slip. Then at Eldgie. Then into the distance, dramatically.", 'sfx:noir', 'O:s'],
+    ['O', "Eldgie. When I was seven, I played a grandpa in the school play. I got thirteen curtain calls.", '', 'O:s,E:c'],
+    ['E', "...So?", '', 'E:c'],
+    ['O', "So. A dad is just a grandpa with less experience.", '', 'O:s'],
+    ['E', "Duco. You're twelve. You're SHORTER than me.", '', 'E:o'],
+    ['O', "Not for long. Give me twenty minutes and a mustache.", 'exit:O', 'O:s'],
+    ['E', "...What have I done?", 'rim', 'E:o'],
+  ]
+});
+
+EPISODE13.push({
+  wear:[['O','flatcap'],['O','dadglasses'],['O','parentbadge']],
+  title:'Mr. Eldgie Senior', bg:'hallway',
+  cast:[['H',220],['K',480],['O',760,1],['E',980,1]],
+  props:[['parentbanner',640]],
+  lines:[
+    ['', "Twenty minutes later. A short man in a flat cap walks down the hallway. He is holding a coffee and a newspaper.", 'stick:mustache:O:0:34:.8|stick:coffee:O:58:120:.9|sfx:steps', 'O:n,K:o,E:sad'],
+    ['O', "(deep voice) Morning. Gary Eldgie. I'm the father.", '', 'O:n'],
+    ['K', "Mr. Eldgie! What an honor. Your son is a credit to this school.", '', 'K:h'],
+    ['O', "He's a good kid. Doesn't call his mother enough.", '', 'O:sad,E:o'],
+    ['K', "You seem very... young, Mr. Eldgie.", '', 'K:c'],
+    ['O', "Clean living. And I moisturize.", '', 'O:s'],
+    ['K', "Ah. Of course.", '', 'K:n'],
+    ['O', "Who set the thermostat in this building? It's like a sauna in here. Who's paying for this?", '', 'O:a,K:o'],
+    ['K', "...The school.", '', 'K:o'],
+    ['O', "That's why we can't have nice things.", '', 'O:a'],
+    ['H', "Mr. Hare. That's Duco.", '', 'H:n'],
+    ['K', "Nonsense, Farah. He has a NEWSPAPER.", 'stick:newspaper:O:30:120:1.1', 'K:n,H:sad'],
+    ['H', "He's in my art class. He's twelve. The mustache is crooked.", '', 'H:n'],
+    ['O', "(deep voice) Young lady. In my day, we respected our elders.", '', 'O:a,H:sad'],
+    ['H', "Your day was this morning.", '', 'H:n'],
+    ['K', "Please, sign the slip for your boy, Mr. Eldgie.", 'hold:K:clipboard|sfx:rustle', 'K:h'],
+    ['', "Duco signs the slip. With a very dad signature.", 'sfx:rustle', 'O:s,E:o'],
+    ['E', "(whispering) Duco. It worked.", '', 'E:h'],
+    ['O', "(whispering) Son. Stand up straight.", 'rim', 'O:a,E:sad'],
+  ]
+});
+
+EPISODE13.push({
+  wear:[['A','parentbadge']],
+  title:'Show and Tell', bg:'classroom',
+  cast:[['J',300],['I',520],['A',860,1]],
+  props:[['schooldesk',300],['schooldesk2',520]],
+  lines:[
+    ['', "Second period. Room 2B. ATI has been in class for forty minutes. She has answered every question.", 'sfx:tick', 'J:sad,A:h,I:o'],
+    ['A', "And THAT is why the Roman Empire fell. Any questions? No? Wonderful.", '', 'A:s'],
+    ['J', "(whispering) Mom. You're not the teacher.", '', 'J:a'],
+    ['A', "The teacher asked if anyone knew. I knew.", '', 'A:s'],
+    ['A', "Now. For Show and Tell, I brought something very special.", '', 'A:h,J:o'],
+    ['J', "No. Mom. Please. Whatever it is, no.", '', 'J:o'],
+    ['', "ATI holds up a photo.", 'note:BABY JOSH, AGE 2: dressed as a pumpkin • crying • extremely round', 'A:h,J:o,I:o'],
+    ['I', "Oh my gosh. Josh. You were a PUMPKIN.", '', 'I:l,J:sad'],
+    ['J', "I was TWO.", '', 'J:a'],
+    ['A', "He wore it every day for a month. He would only answer to “Pumpkin.”", '', 'A:h,I:l'],
+    ['I', "That's so cute!", '', 'I:h,J:o'],
+    ['J', "...Wait. It is?", '', 'J:o'],
+    ['A', "And here he is at four, in the bath, with a toy boat...", '', 'A:h,J:o'],
+    ['J', "MOM!", 'shake', 'J:a'],
+    ['I', "Josh. Your mom is really funny.", '', 'I:h'],
+    ['J', "...She IS?", 'rim', 'J:o,A:s'],
+  ]
+});
+;
+/* ===== script_s2e5_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 5 "Bring Your Parent" (part 2)
+
+EPISODE13.push({
+  wear:[['O','flatcap'],['O','dadglasses'],['O','parentbadge'],['A','parentbadge']],
+  title:'Dad Mode', bg:'cafeteria',
+  cast:[['E',380],['O',640],['A',920,1]],
+  lines:[
+    ['', "Lunch. The cafeteria. Duco has been a dad for three hours. He is very deep in character.", 'stick:mustache:O:0:34:.8|sfx:tick', 'O:n,E:sad'],
+    ['O', "Eldgie. Elbows off the table.", '', 'O:a'],
+    ['E', "Duco. The bit's working. You can relax now.", '', 'E:n'],
+    ['O', "Relax? Do you know what a mortgage is, son?", '', 'O:a,E:c'],
+    ['E', "...No?", '', 'E:c'],
+    ['O', "Neither do I. But I'm worried about it.", '', 'O:sad'],
+    ['E', "Can I have my phone back?", '', 'E:sad'],
+    ['O', "No screens at the dinner table.", '', 'O:a'],
+    ['E', "It's LUNCH.", '', 'E:a'],
+    ['O', "Not with that attitude.", '', 'O:a,E:a'],
+    ['A', "Mr. Eldgie! The parents are short a player. Would you play on OUR team today?", '', 'A:h,O:o'],
+    ['O', "(deep voice) I'd be honored, ma'am. My knees aren't what they used to be. But I'll give it my all.", '', 'O:s'],
+    ['E', "You're on the OTHER team?!", 'shake', 'E:o'],
+    ['O', "Son. Every dad has to face his boy one day.", '', 'O:s'],
+    ['E', "It's been THREE HOURS.", 'rim', 'E:a,A:c'],
+  ]
+});
+
+EPISODE13.push({
+  wear:[['O','flatcap'],['O','dadglasses'],['A','parentbadge'],['K','whistle']],
+  title:'Parents vs Kids', bg:'gym', zoom:0.88,
+  cast:[['I',160],['J',300],['E',460],['K',640],['O',820,1],['A',990,1]],
+  lines:[
+    ['', "3:00 PM. The gym. The Parents versus Kids game. The whole school is watching.", 'stick:mustache:O:0:34:.8|sfx:applause', 'E:s,O:s,A:s,K:n,J:n,I:h'],
+    ['K', "Final point wins. Play ball.", 'sfx:whistle', 'K:n'],
+    ['', "Eldgie dribbles. Duco jogs to guard him. It is a very dad jog.", 'hold:E:ball|sfx:dribble', 'E:s,O:n'],
+    ['O', "OH. My back.", '', 'O:sad,E:c'],
+    ['E', "We've been playing for four seconds!", '', 'E:o'],
+    ['', "Eldgie passes to Josh. Out of nowhere, ATI steals the ball.", 'hold:E|sfx:swish', 'J:o,A:s,E:o'],
+    ['J', "MOM?!", '', 'J:o'],
+    ['', "ATI dribbles the length of the court. She jumps. She dunks.", 'ball:900,460;1120,250;1120,330|swish|shake|sfx:cheer', 'A:h,J:o,I:o,E:o,O:o'],
+    ['A', "Captain of the national youth team. 1994.", '', 'A:s'],
+    ['I', "Josh. Your mom is AMAZING.", '', 'I:h,J:o'],
+    ['J', "...She really is, isn't she?", '', 'J:h,A:h'],
+    ['K', "Tie game. Next basket wins.", 'sfx:whistle', 'K:n'],
+    ['', "Eldgie gets the ball. Duco is the only one between him and the basket.", 'hold:E:ball|sfx:noir', 'E:s,O:s'],
+    ['O', "(whispering) Son. A good dad knows when to win.", '', 'O:s'],
+    ['E', "(whispering) Duco...", '', 'E:o'],
+    ['O', "(whispering) And when to fall over.", '', 'O:s'],
+    ['', "Duco trips. It is the most beautiful fall in the history of the gym. A single perfect tear rolls down his cheek.", 'faint:O|sfx:thud', 'O:sad,E:o'],
+    ['', "Eldgie shoots.", 'hold:E|ball:560,440;1120,250;1120,330|swish|sfx:cheer|confetti', 'E:h,ALL:o'],
+    ['K', "KIDS WIN!", 'sfx:whistle', 'K:h,E:h,J:h,I:h'],
+    ['A', "...That was a VERY good fall.", 'rim', 'A:c'],
+  ]
+});
+
+EPISODE13.push({
+  wear:[['O','flatcap'],['O','dadglasses'],['O','parentbadge'],['A','parentbadge']],
+  title:'Parents Association', bg:'hallway',
+  cast:[['E',260],['O',440],['K',620],['J',860],['I',1020,1],['A',1180,1]],
+  props:[['parentbanner',640]],
+  lines:[
+    ['', "4:00 PM. The parents are leaving.", 'unfaint:O|stick:mustache:O:0:34:.8|sfx:steps', 'O:n,K:h'],
+    ['K', "Mr. Eldgie. The parents' association needs a new president. They voted for you.", '', 'K:h,O:o,E:o'],
+    ['O', "(deep voice) ...I would be honored.", '', 'O:s'],
+    ['E', "(whispering) Duco. The game's over. The bit is OVER.", '', 'E:a'],
+    ['O', "(whispering) Son. The bit is never over.", '', 'O:s'],
+    ['K', "Our first meeting is Thursday. About the parking lot.", '', 'K:n'],
+    ['O', "Finally. Somebody is going to fix the parking lot.", '', 'O:h'],
+    ['E', "...You don't even have a car.", 'rim', 'E:sad'],
+    ['I', "Josh. Do you think your mom could teach me that move?", '', 'I:h,J:o'],
+    ['J', "...Sure. Yeah. She'd love that.", '', 'J:h'],
+    ['I', "And maybe we could sit together at lunch tomorrow?", '', 'I:h'],
+    ['J', "YES. I mean. Yes. Sure. Cool.", 'jump:J', 'J:h,I:h'],
+    ['A', "Can I come?", '', 'A:h'],
+    ['J', "NO.", 'hearts:J', 'J:a,A:s,I:l'],
+  ]
+});
+
+EPISODE13.push({
+  wear:[['RM','parentbadge']],
+  title:'Sichen\'s Parent', bg:'detention',
+  cast:[['S',460],['RM',780,1]],
+  lines:[
+    ['', "Meanwhile. Detention. Sichen's parents are at work. So he brought somebody else.", 'hold:RM|sfx:beep', 'S:h,RM:h'],
+    ['S', "Thanks for coming, MONI.", '', 'S:h'],
+    ['RM', "I AM YOUR ROBOT FATHER NOW. TELL ME A JOKE, SON.", '', 'RM:h'],
+    ['S', "Okay! So I walk into the zoo, right...", '', 'S:h'],
+    ['RM', "HA. HA. HA HA HA HA HA.", 'spin:RM|laugh', 'RM:l,S:o'],
+    ['S', "MONI, I haven't even GOTTEN to the joke yet!", '', 'S:a'],
+    ['RM', "I KNOW. I AM VERY PROUD OF YOU.", 'hearts:S', 'RM:h,S:o'],
+    ['S', "...Honestly? I'll take it.", 'rim', 'S:h'],
+  ]
+});
+
+EPISODE13.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Duco is still Gary. The parking lot meeting is Thursday.']] });
+;
+/* ===== script_s2e6_1.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 6 "Lina Drops In" (part 1)
+// LINA'S ARC: she's the best skater in school, but only when nobody is watching. Her brother enters her in Ramp Riot.
+//   Coach: Sichen, the one person who keeps performing even though nobody ever hears the end. Advice: ATI.
+// B-plot: Lars & Giancarlo print 200 fan shirts. They say LENA.
+// C-plot: Josh learns that "help" sometimes means unplugging the smoke machine.
+// Pacing: short scenes, A/B intercut, a montage, everything pays off in the contest.
+// new: hold:ID:ride / hold:ID:board | object lenashirt | props riotposter, rampriot, judges
+const EPISODE14 = [];
+
+EPISODE14.push({
+  wear:[['I','skatehelmet']],
+  title:'Cold Open', bg:'skatepark',
+  cast:[['I',230]],
+  lines:[
+    ['', "Saturday. 6:45 AM. The skatepark. Nobody is here. Except Lina.", 'hold:I:ride|sfx:skate', 'I:n'],
+    ['', "Lina drops in off the big ramp and flies across the park.", 'move:I:820|sfx:skate', 'I:h'],
+    ['', "She jumps the rail. She spins. She lands it.", 'jump:I|spin:I|sfx:clack', 'I:h'],
+    ['I', "...Yes.", '', 'I:h'],
+    ['J', "LINA?!", 'enter:J:180', 'J:o,I:o'],
+    ['', "Lina stops instantly, steps off the board, and looks at the sky like nothing happened.", 'hold:I:board|sfx:scratch', 'I:n'],
+    ['I', "Oh. Hi, Josh. I was just... standing here.", '', 'I:n'],
+    ['J', "You were FLYING. That was the best thing I've ever seen.", '', 'J:o'],
+    ['I', "You saw that?", '', 'I:o'],
+    ['J', "You're better than anyone at school. Why do you never skate when people are here?", '', 'J:c'],
+    ['I', "Because when people watch... I freeze.", '', 'I:sad'],
+    ['J', "Like, nervous?", '', 'J:c'],
+    ['I', "Like, frozen. Arms. Legs. Brain. Everything.", '', 'I:sad'],
+    ['', "Lina's phone buzzes. It's a text from her brother.", 'phone:I:Kenji: entered u in RAMP RIOT. saturday. ur welcome', 'I:o'],
+    ['I', "...He entered me in Ramp Riot. In front of the whole city.", '', 'I:o'],
+    ['J', "That's in ONE WEEK!", '', 'J:o'],
+    ['I', "Josh. I'm not doing it.", '', 'I:a'],
+  ]
+});
+
+EPISODE14.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Season 2'],['TITLE','Episode 6: "Lina Drops In"']] });
+
+EPISODE14.push({
+  title:'Everybody Knows', bg:'hallway',
+  cast:[['I',620],['J',800,1]],
+  lines:[
+    ['', "Monday. The east hallway. Lina's brother has been busy.", 'prop:riotposter:280|sfx:pop', 'I:o,J:o'],
+    ['R', "LINA! You're on a POSTER! Bro, you're famous!", 'enter:R:1100', 'R:h,I:o'],
+    ['I', "Please stop saying that out loud.", '', 'I:sad'],
+    ['N', "Lina! Is it true you can do a backflip on wheels?", 'enter:N:120', 'N:h,I:o'],
+    ['I', "...Who told you that?", '', 'I:o'],
+    ['N', "The poster!", '', 'N:h'],
+    ['', "Lina hides behind Josh. Josh is not very wide.", 'move:I:900|sfx:whoosh', 'I:sad,J:o'],
+    ['J', "Okay! Everybody give her some space!", '', 'J:a'],
+    ['R', "Bro. Two hundred people already said they're coming.", '', 'R:h,I:o'],
+    ['I', "Two... HUNDRED?", 'freeze:I|sfx:freeze', 'I:o'],
+    ['J', "...Lina? Blink if you're okay.", '', 'J:o'],
+    ['', "Lina does not blink.", '', 'J:o,R:o,N:o'],
+  ]
+});
+
+EPISODE14.push({
+  title:'Merch', bg:'cafeteria', music:'hustle',
+  cast:[['L',440],['Y',760,1]],
+  lines:[
+    ['', "Meanwhile. The cafeteria. Lars & Giancarlo Inc. has spotted an opportunity.", 'sfx:cash', 'L:s,Y:s'],
+    ['Y', "Two hundred fans. Zero merch. That's a crime, Lars. And I know crimes.", '', 'Y:s'],
+    ['L', "Which is why I printed two hundred T-shirts. Behold.", 'obj:lenashirt:L|sfx:sparkle', 'L:h'],
+    ['Y', "...Lars. It says LENA.", '', 'Y:o'],
+    ['L', "Yes. Lina.", '', 'L:s'],
+    ['Y', "L. E. N. A.", '', 'Y:a'],
+    ['L', "...The printer guy has a strong accent.", '', 'L:sad'],
+    ['Y', "You WROTE IT DOWN for him!", 'shake', 'Y:a'],
+    ['L', "Giancarlo. Nobody reads T-shirts. They read vibes.", '', 'L:s'],
+    ['Y', "...Ten euros each. Not a cent less.", '', 'Y:s,L:h'],
+  ]
+});
+
+EPISODE14.push({
+  wear:[['I','skatehelmet']],
+  title:'The Freeze', bg:'skatepark',
+  cast:[['I',260],['J',760],['N',900],['M',1050,1]],
+  lines:[
+    ['', "After school. The skatepark. Josh brought a small, quiet audience so she can practice.", 'hold:I:board|sfx:skate', 'I:sad,J:h,N:h,M:n'],
+    ['J', "They're going to be super quiet. Right, guys?", '', 'J:s'],
+    ['N', "Totally quiet.", '', 'N:h'],
+    ['M', "Silent. Like a song with no notes.", '', 'M:n'],
+    ['I', "Okay. Okay. Just... don't look at me.", 'hold:I:ride', 'I:sad'],
+    ['', "Lina pushes off and rolls toward the rail. She's doing it.", 'move:I:560|sfx:skate', 'I:n'],
+    ['N', "GO LINA! YOU'VE GOT THIS! WOOOOO!", 'jump:N|sfx:cheer', 'N:h'],
+    ['', "Lina stops dead. Her whole body locks up.", 'freeze:I|sfx:freeze', 'I:o,N:o'],
+    ['J', "NATHAN.", '', 'J:a'],
+    ['N', "That was my QUIET cheer!", '', 'N:o'],
+    ['M', "To be fair, that is quiet for Nathan.", '', 'M:c'],
+    ['', "Lina slowly thaws out and steps off the board.", 'thaw:I|hold:I:board', 'I:sad'],
+    ['I', "See? This is why. I'm only good when nobody is watching.", '', 'I:sad'],
+    ['J', "Lina, wait...", '', 'J:sad'],
+    ['I', "I'm going to tell my brother to take my name off the list.", 'exit:I', 'I:sad'],
+    ['N', "...Was it the WOOO? I feel like it was the WOOO.", '', 'N:sad'],
+    ['M', "It was the WOOO.", '', 'M:n,N:sad'],
+  ]
+});
+
+EPISODE14.push({
+  title:'The Roof', bg:'rooftop',
+  cast:[['I',380]],
+  lines:[
+    ['', "Sunset. The school roof. Lina came up here to be alone.", 'sfx:wind', 'I:sad'],
+    ['S', "...and THEN the zookeeper says...", 'enter:S:900', 'S:h,I:o'],
+    ['I', "Sichen? Who are you talking to?", '', 'I:c'],
+    ['S', "Oh! Hi, Lina. The pigeons. They're my practice audience. They never interrupt.", '', 'S:h'],
+    ['I', "Do they laugh?", '', 'I:c'],
+    ['S', "No. But they stay. That's more than most people.", '', 'S:n'],
+    ['I', "...Can I ask you something weird?", '', 'I:n'],
+    ['S', "Weird is my whole thing.", '', 'S:h'],
+    ['I', "Every day you start a joke. And every day something cuts you off. The bell. The PA. A robot.", '', 'I:n,S:sad'],
+    ['S', "Don't forget the fire drill. That one hurt.", '', 'S:sad'],
+    ['I', "So why do you keep going? Doesn't it scare you? Everybody watching?", '', 'I:c'],
+    ['S', "Honestly? Every single time.", '', 'S:n,I:o'],
+    ['S', "But the scary part only lasts until I start. Then it's just me and the joke. And the joke is fun.", '', 'S:h'],
+    ['I', "...I froze today. In front of three people. One of them was Milo.", '', 'I:sad'],
+    ['S', "Milo's a tough crowd. He reviews my jokes like albums.", '', 'S:s,I:l'],
+    ['I', "Sichen. Could you teach me? How to keep going?", '', 'I:n'],
+    ['S', "Nobody has ever asked me to teach them anything.", '', 'S:o'],
+    ['S', "...Yes. Absolutely. Be at the skatepark tomorrow. Bring the board. And earplugs.", 'jump:S', 'S:h,I:h'],
+    ['I', "Why earplugs?", '', 'I:c'],
+    ['S', "Trust the process.", '', 'S:s'],
+  ]
+});
+;
+/* ===== script_s2e6_2.js ===== */
+// THE SICHEN LI SHOW: Season 2, Episode 6 "Lina Drops In" (part 2)
+
+EPISODE14.push({
+  wear:[['I','skatehelmet']],
+  title:'Training', bg:'skatepark', music:'summer',
+  cast:[['I',260],['S',900,1]],
+  lines:[
+    ['', "Tuesday. Training, day one.", 'hold:I:board|sfx:tick', 'I:n,S:h'],
+    ['S', "Rule one. You skate. I talk. LOUDLY. You do NOT stop.", '', 'S:s'],
+    ['I', "That's the whole method?", '', 'I:c'],
+    ['S', "It's worked for me for five years. Mostly.", '', 'S:h'],
+    ['', "Lina pushes off. Sichen starts a joke at full volume.", 'hold:I:ride|move:I:600|sfx:skate', 'I:n,S:h'],
+    ['S', "SO I WALK INTO A BAKERY, RIGHT? AND THE BAKER IS A BAGEL...", 'shake', 'S:h'],
+    ['', "Lina wobbles. But she keeps going, all the way to the rail.", 'jump:I|sfx:clack', 'I:o'],
+    ['I', "I didn't stop!", '', 'I:h'],
+    ['S', "And I didn't finish! We're BOTH winning!", '', 'S:h,I:l'],
+    ['', "Wednesday. Day two. Sichen brought a scarier audience.", 'move:I:260|enter:RM:1150|sfx:grind', 'RM:h,I:o'],
+    ['RM', "HELLO. I AM HERE TO WATCH YOU. INTENSELY.", '', 'RM:n,I:o'],
+    ['I', "Is the robot really necessary?", '', 'I:sad'],
+    ['S', "MONI is the scariest audience I know. It gives notes.", '', 'S:s'],
+    ['', "Lina drops in while MONI stares at her. She almost freezes. Then she spins.", 'move:I:640|spin:I|sfx:skate', 'I:n,RM:o'],
+    ['RM', "SPIN DETECTED. SEVEN OUT OF TEN. NEEDS MORE SPIN.", 'sfx:beep', 'RM:s'],
+    ['I', "Seven?! That was at LEAST an eight!", '', 'I:a'],
+    ['S', "Look at you. Arguing with the audience. You're a natural.", '', 'S:h,I:o'],
+    ['', "Thursday. Day three. The loudest audience in the school.", 'exit:RM|move:I:260|enter:T:1140|sfx:kids', 'T:h,I:o'],
+    ['T', "HI LINA! I'M YOUR NUMBER ONE FAN! I GOT A SHIRT!", 'jump:T|obj:lenashirt:T', 'T:h'],
+    ['I', "...It says LENA.", '', 'I:c'],
+    ['T', "Lars sold it to me! Ten buttons!", '', 'T:h'],
+    ['', "Lina laughs. And while she's laughing, she lands her hardest trick yet.", 'move:I:640|jump:I|spin:I|sfx:clack|confetti', 'I:l,S:o,T:h'],
+    ['S', "Lina. Did you see what just happened?", '', 'S:o'],
+    ['I', "...I wasn't thinking about the people. I was laughing.", '', 'I:o'],
+    ['S', "That's the secret. You can't be scared and laughing at the same time.", '', 'S:h,I:h'],
+  ]
+});
+
+EPISODE14.push({
+  title:'Not Helping', bg:'courtyard',
+  cast:[['J',440],['M',760,1]],
+  lines:[
+    ['', "Meanwhile. The courtyard. Josh is building a very big sign.", 'sfx:rustle', 'J:h,M:n'],
+    ['M', "Josh. That sign is bigger than you.", '', 'M:c'],
+    ['J', "It has to be! It's for Lina. Fifty lights, a speaker, and a smoke machine.", '', 'J:h'],
+    ['M', "Did she ask for a smoke machine?", '', 'M:c'],
+    ['J', "...She asked me to not help.", '', 'J:sad'],
+    ['M', "So.", '', 'M:n'],
+    ['J', "So I'm helping by not helping. Loudly.", '', 'J:s'],
+    ['M', "Josh. Remember when I wrote you a whole script for talking to her?", '', 'M:n'],
+    ['J', "...She liked the part I made up.", '', 'J:o'],
+    ['M', "Exactly. She doesn't need a smoke machine. She needs you to show up and be normal.", '', 'M:s'],
+    ['J', "I've never been normal around her. Not once.", '', 'J:sad'],
+    ['M', "Then it's a big week for both of you.", '', 'M:h,J:sad'],
+    ['', "Josh unplugs the smoke machine.", 'sfx:unplug', 'J:n,M:h'],
+  ]
+});
+
+EPISODE14.push({
+  title:'Free', bg:'hallway', music:'hustle',
+  cast:[['L',620],['Y',860,1]],
+  props:[['riotposter',280]],
+  lines:[
+    ['', "Meanwhile. The east hallway. Sales are... complicated.", 'sfx:cash', 'L:s,Y:sad'],
+    ['Y', "We sold one shirt. To Thomas. He paid in buttons.", '', 'Y:sad'],
+    ['L', "Buttons are a currency, Giancarlo. In some places.", '', 'L:s'],
+    ['H', "Nobody's buying them because they're spelled wrong.", 'enter:H:1120', 'H:n'],
+    ['L', "It's a limited edition. Misprints are worth MORE.", '', 'L:s'],
+    ['H', "That's stamps.", '', 'H:n'],
+    ['L', "...Is it not shirts?", '', 'L:o'],
+    ['H', "It's not shirts.", '', 'H:n'],
+    ['Y', "Farah. You're the realist. What do we do with two hundred LENA shirts?", '', 'Y:c'],
+    ['H', "Give them away at the contest. People love free stuff. And Lina gets a crowd that's on her side.", '', 'H:n,Y:o,L:o'],
+    ['L', "GIVE them? For FREE?", 'shake', 'L:o'],
+    ['Y', "...Lars. I think that's called being nice.", '', 'Y:o'],
+    ['L', "I've heard of it.", '', 'L:sad'],
+  ]
+});
+
+EPISODE14.push({
+  title:'The Night Before', bg:'house', music:'pod',
+  cast:[['J',360],['A',620]],
+  lines:[
+    ['', "Friday night. Josh's house. The doorbell rings.", 'hold:I:board|sfx:ding', 'J:o,A:n'],
+    ['I', "Hi, Josh. Is your mom home?", 'enter:I:1060', 'I:n,J:o'],
+    ['J', "...You're here for my MOM?", '', 'J:o'],
+    ['A', "Of course she's here for me. Hello, Lina. Come in.", '', 'A:h,J:sad'],
+    ['J', "I'll just... be in my room.", 'exit:J', 'J:sad'],
+    ['I', "You were captain of the national team. Did you ever freeze before a big game?", '', 'I:n'],
+    ['A', "My first final. Nineteen ninety-four. Ten thousand people. I froze for nine whole seconds.", '', 'A:n,I:o'],
+    ['I', "What made you unfreeze?", '', 'I:c'],
+    ['A', "My mother. In the stands. She'd made a huge sign with my name on it. She spelled it wrong.", '', 'A:s'],
+    ['I', "...What did it say?", '', 'I:c'],
+    ['A', "“GO ATTI.” With two Ts. In front of ten thousand people.", '', 'A:l,I:l'],
+    ['A', "I laughed so hard I forgot to be scared. Then I scored eleven points.", '', 'A:h'],
+    ['I', "...You can't be scared and laughing at the same time.", '', 'I:o'],
+    ['A', "Exactly. Who told you that?", '', 'A:c'],
+    ['I', "Sichen.", '', 'I:h'],
+    ['A', "...The boy who never finishes his jokes?", '', 'A:o'],
+    ['I', "He's going to finish one tomorrow. I'm going to make sure.", '', 'I:s,A:h'],
+    ['J', "(from upstairs) Is she still here? Should I come down?", '', 'J:c'],
+    ['A', "No.", '', 'A:s,I:l'],
+    ['I', "Yes!", 'hearts:I', 'I:h,A:o'],
+  ]
+});
+
+EPISODE14.push({
+  wear:[['I','skatehelmet'],['R','headmic']],
+  title:'Ramp Riot', bg:'skatepark', zoom:0.88,
+  cast:[['I',170],['S',370],['J',520],['D',660],['T',800],['R',1000,1]],
+  props:[['rampriot',640],['judges',1170]],
+  lines:[
+    ['', "Saturday. Ramp Riot. Two hundred people. Every single one is wearing a free pink shirt.", 'hold:I:ride|shirt:D:LENA|shirt:T:LENA|sfx:kids', 'D:h,T:h,J:h,S:h,I:o'],
+    ['R', "WELCOME TO RAMP RIOT! Next up, from Wombat Valley School... LINA!", 'sfx:cheer', 'R:h,I:o'],
+    ['', "Lina climbs to the top of the big ramp. She looks down. She looks at the crowd.", 'sfx:doki', 'I:o'],
+    ['', "She freezes.", 'freeze:I|sfx:freeze', 'I:o,J:o,S:o'],
+    ['R', "...Lina? Whenever you're ready.", '', 'R:o'],
+    ['', "Five seconds. Six. Seven.", 'sfx:tick', 'I:o,J:o,S:o,D:o,T:o'],
+    ['D', "GO, LENA!", 'jump:D|shake', 'D:a,I:o'],
+    ['T', "GO, LENA!!", 'jump:T', 'T:h'],
+    ['', "Two hundred people wave their shirts in the air. Every single one says LENA.", 'rain:lenashirt:16|sfx:cheer', 'D:h,T:h,J:o,I:o'],
+    ['I', "...It says LENA.", '', 'I:o'],
+    ['S', "Hey, Lina! So I walk into the zoo, right...", '', 'S:h,I:o'],
+    ['', "Lina laughs. The ice cracks.", 'thaw:I|sfx:crash', 'I:l'],
+    ['', "And Lina drops in.", 'move:I:640|sfx:skate', 'I:h'],
+    ['', "She hits the rail.", 'jump:I|sfx:clack', 'I:h,J:o,S:o,D:o,T:o'],
+    ['', "She spins once. Twice. Three times.", 'spin:I|sfx:spin', 'I:h'],
+    ['', "She lands it.", 'shake|sfx:boom|confetti', 'I:h,J:h,S:h,D:h,T:h'],
+    ['R', "WHAT. WAS. THAT?!", 'sfx:cheer', 'R:o'],
+    ['J', "THAT'S LINA! L-I-N-A!", 'jump:J', 'J:h'],
+    ['D', "...It's spelled with an I?", '', 'D:c'],
+    ['J', "It has ALWAYS been spelled with an I!", 'rim', 'J:a,D:sad'],
+  ]
+});
+
+EPISODE14.push({
+  wear:[['I','skatehelmet'],['R','headmic']],
+  title:'The End of the Joke', bg:'skatepark', music:'finale',
+  cast:[['I',380],['S',540],['J',700],['R',980,1]],
+  props:[['rampriot',640],['judges',1170]],
+  lines:[
+    ['', "Ten minutes later. The judges have decided.", 'hold:I:board|sfx:drumroll', 'I:o,S:o,J:o,R:n'],
+    ['R', "In third place... LINA!", 'sfx:cheer', 'R:h,I:o'],
+    ['J', "THIRD?! She did THREE spins!", '', 'J:a'],
+    ['I', "Josh. Josh. It's okay.", '', 'I:h'],
+    ['J', "It is?", '', 'J:o'],
+    ['I', "Last week I couldn't skate in front of Nathan. Today I skated in front of two hundred people. In the wrong shirt.", '', 'I:h,J:h'],
+    ['R', "And now, for the BEST TRICK award, we're going to...", '', 'R:h'],
+    ['I', "Wait. Reshman. Hold on one second.", '', 'I:s,R:o'],
+    ['I', "Sichen. You never get to finish a joke.", '', 'I:n,S:o'],
+    ['S', "...Never.", '', 'S:sad'],
+    ['I', "Finish it now. Nobody is going to cut you off. I'll make sure.", '', 'I:s'],
+    ['', "Lina glares at the loudspeaker. Then the school bell across the street. Then Reshman's microphone.", 'sfx:noir', 'I:a,R:o'],
+    ['R', "(whispering) I'm not touching it.", '', 'R:o'],
+    ['S', "Okay. So I walk into the zoo, right? And I'm lost. Totally lost.", '', 'S:h'],
+    ['S', "So I go up to a penguin to ask for directions.", '', 'S:h'],
+    ['S', "And the penguin looks at me and says: “Buddy. I'm from Antarctica. YOU tell ME.”", '', 'S:h'],
+    ['', "Silence.", 'sfx:cricket', 'I:n,J:n,R:n,S:o'],
+    ['I', "...Ha.", '', 'I:h'],
+    ['', "Lina laughs. Then Josh. Then Reshman. Then two hundred people in pink shirts.", 'laugh|sfx:cheer', 'I:l,J:l,R:l,S:o'],
+    ['S', "...They heard it. They heard the END.", 'jump:S|confetti', 'S:h'],
+    ['I', "Thanks for teaching me, coach.", '', 'I:h,S:h'],
+    ['S', "Thanks for waiting, Lina.", 'hearts:S', 'S:h'],
+  ]
+});
+
+EPISODE14.push({
+  title:'Signed', bg:'cafeteria',
+  cast:[['J',420],['I',600,1]],
+  lines:[
+    ['', "Monday. The cafeteria.", 'hold:I|sfx:chime', 'I:h,J:h'],
+    ['L', "Lina! Big fan. Would you sign our last LENA shirt?", 'enter:L:980|obj:lenashirt:L', 'L:s,I:c'],
+    ['I', "Sure.", '', 'I:h'],
+    ['', "Lina crosses out the E and writes an I.", 'sfx:rustle', 'I:s'],
+    ['Y', "Signed AND corrected by the athlete. Lars. Now it's worth more.", 'enter:Y:1160', 'Y:o,L:o'],
+    ['H', "...That's actually true this time.", 'enter:H:150', 'H:n'],
+    ['L', "FINALLY.", 'jump:L|sfx:cash', 'L:h'],
+    ['J', "So. Lina. Skatepark tomorrow?", '', 'J:n'],
+    ['I', "Yeah. And Josh? You can watch.", '', 'I:h,J:o'],
+    ['J', "...Really?", '', 'J:o'],
+    ['I', "Just don't WOOO.", 'rim', 'I:s,J:h'],
+  ]
+});
+
+EPISODE14.push({ title:'END', bg:'title', cast:[], lines:[['TITLE','NEXT TIME on THE SICHEN LI SHOW'],['TITLE','Sichen finished a joke. Two hundred people heard it.']] });
+;
 /* ===== action.js ===== */
 // Action director: replaces the narrator. Every caption line is turned into something you SEE.
 //  - places/times  -> a sign that swings in at the top-left
@@ -3625,6 +5293,14 @@ const O={
   confettiCannon:`<path d="M-30,10 L20,-20 L28,-8 L-22,22 Z" fill="#ff4fa0" stroke="${K}" stroke-width="3"/>`,
   snowflake:`<text text-anchor="middle" y="10" font-size="34" fill="#dff4ff" stroke="#6ab0d8" stroke-width="1">❄</text>`,
   heartletter:`<rect x="-28" y="-18" width="56" height="36" rx="3" fill="#fffaf0" stroke="${K}" stroke-width="2.5"/><path d="M-28,-18 L0,4 L28,-18" stroke="${K}" stroke-width="2.5" fill="none"/><path d="M0,10 C-10,2 -6,-6 0,-2 C6,-6 10,2 0,10 Z" fill="#ff4fa0" stroke="${K}" stroke-width="1.5"/>`,
+  lenashirt:`<path d="M-30,-26 L-14,-30 Q0,-22 14,-30 L30,-26 L42,-8 L30,0 L28,-6 V30 H-28 V-6 L-30,0 L-42,-8 Z" fill="#ff4fa0" stroke="${K}" stroke-width="2.5" stroke-linejoin="round"/><text y="12" text-anchor="middle" font-family="Impact,sans-serif" font-size="15" fill="#fff" stroke="${K}" stroke-width="1" paint-order="stroke">LENA</text>`,
+  citation:`<g transform="rotate(-8)"><rect x="-26" y="-34" width="52" height="68" fill="#ff9ac8" stroke="${K}" stroke-width="2.5"/><rect x="-26" y="-34" width="52" height="14" fill="#e8202a" stroke="${K}" stroke-width="2.5"/><text y="-23" text-anchor="middle" font-family="Impact,sans-serif" font-size="9" fill="#fff">VIOLATION</text><path d="M-18,-10 H18 M-18,0 H12 M-18,10 H16" stroke="${K}" stroke-width="2"/><path d="M-18,22 q6,-8 12,0 t12,0" stroke="${K}" stroke-width="2" fill="none"/></g>`,
+  sparks:`<g class="o-smoke"><circle cx="-14" cy="-10" r="22" fill="#8a8f99" opacity=".8"/><circle cx="12" cy="-24" r="26" fill="#a8acb4" opacity=".8"/><circle cx="0" cy="-48" r="18" fill="#c0c4cc" opacity=".7"/></g><g class="o-shine">${[[-30,10],[30,0],[-10,26],[20,30]].map(([x,y])=>`<path d="M${x},${y} l6,-12 l2,8 l8,-4 l-6,12 l-2,-8 Z" fill="#ffd21f" stroke="${K}" stroke-width="1.5"/>`).join('')}</g>`,
+  granola:`<g transform="rotate(-10)"><rect x="-30" y="-11" width="60" height="22" rx="4" fill="#e8a548" stroke="${K}" stroke-width="2.5"/><path d="M-30,-11 l-6,11 l6,11 M30,-11 l6,11 l-6,11" fill="#c8864a" stroke="${K}" stroke-width="2"/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#5a3a22">CRUNCH</text></g>`,
+  leaf:`<path d="M-22,10 Q-20,-20 18,-22 Q20,10 -22,10 Z" fill="#5aae5a" stroke="${K}" stroke-width="2.5"/><path d="M-22,10 L12,-16" stroke="#2e6b3e" stroke-width="2"/>`,
+  pigeon:`<g class="o-waddle"><ellipse cy="-26" rx="30" ry="20" fill="#9aa4b4" stroke="${K}" stroke-width="3"/><circle cx="26" cy="-46" r="14" fill="#8a94a4" stroke="${K}" stroke-width="3"/><path d="M38,-48 l12,4 l-12,3 Z" fill="#e8a33a" stroke="${K}" stroke-width="1.5"/><circle cx="30" cy="-50" r="3" fill="#e8202a"/><path d="M20,-36 q8,6 16,0" stroke="#5aae9a" stroke-width="4" fill="none"/><path d="M-30,-30 l-16,-6 l4,12 Z" fill="#7a8494" stroke="${K}" stroke-width="2"/><path d="M-4,-6 v8 M8,-6 v8" stroke="#e8a33a" stroke-width="3"/></g>`,
+  marshmallow:`<rect x="-14" y="-12" width="28" height="24" rx="9" fill="#fffaf0" stroke="${K}" stroke-width="3"/><path d="M-8,-4 q8,-4 16,0" stroke="#e8e0c8" stroke-width="2" fill="none"/>`,
+  pinecone:`<path d="M0,-24 Q16,-10 12,10 Q6,24 0,26 Q-6,24 -12,10 Q-16,-10 0,-24 Z" fill="#8a5a34" stroke="${K}" stroke-width="2.5"/><path d="M-10,-6 l10,6 l10,-6 M-12,6 l12,6 l12,-6 M-8,16 l8,4 l8,-4" stroke="#5a3a1c" stroke-width="2" fill="none"/>`,
 };
 
 // ---------------- living backgrounds ----------------
@@ -3664,6 +5340,8 @@ const AMB={
   assemblyempty:()=>motes(14,200,1080,60,480),
   primary:()=>mobile(320)+mobile(960),
   office:()=>motes(10,100,1200,60,420),
+  hareoffice:()=>motes(12,100,1200,60,440),
+  courtyardnight:()=>twinkles(30)+motes(14,0,1280,300,560,'#e8ff7a'),
 };
 function ambient(bg){ const f=AMB[bg]; if(!f) return; const g=document.createElementNS(NS,'g'); g.setAttribute('class','ambient'); g.innerHTML=f(); C().bgL.appendChild(g); }
 
@@ -3722,6 +5400,12 @@ const RULES=[
   [/the soup/i, ()=>{ const id=['O'].find(slot); if(id) popAt('soup',id,2600,-30); }, 'any'],
   [/bell rings|final bell|BRRR+ING/i, ()=>{ put('bell',640,120,'o-pop',2200); }, 'cap'],
   [/folded note|opens the note|unfolds it/i, ()=>{ const id=['I','J'].find(slot); if(id) popAt('heartletter',id,2400,-30); }, 'cap'],
+  [/pigeon/i, ()=>{ put('pigeon',-80,640,'o-walkacross',7000); sfx('squeak'); }, 'any'],
+  [/granola bar/i, ()=>{ const id=['Y','L'].find(slot); if(id) popAt('granola',id,2600,-30); }, 'any'],
+  [/eats a leaf|a leaf/i, ()=>{ if(slot('X')) popAt('leaf','X',2200,-30); sfx('crunch'); }, 'cap'],
+  [/pine ?cone/i, ()=>{ const id=['X','J'].find(slot); if(id) popAt('pinecone',id,2600,-30); }, 'any'],
+  [/marshmallows?/i, ()=>{ rain('marshmallow',10); }, 'cap'],
+  [/price war|bidding war/i, ()=>{ const a=hand('Y'), b=hand('L'); if(a&&b){ for(let i=0;i<5;i++) after(()=>{ fly('coin',a.x,a.y,b.x,b.y,600,140,720,200); fly('coin',b.x,b.y,a.x,a.y,600,140,-720,200); },i*180); sfx('cash'); } }, 'cap'],
 ];
 let used=new Set(), lastScene=-1;
 function onLine(l,animate){
@@ -3756,11 +5440,25 @@ const W={
   bowtie:{svg:`<path d="M0,-142 L-22,-154 L-22,-130 Z M0,-142 L22,-154 L22,-130 Z" fill="#e8202a" ${OLW}/><circle cx="0" cy="-142" r="5" fill="#a8101a" ${OLW}/>`},
   whistle:{svg:`<path d="M-18,-150 Q0,-110 14,-150" stroke="#e8202a" stroke-width="3" fill="none"/><g transform="translate(2,-112)"><rect x="-10" y="-6" width="22" height="12" rx="5" fill="#c0c4cc" ${OLW}/><circle cx="12" cy="0" r="7" fill="#c0c4cc" ${OLW}/></g>`},
   sash:{svg:`<path d="M-44,-138 L44,-52 L30,-40 L-50,-120 Z" fill="#ffd21f" ${OLW}/><text x="-2" y="-86" text-anchor="middle" font-family="Impact,sans-serif" font-size="12" fill="#c22" transform="rotate(44 -2 -90)">MONITOR</text>`},
+  beanie:{top:1,svg:`<path d="M-60,-228 Q-60,-284 0,-286 Q60,-284 60,-228 Z" fill="#ff4fa0" ${OLW}/><path d="M-60,-228 Q0,-240 60,-228" stroke="#ffd21f" stroke-width="8" fill="none"/><path d="M-30,-282 Q0,-262 30,-282 M0,-286 V-258" stroke="#7fd1ff" stroke-width="5" fill="none"/><path d="M0,-286 V-306" stroke="${K}" stroke-width="4"/><g class="prop-spin"><path d="M0,-308 Q-34,-320 -46,-308 Q-34,-298 0,-308 Z" fill="#ffd21f" stroke="${K}" stroke-width="2.5"/><path d="M0,-308 Q34,-296 46,-308 Q34,-318 0,-308 Z" fill="#1aa39a" stroke="${K}" stroke-width="2.5"/></g><circle cy="-308" r="5" fill="#e8202a" stroke="${K}" stroke-width="2"/>`},
+  principalsash:{svg:`<path d="M-46,-140 L46,-52 L32,-38 L-52,-122 Z" fill="#1f56b0" ${OLW}/><path d="M-44,-132 L40,-52" stroke="#ffd21f" stroke-width="2.5"/><text x="-4" y="-84" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#fff" transform="rotate(44 -4 -88)">PRINCIPAL</text>`},
   volunteer:{svg:`<g transform="translate(26,-106) rotate(6)"><rect x="-22" y="-12" width="44" height="24" rx="3" fill="#fffaf0" ${OLW}/><rect x="-22" y="-12" width="44" height="8" fill="#7b2fa8"/><text y="8" text-anchor="middle" font-family="Impact,sans-serif" font-size="7.5" fill="${K}">VOLUNTEER</text></g>`},
+  flatcap:{top:1,svg:`<path d="M-60,-226 Q-58,-276 4,-278 Q58,-274 60,-236 Q30,-228 -60,-226 Z" fill="#7a6a5a" ${OLW}/><path d="M22,-236 Q70,-238 88,-222 Q62,-214 20,-226 Z" fill="#6a5a4a" ${OLW}/><path d="M-44,-262 Q0,-272 44,-256 M-50,-246 Q0,-256 50,-240" stroke="#5a4a3a" stroke-width="2.5" fill="none"/>`},
+  dadglasses:{svg:`<g fill="none" stroke="${K}" stroke-width="4"><path d="M-40,-186 H-6 Q-8,-168 -22,-168 Q-38,-168 -40,-186 Z M40,-186 H6 Q8,-168 22,-168 Q38,-168 40,-186 Z"/><path d="M-6,-184 Q0,-190 6,-184 M-40,-186 L-56,-192 M40,-186 L56,-192"/></g><path d="M-30,-182 l8,0 M14,-182 l8,0" stroke="#fff" stroke-width="2.5" opacity=".7"/>`},
+  parentbadge:{svg:`<g transform="translate(-24,-108) rotate(-6)"><rect x="-26" y="-14" width="52" height="30" rx="4" fill="#e8202a" ${OLW}/><text y="-3" text-anchor="middle" font-family="Impact,sans-serif" font-size="8" fill="#fff">HELLO I'M A</text><rect x="-22" y="1" width="44" height="12" fill="#fff"/><text y="11" text-anchor="middle" font-family="Marker Felt,cursive" font-size="10" fill="${K}">PARENT</text></g>`},
+  votef:{svg:`<g transform="translate(-26,-104)"><path d="M-8,10 L-14,34 L-4,28 L0,36 L4,28 L14,34 L8,10" fill="#1f3f7a" stroke="${K}" stroke-width="2"/><circle r="16" fill="#7fb0e8" ${OLW}/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#1f3f7a">FYON</text></g>`},
+  votel:{svg:`<g transform="translate(-26,-104)"><path d="M-8,10 L-14,34 L-4,28 L0,36 L4,28 L14,34 L8,10" fill="#c0392b" stroke="${K}" stroke-width="2"/><circle r="16" fill="#f29e1b" ${OLW}/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#fff">LARS</text></g>`},
+  votex:{svg:`<g transform="translate(-26,-104)"><path d="M-8,10 L-14,34 L-4,28 L0,36 L4,28 L14,34 L8,10" fill="#e8202a" stroke="${K}" stroke-width="2"/><circle r="16" fill="#ffd21f" ${OLW}/><text y="4" text-anchor="middle" font-family="Impact,sans-serif" font-size="8" fill="#e8202a">PIZZA!</text></g>`},
+  presidentsash:{svg:`<path d="M-46,-140 L46,-52 L32,-38 L-52,-122 Z" fill="#ffd21f" ${OLW}/><path d="M-44,-132 L40,-52" stroke="#e8202a" stroke-width="2.5"/><text x="-4" y="-84" text-anchor="middle" font-family="Impact,sans-serif" font-size="11" fill="#e8202a" transform="rotate(44 -4 -88)">PRESIDENT</text>`},
+  neckerchief:{svg:`<path d="M-34,-150 Q0,-140 34,-150 L4,-98 Q0,-94 -4,-98 Z" fill="#e8202a" ${OLW}/><path d="M-30,-146 Q0,-137 30,-146" stroke="#ffd21f" stroke-width="3" fill="none"/><rect x="-8" y="-132" width="16" height="11" rx="4" fill="#c8864a" stroke="${K}" stroke-width="2"/>`},
+  scouthat:{top:1,svg:`<path d="M-86,-226 Q0,-246 86,-226 Q90,-214 76,-212 Q0,-228 -76,-212 Q-90,-214 -86,-226 Z" fill="#8a6a3a" ${OLW}/><path d="M-46,-230 Q-48,-280 -16,-290 L0,-274 L16,-290 Q48,-280 46,-230 Z" fill="#a8844a" ${OLW}/><path d="M-46,-238 Q0,-250 46,-238" stroke="#5a3a22" stroke-width="6" fill="none"/>`},
+  twigs:{top:1,svg:`<g stroke="#7a4a2a" stroke-width="5" stroke-linecap="round" fill="none"><path d="M-30,-240 L-50,-292 M-42,-272 L-62,-280 M10,-250 L18,-306 M16,-288 L34,-300 M36,-236 L70,-270"/></g>${[[-58,-280],[34,-302],[72,-272],[-20,-262],[46,-250]].map(([x,y])=>`<path d="M${x},${y} q10,-10 18,0 q-8,10 -18,0 Z" fill="#5aae5a" stroke="${K}" stroke-width="2"/>`).join('')}`},
+  survivalbadge:{svg:`<g transform="translate(-28,-80)"><circle r="17" fill="#2e6b3e" ${OLW}/><circle r="12" fill="#ffd21f" stroke="${K}" stroke-width="1.5"/><path d="M0,-9 L7,4 H-7 Z M0,-3 L8,8 H-8 Z" fill="#2e6b3e"/><rect x="-1.5" y="8" width="3" height="3" fill="#7a4a2a"/></g>`},
+  bigbadge:{svg:`<g transform="translate(-28,-80)"><circle r="24" fill="#e8202a" ${OLW}/><circle r="18" fill="#fffaf0" stroke="${K}" stroke-width="1.5"/><text y="5" text-anchor="middle" font-family="Impact,sans-serif" font-size="12" fill="#e8202a">?!</text></g>`},
 };
 let wearing={};
 function wearSVG(id,name){ const w=W[name]; if(!w) return ''; const lift=(w.top&&CHARS[id].egg)?-26:0; return `<g transform="translate(0,${lift})">${w.svg}</g>`; }
-const BODY_WEAR=['badge','sticker','medal','bowtie','whistle','sash','volunteer'];
+const BODY_WEAR=['parentbadge','votef','votel','votex','presidentsash','neckerchief','survivalbadge','bigbadge','principalsash','badge','sticker','medal','bowtie','whistle','sash','volunteer'];
 function putOn(id,name,animate){ const s=slot(id); if(!s||!W[name]) return; if(s.el.querySelector(`.wear-${name}`)) return;
   // head items ride along with head tilts, body items with breathing/bobbing; both inherit the character's scale & facing
   const host=s.el.querySelector(BODY_WEAR.includes(name)?'.char .bod':'.char .head')||s.el.querySelector('.actor')||s.el;
@@ -3798,7 +5496,7 @@ const AUDIO = (() => {
     if(!ctx){ ctx=new (window.AudioContext||window.webkitAudioContext)();
       master=ctx.createDynamicsCompressor(); master.connect(ctx.destination);
       sfxBus=ctx.createGain(); sfxBus.connect(master);
-      musicBus=ctx.createGain(); musicBus.gain.value=.55; musicBus.connect(master);
+      musicBus=ctx.createGain(); musicBus.gain.value=.5; musicBus.connect(master);
       newBabBus(); }
     if(ctx.state==='suspended') ctx.resume(); return ctx; }
   function newBabBus(){ if(babBus){ try{babBus.gain.setTargetAtTime(0,ctx.currentTime,.02); const old=babBus; setTimeout(()=>old.disconnect(),300);}catch(e){} } babBus=ctx.createGain(); babBus.connect(master); }
@@ -3910,25 +5608,86 @@ const AUDIO = (() => {
     tiny:{bpm:120, bass:[48,0,55,0,48,0,55,0,53,0,57,0,55,0,59,0], lead:[84,0,88,0,91,0,88,0,89,0,86,0,84,0,0,0], lw:"sine", drums:"k...h...k...h.h."},
     finale:{bpm:118, bass:[43,0,50,0,48,0,50,0,45,0,52,0,50,0,47,0], lead:[67,0,71,74,0,74,72,71,69,0,72,0,71,69,67,0], lw:"square", drums:"k.h.s.h.k.k.s.hs"},
     summer:{bpm:126, bass:[48,0,48,55,0,55,53,0,50,0,50,57,0,57,55,0], lead:[76,0,79,0,84,0,83,81,79,0,76,0,77,79,0,0], lw:"triangle", drums:"k.hsk.hsk.hsk.hs"},
+    chief:{bpm:104, bass:[43,0,0,43,48,0,0,48,45,0,0,45,50,0,47,0], lead:[67,0,67,71,74,0,71,0,72,0,72,76,74,0,0,0], lw:"square", drums:"k..hs.h.k.k.s.h."},
+    camp:{bpm:88, bass:[43,0,0,0,50,0,0,0,48,0,0,0,45,0,0,0], lead:[67,0,71,0,74,0,0,72,71,0,69,0,67,0,0,0], lw:'triangle', drums:'k.....h.k.....h.'},
+    hustle:{bpm:96, bass:[38,0,38,0,41,0,0,43,38,0,38,0,45,0,43,0], lead:[0,0,62,0,0,65,0,0,67,0,0,0,65,0,62,0], lw:'square', drums:'k..hs..hk.h.s..h'},
+    campaign:{bpm:112, bass:[43,0,50,0,43,0,50,0,48,0,55,0,47,0,50,0], lead:[67,0,67,71,74,0,74,0,72,71,69,0,71,0,0,0], lw:'square', drums:'k.s.k.s.kks.k.ss'},
     hush:{bpm:70, bass:[45,0,0,0,0,0,0,0,41,0,0,0,0,0,0,0], lead:[0,0,69,0,0,72,0,0,0,0,71,0,0,67,0,0], lw:'sine', drums:'................'},
   };
-  let seq=null, cur=null, step=0, nextT=0, muted=false;
-  function drum(ch,t){ if(ch==='k'){tone(150,t,.18,'sine',.5,45,musicBus);} else if(ch==='s'){noise(t,.14,1800,.22,'bandpass',musicBus,null,.8);tone(200,t,.08,'triangle',.12,120,musicBus);} else if(ch==='h'){noise(t,.035,8000,.08,'highpass',musicBus);} }
-  function tick(){ const c=ac(); const p=P[cur]; if(!p) return; const sd=60/p.bpm/4;
-    while(nextT<c.currentTime+.12){ const i=step%16;
-      if(!muted){ if(p.bass[i]) tone(mf(p.bass[i]),nextT,sd*1.8,'triangle',.2,null,musicBus);
-        if(p.lead[i]) tone(mf(p.lead[i]),nextT,sd*1.6,p.lw,p.lw==='sawtooth'?.035:.05,null,musicBus);
-        if(p.drums[i]&&p.drums[i]!=='.') drum(p.drums[i],nextT);
-        if(i===0&&step%32===0&&p.lead) tone(mf(p.bass[0]+24),nextT,sd*8,'sine',.03,null,musicBus,.2); }
+  // ---- ARRANGER: turns each 1-bar loop above into an 8-bar piece ----
+  // form: intro, A, answer, bridge, A, A-high, bridge 2, turnaround with a drum fill.
+  // Each bar moves to a new chord (the whole loop is transposed), with a soft pad, a filtered lead with echo,
+  // a bell counter-melody in the bridges and gentler drums. The second time round, the bridges swap.
+  let seq=null, cur=null, step=0, nextT=0, muted=false, mus=null;
+  const MINOR=new Set(['tense','noir','sneak','drone','case','hush','pod','sunset']);
+  const AMBIENT=new Set(['drone','hush']);
+  const PROG_MAJ=[0,5,-3,7,0,5,2,7], PROG_MIN=[0,0,-4,-2,0,-4,-7,-5];
+  const FORM=['intro','A','A2','B','A','A3','B2','fill'];
+  const THIRD_MAJ={0:4,5:4,7:4,'-3':3,2:3}, THIRD_MIN={0:3,'-4':4,'-2':4,'-7':3,'-5':4};
+  function musChain(){ if(mus) return mus; const c=ac();
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200; lp.Q.value=.4; lp.connect(musicBus);
+    const lead=c.createBiquadFilter(); lead.type='lowpass'; lead.frequency.value=2300; lead.Q.value=.9; lead.connect(lp);
+    const dl=c.createDelay(1); const fb=c.createGain(); fb.gain.value=.28; const wet=c.createGain(); wet.gain.value=.22;
+    const dlf=c.createBiquadFilter(); dlf.type='lowpass'; dlf.frequency.value=1800;
+    lead.connect(dl); dl.connect(dlf); dlf.connect(fb); fb.connect(dl); dlf.connect(wet); wet.connect(lp);
+    const bass=c.createBiquadFilter(); bass.type='lowpass'; bass.frequency.value=900; bass.connect(lp);
+    mus={lp,lead,bass,dl}; return mus; }
+  // soft note with attack, short hold and smooth release
+  function note(f,t,d,type,vol,bus,att=.01,rel=.18){ const c=ac(),o=c.createOscillator(),g=c.createGain(); o.type=type; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+att); g.gain.setTargetAtTime(vol*.7,t+att,d*.4); g.gain.setTargetAtTime(0,t+d,rel/3);
+    o.connect(g).connect(bus); o.start(t); o.stop(t+d+rel+.1); return o; }
+  const hum=()=>.85+Math.random()*.3;
+  function drum(ch,t,v=1){ const M=mus.lp;
+    if(ch==='k'){ tone(120,t,.22,'sine',.34*v,42,M); }
+    else if(ch==='s'){ noise(t,.16,2200,.12*v,'bandpass',M,null,.7); tone(190,t,.07,'triangle',.07*v,120,M); }
+    else if(ch==='h'){ noise(t,.03,9000,.035*v,'highpass',M); }
+    else if(ch==='o'){ noise(t,.18,8000,.04*v,'highpass',M); }
+    else if(ch==='c'){ noise(t,1.4,6000,.06*v,'highpass',M,null,.5,.01); } }
+  function tick(){ const c=ac(); const p=P[cur]; if(!p) return; const sd=60/p.bpm/4; const m=musChain();
+    if(nextT<c.currentTime-.05) nextT=c.currentTime+.05;          // tab was asleep: skip ahead instead of playing a burst
+    const minor=MINOR.has(cur), amb=AMBIENT.has(cur), prog=minor?PROG_MIN:PROG_MAJ;
+    const root=(p.bass.find(n=>n)||48); const dt=Math.min(.9,sd*3); if(Math.abs(m.dl.delayTime.value-dt)>.001) m.dl.delayTime.setValueAtTime(dt,c.currentTime);
+    while(nextT<c.currentTime+.15){ const i=step%16, bar=Math.floor(step/16)%8, cyc=Math.floor(step/128);
+      let sec=FORM[bar]; if(cyc%2===1){ if(sec==='B') sec='B2'; else if(sec==='B2') sec='B'; }
+      if(cyc>0&&sec==='intro') sec='A';                       // only the very first bar is an intro
+      const off=amb?(bar%4===2?-2:0):prog[bar], t=nextT+(Math.random()-.5)*.006;
+      if(!muted){
+        // pad: a soft chord that changes every bar
+      const third=(minor?THIRD_MIN:THIRD_MAJ)[off]??(minor?3:4);
+        if(i===0){ const r=root+off+(root<45?24:12), len=sd*16*.98;
+          [0,third,7].forEach((iv,k)=>note(mf(r+iv),t,len,k?'triangle':'sine',amb?.03:.022,m.lp,.35,.6));
+          if(bar===1&&cyc%2===0&&!amb) drum('c',t,.8); }
+        // bass
+        const b=p.bass[i]; if(b&&!(sec==='intro'&&i%8)) { note(mf(b+off),t,sd*1.7,'triangle',.16*hum(),m.bass,.006,.12); note(mf(b+off-12),t,sd*1.5,'sine',.06,m.bass,.006,.1); }
+        // lead melody, varied by section
+        let ln=0, lv=1;
+        if(sec==='A') ln=p.lead[i];
+        else if(sec==='A2') ln=p.lead[(i+8)%16];
+        else if(sec==='A3'){ ln=p.lead[i]; if(ln&&i>=8) ln+=12; lv=.85; }
+        else if(sec==='B2'&&i<8) ln=p.lead[i];
+        else if(sec==='fill'&&i<10) ln=p.lead[i];
+        if(ln){ const w=p.lw==='sawtooth'?'triangle':p.lw; note(mf(ln+off),t,sd*1.5,w,(w==='square'?.032:.05)*lv*hum(),m.lead,.012,.16); }
+        // bell counter-melody in the bridges: broken chord, high and quiet
+        if((sec==='B'||(sec==='B2'&&i>=8)||sec==='intro')&&i%2===0&&!amb){ const r=root+off+(root<45?36:24), arp=[0,third,7,12,7,third,0,7];
+          note(mf(r+arp[(i/2)%8]),t,sd*1.4,'sine',sec==='intro'?.03:.045,m.lead,.004,.3); }
+        // drums: lighter in intro and bridges, a fill at the end of the turnaround
+        let d=p.drums[i]; if(d&&d!=='.'){ let v=hum();
+          if(sec==='intro'){ if(d!=='h') d=''; v*=.6; }
+          if(sec==='B'&&d==='k'&&i%8) d='';
+          if(sec==='fill'&&i>=12) d='s', v*=.5+(i-12)*.18;
+          if(d) drum(d,t,v); }
+        else if(sec==='fill'&&i>=12) drum('s',t,.5+(i-12)*.18);
+        else if(!amb&&sec!=='intro'&&i===14&&bar%2===1) drum('o',t,.7);
+      }
       nextT+=sd; step++; } }
   function music(name){ ac(); if(name===cur&&seq) return; stopMusic(); cur=name; if(!state.music||!P[name]) return; step=0; nextT=ctx.currentTime+.1; seq=setInterval(tick,30); }
   function stopMusic(){ if(seq) clearInterval(seq); seq=null; }
   function pauseMusic(){ stopMusic(); }
   function resumeMusic(){ if(cur&&state.music&&!seq){ nextT=ac().currentTime+.1; seq=setInterval(tick,30);} }
-  function duck(on){ if(!ctx) return; muted=on; musicBus.gain.setTargetAtTime(on?0:.55,ctx.currentTime,.05); }
+  function duck(on){ if(!ctx) return; muted=on; musicBus.gain.setTargetAtTime(on?0:.5,ctx.currentTime,.05); }
 
   // ---- BABBLE: gibberish syllables per character ----
-  const VOX={N:[200,'square',1],L:[330,'square',1.25],C:[210,'sawtooth',1.35],J:[260,'triangle',1.1],F:[240,'triangle',.95],D:[170,'sawtooth',1.4],R:[230,'square',1.15],M:[160,'triangle',.9],Z:[95,'sine',.55],S:[290,'square',1.15],A:[175,'sawtooth',.85],B:[420,'square',1.3],P:[120,'sawtooth',1],T:[360,'square',1.45],G:[380,'triangle',1],K:[130,'triangle',.85],W:[250,'square',1.05],I:[400,'triangle',1],Q:[370,'square',1.4],U:[350,'triangle',1.15],E:[150,'triangle',.9],O:[230,'sine',1.05],PA:[130,'square',.85]};
+  const VOX={N:[200,'square',1],L:[330,'square',1.25],C:[210,'sawtooth',1.35],J:[260,'triangle',1.1],F:[240,'triangle',.95],D:[170,'sawtooth',1.4],R:[230,'square',1.15],M:[160,'triangle',.9],Z:[95,'sine',.55],S:[290,'square',1.15],A:[175,'sawtooth',.85],B:[420,'square',1.3],P:[120,'sawtooth',1],T:[360,'square',1.45],G:[380,'triangle',1],K:[130,'triangle',.85],W:[250,'square',1.05],I:[400,'triangle',1],Q:[370,'square',1.4],U:[350,'triangle',1.15],E:[150,'triangle',.9],O:[230,'sine',1.05],X:[440,'triangle',1.45],Y:[150,'sawtooth',.8],H:[260,'sine',.9],V:[300,'square',1.2],RM:[180,'square',1.7],PA:[130,'square',.85]};
   function babble(id,text,mood){
     if(!state.babble) return; const v=VOX[id]; if(!v) return; const c=ac(); let t=c.currentTime+.05;
     const syl=Math.min(40,Math.max(2,Math.round(text.replace(/[^a-zA-ZÀ-ž]/g,'').length/2.6)));
@@ -3986,7 +5745,7 @@ const sfx=(n,...a)=>AUDIO.sfx(n,...a);
 
 let S=0, L=0, playing=false, gen=0, timers=[], lineStart=0;
 const slots={}; let zoom=1; const GIRLS=[['#2a1a10','#ff8fc8'],['#e0b040','#7fd1ff'],['#8a2a1a','#b6f07a'],['#3a2a6a','#ffd27a']]; let girlIdx=0;
-const MUSIC_FOR={hallway:'bounce',cafeteria:'walk',house:'tense',garage:'beat',street:'sneak',stage:'show',classroom:'study',techroom:'chip',office:'noir',courtyard:'sunny',library:'hush',quizhall:'quiz',gym:'hoops',detention:'drone',skatepark:'skate',rooftop:'sunset',primary:'tiny',assembly:'finale',assemblyempty:'hush'};
+const MUSIC_FOR={hallway:'bounce',cafeteria:'walk',house:'tense',garage:'beat',street:'sneak',stage:'show',classroom:'study',techroom:'chip',office:'noir',courtyard:'sunny',library:'hush',quizhall:'quiz',gym:'hoops',detention:'drone',skatepark:'skate',rooftop:'sunset',primary:'tiny',assembly:'finale',assemblyempty:'hush',hareoffice:'chief',courtyardnight:'camp'};
 
 // ---------- episodes ----------
 const EPS={1:{title:'Talent Night',data:EPISODE}};
@@ -3997,24 +5756,57 @@ if(typeof EPISODE5!=='undefined') EPS[5]={title:'Full Court',data:EPISODE5};
 if(typeof EPISODE6!=='undefined') EPS[6]={title:'Method',data:EPISODE6};
 if(typeof EPISODE7!=='undefined') EPS[7]={title:'Bronia Has Gone Missing',data:EPISODE7};
 if(typeof EPISODE8!=='undefined') EPS[8]={title:'Sichen Gets a Line',data:EPISODE8};
+if(typeof EPISODE9!=='undefined') EPS[9]={title:'Principal Nathan',data:EPISODE9};
+if(typeof EPISODE10!=='undefined') EPS[10]={title:'Camp Courage',data:EPISODE10};
+if(typeof EPISODE11!=='undefined') EPS[11]={title:'Rule Number One',data:EPISODE11};
+if(typeof EPISODE12!=='undefined') EPS[12]={title:'Vote Matthias',data:EPISODE12};
+if(typeof EPISODE13!=='undefined') EPS[13]={title:'Bring Your Parent',data:EPISODE13};
+if(typeof EPISODE14!=='undefined') EPS[14]={title:'Lina Drops In',data:EPISODE14};
 let EPN=1, EP=EPS[1].data;
 const DEFAULT_SHIRT={W:'BYTE ME',N:'KU'};
 
 // ---------- timing ----------
 const words=t=>t.split(/\s+/).filter(Boolean).length;
-const dur=l=> l[0]==='TITLE'?4.2 : (l[0]===''&&window.ACTION?ACTION.dur(l):Math.max(2.4, 1.3+words(l[1])*0.3)) + (/(laugh)/.test(l[2]||'')?1.6:0) + (/(rim)/.test(l[2]||'')?0.8:0);
+// Pacing model (applies to every episode):
+//  - reading time scales with words, but short quips are snappy instead of a flat 2.4s
+//  - rapid-fire exchanges (two short lines in a row) tighten up
+//  - comic beats breathe: "..." openers, punchlines (rim), laugh tracks, and the last line of a scene
+//  - lines with movement or a pop-up note/phone get enough time for the animation and for reading
+//  - title cards are quicker, the closing card holds a little longer
+function dur(l,sc,li){
+  if(l[0]==='TITLE'){ const last=sc&&li===sc.lines.length-1; return /NEXT TIME/.test(l[1])?2.6:last&&sc.title==='END'?3.4:/^THE SICHEN LI SHOW$/.test(l[1])?2.4:2.9; }
+  const fx=l[2]||'', txt=l[1]||'', n=words(txt);
+  let d;
+  if(l[0]===''&&window.ACTION) d=ACTION.dur(l);
+  else {
+    d=1.1+n*0.28;
+    const short=n<=4, shout=/[A-Z]{3,}/.test(txt)&&txt===txt.toUpperCase();
+    d=Math.max(short?(shout?1.5:1.75):2.2, d);
+    // rapid-fire: this and the previous line are both short and spoken by different people
+    const prev=sc&&li>0?sc.lines[li-1]:null;
+    if(prev&&short&&prev[0]&&prev[0]!==l[0]&&words(prev[1]||'')<=6&&!/rim|laugh/.test(prev[2]||'')) d*=0.88;
+    if(/^\s*(\(.*?\)\s*)?\.\.\./.test(txt)) d+=0.45;           // a deliberate beat before speaking
+    if(/[?]$/.test(txt.trim())&&n>6) d+=0.15;                  // let a real question land
+  }
+  if(/(^|\|)(enter|move|exit):/.test(fx)) d=Math.max(d,1.9);   // walk animations take 0.9s
+  const pop=/(?:^|\|)(?:note|phone):[^|:]+:?([^|]*)/.exec(fx); if(pop) d=Math.max(d, 1.4+words(pop[0].replace(/^\|?(note|phone):/,''))*0.24);
+  if(/(^|\|)(sfx:)?laugh(:big)?(\||$)/.test(fx)) d+=1.5;
+  if(/(^|\|)rim(\||$)/.test(fx)) d+=0.85;
+  if(sc&&li===sc.lines.length-1&&sc.bg!=='title') d+=0.6;    // let the scene's button land before the wipe
+  return Math.min(d,9.5);
+}
 let starts=[], total=0;
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 const bar=$('bar');
 function computeTiming(){ starts=[]; total=0;
-  EP.forEach((sc,si)=>{ starts[si]=[]; total+=0.8; sc.lines.forEach((l,li)=>{starts[si][li]=total; total+=dur(l);}); });
+  EP.forEach((sc,si)=>{ starts[si]=[]; total+=1.4; sc.lines.forEach((l,li)=>{starts[si][li]=total; total+=dur(l,sc,li);}); });
   bar.querySelectorAll('.tick').forEach(t=>t.remove());
   EP.forEach((sc,si)=>{ if(si){const t=document.createElement('span');t.className='tick';t.style.left=(starts[si][0]/total*100)+'%';bar.appendChild(t);} }); }
 computeTiming();
 
 // ---------- expressions ----------
 // n neutral, h happy, a angry, o shocked, sad, s smug, c confused, l laughing
-const BASE={D:'a',A:'a',L:'s',Z:'n',S:'h',T:'h',P:'n',M:'s',B:'h',W:'h',I:'n',Q:'s',U:'c',E:'h',O:'n'};
+const BASE={RM:'n',X:'h',Y:'s',H:'n',V:'n',D:'a',A:'a',L:'s',Z:'n',S:'h',T:'h',P:'n',M:'s',B:'h',W:'h',I:'n',Q:'s',U:'c',E:'h',O:'n'};
 const base=id=>BASE[id]||'n';
 const OVERRIDE=[ // [text fragment, {id:mood, ALL:mood}]
   ['Who is that?',{N:'c',F:'n',L:'c'}],['barely in this',{S:'s',N:'c',L:'c',F:'c'}],['Exactly.',{N:'c',L:'o',F:'s'}],
@@ -4069,7 +5861,7 @@ function setMood(id,m){ const s=slots[id]; if(!s) return; const ch=s.el.querySel
 // Group reactions (ALL:..., laughs, shakes) only reach people involved in the conversation:
 // the speaker's recent conversation partners, whoever replies next, and anyone named in the line.
 // Bystanders stay in their own calm mood. The person who SAYS the big line doesn't react to it.
-const NAME_ALIASES={'renas':'B','rbi':'B','hare':'K','mr. hare':'K','principal hare':'K','ati':'A',"josh's mom":'A','the baby':'B'};
+const NAME_ALIASES={'the robot':'RM','robot':'RM','moni':'RM','renas':'B','rbi':'B','hare':'K','mr. hare':'K','principal hare':'K','ati':'A',"josh's mom":'A','the baby':'B'};
 function namedIn(text){ const t=text.toLowerCase(), out=new Set();
   Object.entries(CHARS).forEach(([k,c])=>{ if(c.name&&c.name!=='Girl'&&new RegExp('\\b'+c.name.toLowerCase().replace(/[.]/g,'\\.')+"('s)?\\b").test(t)) out.add(k); });
   Object.entries(NAME_ALIASES).forEach(([n,k])=>{ if(t.includes(n)) out.add(k); });
@@ -4228,14 +6020,38 @@ function popPhone(who,title){
     ${lines.map((t,i)=>`<text x="-72" y="${178+i*20}" font-family="Arial,sans-serif" font-weight="bold" font-size="14" fill="#1b1b1b">${escT(t)}</text>`).join('')}
     <text x="-72" y="238" font-family="Arial,sans-serif" font-size="12" fill="#888">♥ 2.4M · 81K comments</text></g></g>`;
   fxL.appendChild(g); }
+// ---------- notes: wrapped text that always fits its card ----------
+// "A / B / — Sig"  -> handwritten letter (hearts only when signed)
+// "TITLE: a • b • c" -> heading + one item per line (labels, evidence tags, programs, awards)
+function wrapText(t,max){ const out=[]; let cur=''; String(t).split(/\s+/).forEach(w=>{ if(!w) return; if((cur+' '+w).trim().length>max&&cur){ out.push(cur); cur=w; } else cur=(cur+' '+w).trim(); }); if(cur) out.push(cur); return out; }
 function popNote(text){
-  const lines=text.split('/').map(s=>s.trim());
   const g=document.createElementNS(NS,'g'); g.setAttribute('class','popup');
-  g.innerHTML=`<g transform="translate(640,300) rotate(-3)"><g class="pop-in"><rect x="-270" y="-150" width="540" height="300" fill="#fffef2" stroke="#1b1b1b" stroke-width="5"/>
-    ${Array.from({length:7},(_,i)=>`<path d="M-250,${-90+i*36} H250" stroke="#b8dcff" stroke-width="2"/>`).join('')}<path d="M-210,-150 V150" stroke="#ff9aa8" stroke-width="2.5"/>
-    <rect x="-40" y="-166" width="80" height="30" fill="#ffd21f" opacity=".8" transform="rotate(4)"/>
-    ${lines.map((t,i)=>{const last=i===lines.length-1&&lines.length>1;return `<text x="${last?180:-190}" y="${-40+i*58}" ${last?'text-anchor="end"':''} font-family="Marker Felt,Chalkboard SE,cursive" font-size="${last?30:40}" fill="#1f3f7a">${escT(t)}</text>`;}).join('')}
-    ${[[200,-100],[228,-60],[200,112]].map(([x,y],i)=>`<path transform="translate(${x},${y}) scale(${1-i*.2})" d="M0,10 C-30,-14 -14,-34 0,-18 C14,-34 30,-14 0,10 Z" fill="#ff4fa0" stroke="#1b1b1b" stroke-width="2"/>`).join('')}</g></g>`;
+  const parts=text.split('/').map(s=>s.trim()).filter(Boolean);
+  const signed=parts.length>1&&/^[—–-]/.test(parts[parts.length-1]);
+  let head='', items=[], sig='';
+  if(signed){ sig=parts.pop(); items=parts; }
+  else { const m=/^([^:]{2,40}):\s*(.+)$/.exec(text); if(m){ head=m[1].trim(); items=m[2].split(/\s*[•·]\s*/); } else items=text.split(/\s*[•·/]\s*/); }
+  const W=540, PADX=46;
+  // pick the biggest font that fits: Marker Felt is about 0.5em per character
+  let fs=40, rows; for(;fs>=20;fs-=2){ const max=Math.floor((W-PADX*2)/(fs*.52)); rows=[]; items.forEach(it=>rows.push(...wrapText(it,max))); const hH=head?fs*.8+16:0, sH=sig?fs*.8+10:0; if(hH+rows.length*fs*1.25+sH<=W*.56-40) break; }
+  const lh=fs*1.25, hfs=Math.round(fs*.78), hH=head?hfs+18:0, sH=sig?Math.round(fs*.8)+14:0;
+  const H=Math.max(200,Math.round(hH+rows.length*lh+sH+70)), top=-H/2;
+  const kind=signed?'letter':/^EVIDENCE/i.test(head)?'evidence':/BADGE|STICKER|sticker|MOST IMPROVED|🏆/.test(text)?'award':'card';
+  const paper={letter:'#fffef2',evidence:'#f2d9a0',award:'#fffaf0',card:'#fffef2'}[kind], ink={letter:'#1f3f7a',evidence:'#3a2a10',award:'#1b1b1b',card:'#1f3f7a'}[kind];
+  let y=top+44;
+  const headSVG=head?`<text x="0" y="${y+hfs*.35}" text-anchor="middle" font-family="Impact,Arial Black,sans-serif" font-size="${hfs}" letter-spacing="1" fill="${kind==='evidence'?'#a8101a':'#c22'}">${escT(head)}</text><path d="M${-W/2+PADX},${y+hfs*.35+10} H${W/2-PADX}" stroke="${kind==='evidence'?'#a8101a':'#c22'}" stroke-width="2.5"/>`:'';
+  if(head) y+=hH+6;
+  const body=rows.map((t,i)=>`<text x="${head?0:-W/2+PADX}" y="${(y+fs*.4+i*lh).toFixed(0)}" ${head?'text-anchor="middle"':''} font-family="Marker Felt,Chalkboard SE,cursive" font-size="${fs}" fill="${ink}">${escT(t)}</text>`).join('');
+  const sigY=y+rows.length*lh+fs*.4;
+  const sigSVG=sig?`<text x="${W/2-PADX}" y="${sigY.toFixed(0)}" text-anchor="end" font-family="Marker Felt,cursive" font-size="${Math.round(fs*.8)}" fill="${ink}">${escT(sig)}</text>`:'';
+  const lines=kind==='letter'||kind==='card'?Array.from({length:Math.floor((H-60)/36)},(_,i)=>`<path d="M${-W/2+20},${top+60+i*36} H${W/2-20}" stroke="#b8dcff" stroke-width="2"/>`).join('')+`<path d="M${-W/2+34},${top} V${-top}" stroke="#ff9aa8" stroke-width="2.5"/>`:'';
+  const deco= kind==='letter'?[[W/2-70,top+50],[W/2-42,top+90],[W/2-70,-top-38]].map(([x,yy],i)=>`<path transform="translate(${x},${yy}) scale(${1-i*.2})" d="M0,10 C-30,-14 -14,-34 0,-18 C14,-34 30,-14 0,10 Z" fill="#ff4fa0" stroke="#1b1b1b" stroke-width="2"/>`).join('')
+    : kind==='evidence'?`<circle cx="${-W/2+30}" cy="0" r="12" fill="#fff" stroke="#1b1b1b" stroke-width="3"/><path d="M${-W/2+30},0 Q${-W/2-30},-40 ${-W/2-60},-90" stroke="#c22" stroke-width="3" fill="none"/>`
+    : kind==='award'?`<path d="M${W/2-60},${top-10} l9,18 20,3 -14,14 3,20 -18,-9 -18,9 3,-20 -14,-14 20,-3 Z" fill="#ffd21f" stroke="#1b1b1b" stroke-width="3"/>`:'';
+  const shape= kind==='evidence'?`<path d="M${-W/2+60},${top} H${W/2} V${-top} H${-W/2+60} L${-W/2},${-top-50} V${top+50} Z" fill="${paper}" stroke="#1b1b1b" stroke-width="5"/>`
+    :`<rect x="${-W/2}" y="${top}" width="${W}" height="${H}" rx="${kind==='award'?18:0}" fill="${paper}" stroke="#1b1b1b" stroke-width="5"/>`;
+  g.innerHTML=`<g transform="translate(640,${Math.min(320,360-H*0.15)}) rotate(-3)"><g class="pop-in">${shape}${lines}
+    <rect x="-40" y="${top-16}" width="80" height="30" fill="#ffd21f" opacity=".8" transform="rotate(4)"/>${headSVG}${body}${sigSVG}${deco}</g></g>`;
   fxL.appendChild(g); }
 function hearts(who){ const hp=headPos(who); if(!hp) return; for(let i=0;i<7;i++){ const h=document.createElementNS(NS,'path'); const x=hp.x+(Math.random()-.5)*130, y=hp.y-50;
   h.setAttribute('d',`M${x.toFixed(0)},${y+10} C${(x-26).toFixed(0)},${y-12} ${(x-12).toFixed(0)},${y-30} ${x.toFixed(0)},${y-16} C${(x+12).toFixed(0)},${y-30} ${(x+26).toFixed(0)},${y-12} ${x.toFixed(0)},${y+10} Z`);
@@ -4298,7 +6114,7 @@ function stopAll(){ gen++; timers.forEach(clearTimeout); timers=[]; AUDIO.hush()
 
 function playLine(){
   const sc=EP[S]; if(L>=sc.lines.length) return nextScene();
-  const l=sc.lines[L], d=dur(l)*1000; lineStart=performance.now(); window.SLS_onLine&&SLS_onLine(EPN,S,L);
+  const l=sc.lines[L], d=dur(l,sc,L)*1000; lineStart=performance.now(); window.SLS_onLine&&SLS_onLine(EPN,S,L);
   fxL.querySelectorAll('.popup').forEach(n=>n.remove()); applyFx(l[2],true); const talk=showLine(l,true); window.OBJECTS&&OBJECTS.onLine(l,true);
   // mouth stops moving when the babble finishes; next line after the line's duration
   if(talk&&l[0]&&l[0]!=='PA') later(()=>{ const s=slots[l[0]]; s&&s.el.classList.remove('talking'); }, Math.max(600,talk*1000));
@@ -4306,7 +6122,7 @@ function playLine(){
 }
 function nextScene(){
   if(S+1<EP.length){ const nx=EP[S+1], mw=window.OBJECTS&&nx.bg!=='title'&&/^Meanwhile/.test((nx.lines[0]||[])[1]||''); wipe.innerHTML=mw?OBJECTS.bumper():''; wipe.className='wipe close'+(mw?' mw':''); sfx(mw?'swing':'whoosh'); if(mw) setTimeout(()=>sfx('sparkle'),300);
-    later(()=>{ S++; L=0; renderScene(S,true); sceneAudio(S,true); wipe.className='wipe open'+(mw?' mw':''); later(()=>{ wipe.innerHTML=''; },600); later(playLine,EP[S].bg==='title'?500:1500); },mw?1500:470); }
+    later(()=>{ S++; L=0; renderScene(S,true); sceneAudio(S,true); wipe.className='wipe open'+(mw?' mw':''); later(()=>{ wipe.innerHTML=''; },600); later(playLine,EP[S].bg==='title'?450:950); },mw?1350:470); }
 
   else { playing=false; updateBtn(); AUDIO.stopMusic(); sfx('applause'); confetti(); sub.innerHTML=`<div class="box caption">That's the episode. Press ▶ to watch again.</div>`; S=0; L=0; window.SLS_onEnd&&SLS_onEnd(EPN); } }
 
@@ -4327,7 +6143,7 @@ toggle('music','music',on=>{ if(!on) AUDIO.stopMusic(); else if(playing){ const 
 bar.onclick=e=>{ const r=bar.getBoundingClientRect(), t=(e.clientX-r.left)/r.width*total; let bs=0,bl=0;
   EP.forEach((sc,si)=>sc.lines.forEach((l,li)=>{ if(starts[si][li]<=t){bs=si;bl=li;} })); $('start').style.display='none'; goto(bs,bl); };
 document.addEventListener('keydown',e=>{ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault(); playing?pause():play();} if(e.code==='ArrowRight')$('next').click(); if(e.code==='ArrowLeft')$('prev').click(); });
-setInterval(()=>{ const base=(starts[S]&&starts[S][Math.min(L,EP[S].lines.length-1)])||0; const l=EP[S].lines[L]; const into=playing&&l?Math.min(dur(l),(performance.now()-lineStart)/1000*SPEED):0; const t=Math.min(total,base+into);
+setInterval(()=>{ const base=(starts[S]&&starts[S][Math.min(L,EP[S].lines.length-1)])||0; const l=EP[S].lines[L]; const into=playing&&l?Math.min(dur(l,EP[S],L),(performance.now()-lineStart)/1000*SPEED):0; const t=Math.min(total,base+into);
   $('fill').style.width=(t/total*100)+'%'; $('time').textContent=`${fmt(t)} / ${fmt(total)}`; },250);
 
 // scenes nav
@@ -4381,7 +6197,31 @@ const SERIES = [
   { n:8, title:'Sichen Gets a Line', ready:true, mins:11, bg:'assembly', finale:true,
     blurb:"SEASON FINALE. Sichen is picked to say the one closing line at the last assembly of term. Fyon and Anna co-host and keep running over time. Nathan coaches Josh to ask Lina to sit with him.",
     thumb:[['F',230,'a'],['S',640,'h'],['Q',1050,'s']], props:[['lectern',640]] },
+  { n:9, season:2, ep:1, title:"Principal Nathan", ready:true, mins:10, bg:"hareoffice",
+    blurb:"Nathan wins Principal for a Day and immediately makes baseball part of math. By tradition, Mr. Hare has to spend the day as a student. Thomas is thrilled to be his desk neighbor.",
+    thumb:[["F",330,"o"],["N",640,"h"],["K",960,"sad"]], props:[["principaldesk",640]] },
+  { n:10, season:2, ep:2, title:"Camp Courage", ready:true, mins:11, bg:"courtyard",
+    blurb:"The bus to the forest breaks down, so Troop 7 has to survive 24 hours in the wild: the school courtyard. New kid Giancarlo starts a price war with Lars. Ruben's console dies and he sees the real world for the first time.",
+    thumb:[["X",330,"o"],["Y",640,"s"],["V",950,"h"]], props:[["tent",1060]] },
+  { n:11, season:2, ep:3, title:"Rule Number One", ready:true, mins:10, bg:"hallway",
+    blurb:"The tech team's robot MONI replaces Maciej as hall monitor and follows every word of the rulebook, even on Mr. Hare. Chemmy and Daniel try to break it with a paradox. Sichen just wants to tell it a joke.",
+    thumb:[["P",330,"sad"],["RM",640,"a"],["D",950,"a"]] },
+  { n:12, season:2, ep:4, title:"Vote Matthias", ready:true, mins:10, bg:"hallway",
+    blurb:"Fyon runs for student council president with a 40-page plan. Lars runs on promises, with Giancarlo managing a campaign that has zero euros. Matthias signs the wrong sheet, thinking it's the pizza party, and promises pizza for everyone.",
+    thumb:[["F",330,"a"],["X",640,"h"],["L",950,"s"]], props:[["posterx",1150]] },
+  { n:13, season:2, ep:5, title:"Bring Your Parent", ready:true, mins:10, bg:"hallway",
+    blurb:"It's Bring Your Parent to School Day. ATI holds Josh's hand down the hallway and brings his baby photos to class, right in front of Lina. Eldgie's dad is in Norway, so Duco puts on a mustache and becomes Gary Eldgie. Completely.",
+    thumb:[["J",330,"o"],["A",640,"h"],["O",950,"s"]], props:[["parentbanner",640]] },
+  { n:14, season:2, ep:6, title:"Lina Drops In", ready:true, mins:12, bg:"skatepark",
+    blurb:"Lina is the best skater in school, but only when nobody is watching. When her brother enters her in Ramp Riot, the one person who can teach her to keep going is Sichen. Lars and Giancarlo print 200 fan shirts. They say LENA.",
+    thumb:[["S",330,"h"],["I",640,"o"],["J",950,"h"]], props:[["rampriot",640]] },
 ];
+
+// season info + labels used across the site
+const SEASONS={1:{title:'Season 1',blurb:'Eight episodes. One very patient comedian.'},2:{title:'Season 2',blurb:'New school year. Same Wombats. Somehow wackier.'}};
+SERIES.forEach(e=>{ e.season=e.season||1; e.ep=e.ep||e.n; });
+const EP_LABEL=e=>e.season>1?`Season ${e.season} · Episode ${e.ep}`:`Episode ${e.ep}`;
+window.EP_LABEL=EP_LABEL;
 ;
 /* ===== menu.js ===== */
 (() => {
@@ -4398,7 +6238,8 @@ document.querySelectorAll('#menu button').forEach(b=>b.onclick=()=>show(b.datase
 $('back').onclick=()=>show('episodes');
 
 // episode cards with mini scene thumbnails
-const grid=$('epgrid');
+const wrap=$('epgrid'), grids={};
+const gridFor=s=>{ if(grids[s]) return grids[s]; const info=SEASONS[s]||{title:'Season '+s,blurb:''}; const sec=document.createElement('section'); sec.className='season'; sec.innerHTML=`<div class="season-head"><h2>${info.title}</h2><p>${info.blurb}</p></div>`; const g=document.createElement('div'); g.className='ep-grid'; sec.appendChild(g); wrap.appendChild(sec); return grids[s]=g; };
 SERIES.forEach(ep=>{
   const card=document.createElement('button'); card.className='ep-card'+(ep.ready?'':' locked');
   const chars=ep.thumb.map(([id,x,ex])=>`<g transform="translate(${x},640) scale(1.25)">${charSVG(id,{x:0,y:0,ex,noBoard:false})}</g>`).join('');
@@ -4406,16 +6247,16 @@ SERIES.forEach(ep=>{
   const pre='t'+ep.n+'-';
   const bg=BG[ep.bg].replace(/id="([^"]+)"/g,`id="${pre}$1"`).replace(/url\(#([^)]+)\)/g,`url(#${pre}$1)`);
   card.innerHTML=`<div class="thumb"><svg viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice"><defs><filter id="${pre}cut" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="4" dy="5" stdDeviation="0" flood-color="#1b1b1b" flood-opacity=".22"/></filter></defs><g>${bg}</g>${props}<g filter="url(#${pre}cut)">${chars}</g></svg>
-      <span class="num">EP ${ep.n}</span>
+      <span class="num">${ep.season>1?"S"+ep.season+" · ":""}EP ${ep.ep}</span>
       ${ep.ready?'<div class="play"><b>▶ Watch</b></div>':'<div class="lock"><b>🔒 Coming soon</b></div>'}</div>
     <div class="info"><h3>${ep.title}</h3><p>${ep.blurb}</p></div>`;
   card.onclick=()=>{
     if(!ep.ready){ card.classList.remove('wiggle'); void card.offsetWidth; card.classList.add('wiggle'); try{AUDIO.sfx('wahwah');}catch(e){} return; }
-    $("nowep").innerHTML=`Episode ${ep.n} · <b>"${ep.title}"</b>`;
+    $("nowep").innerHTML=`${EP_LABEL(ep)} · <b>"${ep.title}"</b>`;
     if(window.SLS&&SLS.current()!==ep.n) SLS.load(ep.n);
     show('watch');
   };
-  grid.appendChild(card);
+  gridFor(ep.season).appendChild(card);
 });
 
 window.SLS_START_HASH=location.hash;
@@ -4520,9 +6361,9 @@ window.SLS_onEnd=ep=>{
   const nx=SERIES.find(s=>s.n===ep+1);
   if(!nx||!nx.ready||!SLS.has(nx.n)) return;
   let left=8;
-  const draw=()=>{ nextBox.innerHTML=`<div class="un-card"><small>UP NEXT · in ${left}s</small><b>Episode ${nx.n}: "${nx.title}"</b><div class="un-row"><button class="un-go">▶ Play now</button><button class="un-x">Cancel</button></div></div>`;
+  const draw=()=>{ nextBox.innerHTML=`<div class="un-card"><small>UP NEXT · in ${left}s</small><b>${EP_LABEL(nx)}: "${nx.title}"</b><div class="un-row"><button class="un-go">▶ Play now</button><button class="un-x">Cancel</button></div></div>`;
     nextBox.querySelector('.un-go').onclick=go; nextBox.querySelector('.un-x').onclick=cancelNext; };
-  const go=()=>{ cancelNext(); $("nowep").innerHTML=`Episode ${nx.n} · <b>"${nx.title}"</b>`; SLS.load(nx.n); resumeBtn.hidden=true; SLS.play(); };
+  const go=()=>{ cancelNext(); $("nowep").innerHTML=`${EP_LABEL(nx)} · <b>"${nx.title}"</b>`; SLS.load(nx.n); resumeBtn.hidden=true; SLS.play(); };
   draw(); nextBox.hidden=false; clearInterval(nextT);
   nextT=setInterval(()=>{ left--; if(left<=0) go(); else draw(); },1000);
 };
@@ -4543,7 +6384,7 @@ const onWatch=()=>!$('view-watch').hidden;
 
 // ---------- page title + now-playing label + link follow the current episode ----------
 function label(n){ const e=SERIES.find(s=>s.n===n); if(!e) return;
-  $('nowep').innerHTML=`Episode ${e.n} · <b>"${e.title}"</b>`;
+  $('nowep').innerHTML=`${EP_LABEL(e)} · <b>"${e.title}"</b>`;
   document.title=onWatch()?`${e.title} · The Sichen Li Show`:'The Sichen Li Show';
   if(onWatch()) history.replaceState(null,'','#watch/'+e.n); }
 const _load=SLS.load; SLS.load=n=>{ _load(n); label(n); };
@@ -4560,8 +6401,8 @@ function drawHero(){
   const posEp=pos&&ready.find(e=>e.n===pos.ep);
   const nextEp=ready.find(e=>!w.includes(e.n));
   let main;
-  if(posEp) main={n:posEp.n,resume:true,kicker:'Continue watching',title:posEp.title,sub:`Episode ${posEp.n} · pick up at scene ${pos.s+1}`,btn:'▶ Resume'};
-  else if(nextEp) main={n:nextEp.n,kicker:w.length?'Up next':'Start here',title:nextEp.title,sub:`Episode ${nextEp.n}`,btn:'▶ Play'};
+  if(posEp) main={n:posEp.n,resume:true,kicker:'Continue watching',title:posEp.title,sub:`${EP_LABEL(posEp)} · pick up at scene ${pos.s+1}`,btn:'▶ Resume'};
+  else if(nextEp) main={n:nextEp.n,kicker:w.length?'Up next':'Start here',title:nextEp.title,sub:EP_LABEL(nextEp),btn:'▶ Play'};
   else main={n:1,kicker:'You watched the whole season',title:'Talent Night',sub:'Watch it all again from Episode 1',btn:'↻ Rewatch'};
   const e=SERIES.find(s=>s.n===main.n), pct=Math.round(w.length/ready.length*100);
   const chars=(e.thumb||[]).slice(0,3).map(([id,x,ex],i)=>`<g transform="translate(${70+i*95},300) scale(.62)">${charSVG(id,{x:0,y:0,ex,noBoard:true})}</g>`).join('');
