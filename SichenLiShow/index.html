@@ -4121,8 +4121,13 @@ function tween(s,to,ms,done){ cancelAnimationFrame(s.raf); clearTimeout(s.tm); c
   const fin=()=>{ s.el.classList.remove('walking','walk-l'); if(done) done(); };
   const step=now=>{ const p=Math.min(1,(now-t0)/ms), e=1-Math.pow(1-p,3); setPos(s,from+(to-from)*e); if(p<1) s.raf=requestAnimationFrame(step); else fin(); };
   s.raf=requestAnimationFrame(step); s.tm=setTimeout(()=>{ cancelAnimationFrame(s.raf); setPos(s,to); fin(); }, ms+400); }
+// keep people from standing inside each other: pick the nearest free spot to where the script asks
+function freeX(id,x){ const me=(CHARS[id].s||1)*zoom, others=Object.entries(slots).filter(([k])=>k!==id).map(([k,s])=>[s.x,(CHARS[k].s||1)*s.z]);
+  const ok=p=>p>=60*zoom&&p<=1280-60*zoom&&others.every(([ox,oz])=>Math.abs(p-ox)>=62*(me+oz));
+  if(ok(x)) return x; for(let d=8;d<=520;d+=8){ if(ok(x-d)) return x-d; if(ok(x+d)) return x+d; } return x; }
 function addChar(id,x,flip,animate){
   if(slots[id]){ moveChar(id,x); return; }
+  x=freeX(id,x);
   const g=document.createElementNS(NS,'g'); g.setAttribute('class','slot'); g.dataset.id=id;
   g.style.setProperty('--bd',(-Math.random()*4.6).toFixed(2)+'s');
   g.innerHTML=`<g class="jumper"><g class="actor">${charSVG(id,{x:0,y:0,flip:!!flip,ex:base(id)})}</g></g>`;
@@ -4131,7 +4136,7 @@ function addChar(id,x,flip,animate){
   if(animate){ tween(s,x,900); sfx('whoosh'); setTimeout(()=>sfx('steps',3),250); }
   window.OBJECTS&&OBJECTS.reattach(id);
 }
-function moveChar(id,x){ const s=slots[id]; if(!s) return; s.x=x; tween(s,x,900); sfx('steps',4); }
+function moveChar(id,x){ const s=slots[id]; if(!s) return; x=freeX(id,x); s.x=x; tween(s,x,900); sfx('steps',4); }
 function removeChar(id,animate){ const s=slots[id]; if(!s) return; delete slots[id];
   if(animate){ let gone=false; tween(s, s.cx>640?1480:-200, 900, ()=>{ if(!gone){gone=true; s.el.remove();} }); }
   else { cancelAnimationFrame(s.raf); clearTimeout(s.tm); s.el.remove(); } }
