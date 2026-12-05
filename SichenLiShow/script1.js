@@ -1,0 +1,111 @@
+// THE SICHEN LI SHOW — S1E1 "Talent Night"  (part 1)
+// line: [speaker, text, fx]   speaker '' = action caption, 'PA' = loudspeaker
+// fx: enter:ID:x | exit:ID | move:ID:x | jump:ID | shake | freeze:ID | thaw:ID | prop:name:x | roll:tank | confetti | laugh | rim | spin:ID | swap:G
+const EPISODE = [];
+
+EPISODE.push({
+  title:'Cold Open', bg:'hallway',
+  cast:[['S',640]],
+  lines:[
+    ['', 'Monday. 8:02 AM. Wombat Valley Middle School.'],
+    ['S', 'Hello, hello! Welcome to the Sichen Li Show!', 'jump:S'],
+    ['S', 'My mom told me I could be anything I wanted. So I became a disappointment. Low effort, great benefits.', 'rim'],
+    ['S', 'Thank you. I also do birthdays, funerals, and dentist waiting rooms.', 'laugh'],
+    ['', 'The gang walks right past him.', 'enter:N:220|enter:F:340|enter:L:460'],
+    ['N', 'Dude. Who is that?'],
+    ['F', 'That is Sichen. Statistically, the funniest person in the building.'],
+    ['L', 'Then why is he talking to a locker?'],
+    ['S', 'Don\'t mind me, guys. I\'m barely in this.', 'jump:S'],
+    ['N', 'In what?'],
+    ['S', 'Exactly.', 'rim'],
+  ]
+});
+
+EPISODE.push({ title:'TITLE', bg:'title', cast:[], lines:[['TITLE','THE SICHEN LI SHOW'],['TITLE','Episode 1: "Talent Night"']] });
+
+EPISODE.push({
+  title:'The Cafeteria', bg:'cafeteria', zoom:0.82,
+  cast:[['N',150],['L',270],['C',390],['J',510],['F',630],['D',750],['R',870],['M',990],['G',1090],['Z',1200,1]],
+  lines:[
+    ['C', 'Okay, who ordered the mystery casserole? Because it just moved.'],
+    ['R', 'Bro, that\'s literally the casserole from that video. The one that unionized.', 'jump:R'],
+    ['D', 'Can we not talk about food that moves while I\'m eating food that moves?!', 'shake'],
+    ['PA', 'Ahem. Good morning, Wombats. This is Principal Hare.'],
+    ['PA', 'This Friday is Wombat Talent Night. The winning act receives...'],
+    ['PA', 'Four front row tickets to the Kansas City Royals season opener.'],
+    ['N', 'WHAAAAAT?! THE ROYALS?! FRONT ROW?!', 'jump:N|shake'],
+    ['N', 'Guys. GUYS. This is the most important day of my life. Including my birth.'],
+    ['F', 'Fascinating. And what exactly is a Royal? Some kind of constitutional monarchy?'],
+    ['N', 'It\'s BASEBALL, Fyon!'],
+    ['F', 'Ah yes. The sport with the round ball.'],
+    ['N', 'They ALL have round balls!'],
+    ['C', 'Wrong. Rugby. Name one more and I\'ll believe you.', 'jump:C'],
+    ['N', 'Uh... basketball, soccer... the... other one...'],
+    ['C', 'See? He can\'t even name three sports and he wants to be a sports guy.'],
+    ['L', 'Honestly, baseball is just cricket for people who are scared of commitment.', 'jump:L'],
+    ['N', 'TAKE THAT BACK, LARS!', 'shake'],
+    ['R', 'As an Indian man, I am ALSO offended, from the other direction.'],
+    ['L', '...Gotcha. Both of you. Two for one.', 'rim'],
+    ['', 'A kid one year younger sits down. Nobody invited him.', 'enter:T:560'],
+    ['T', 'Heyyy guys! Is this seat taken?'],
+    ['D', 'Yes.'],
+    ['T', 'Cool, cool.', 'jump:T'],
+    ['', 'He sits anyway. He always sits anyway.'],
+    ['T', 'So are we doing an act? I can do a magic trick. I can make my lunch disappear.'],
+    ['C', 'That\'s called eating, Thomas.'],
+    ['M', 'Yo, we should totally enter. I\'ve got beats. I\'ve got like four hundred beats.'],
+    ['M', 'Oh, by the way, this is Sophie.'],
+    ['G', 'Hi.'],
+    ['L', 'Wasn\'t it Emma last week?'],
+    ['M', 'Emma was a different chapter, man.'],
+    ['J', 'Okay okay okay. Hear me out. A skate routine. Ramps. Lights. A kickflip finale.', 'jump:J'],
+    ['', 'The whole table laughs.', 'laugh'],
+    ['C', 'Josh, last time you skated you fell off the board while it was parked.'],
+    ['R', 'It\'s giving "tony hawk\'s pro skater, but the demo version."', 'laugh'],
+    ['J', 'Skating is an ART FORM!'],
+    ['D', 'So is falling down, apparently, and you\'re Picasso!', 'shake'],
+    ['N', 'What does Deniz think? Deniz? Duke?'],
+    ['', 'Everyone turns to Deniz. A cold breeze blows through the cafeteria.', 'freeze:T'],
+    ['Z', '...No.'],
+    ['R', 'The Duke of Ice has spoken.', 'thaw:T'],
+    ['J', 'Doesn\'t matter anyway. I can\'t go. My mom thinks talent shows are, quote, "gateway events."'],
+    ['F', 'Gateway to what?'],
+    ['J', 'Happiness, I think.'],
+    ['N', 'Then we\'re breaking you out. For the Royals. For AMERICA.', 'jump:N'],
+    ['C', 'Half of us aren\'t American.'],
+    ['N', 'For... the parts of you that are American on the inside!'],
+  ]
+});
+
+EPISODE.push({
+  title:"Josh's House", bg:'house',
+  cast:[['A',380],['J',640,1],['B',800,1]],
+  lines:[
+    ['A', 'Absolutely not.'],
+    ['J', 'Mom, I haven\'t even asked yet.'],
+    ['A', 'And yet the answer is still no. That is how efficient I am.'],
+    ['B', 'Mom, can I go to Josh\'s thing? Whatever it is? I want to go to his thing!', 'jump:B'],
+    ['A', 'Renas, you have homework, a bath, and bedtime at six forty-five.'],
+    ['B', 'It\'s FIVE thirty!'],
+    ['A', 'Then you are late for being early.'],
+    ['', 'Ding dong.', 'enter:N:1000|enter:F:1110|enter:Z:1220'],
+    ['N', 'Hello, Mrs. Josh\'s mom! We are here to... study. Hard. With our brains.'],
+    ['A', 'You. The one in the basketball shirt.'],
+    ['N', 'It\'s a KU shirt, ma\'am. Rock chalk.'],
+    ['A', 'I did not ask what it was. I asked nothing. I am observing you.'],
+    ['B', 'NATHAN!! It\'s me! RBI!', 'jump:B'],
+    ['N', 'RBI! My guy! Always driving in the runs!'],
+    ['F', 'Remind me why we call him RBI. Is it an acronym? Royal Bureau of... Investigation?'],
+    ['N', 'Runs Batted In, Fyon! It\'s the best stat in baseball!'],
+    ['F', 'And how many runs has he batted in?'],
+    ['N', '...Into my heart? All of them.'],
+    ['A', 'What are you studying.'],
+    ['F', 'The thermodynamics of closed systems. With a light introduction to quantum tunneling.'],
+    ['A', '...Good. You may stay. The tall quiet one, what do you study?'],
+    ['', 'Deniz just looks at her. For a long time.', 'freeze:A'],
+    ['Z', 'Hm.'],
+    ['A', 'Why... is it cold in here. Joshua, did you open a window?', 'shake'],
+    ['J', 'No, Mom. That\'s just Deniz.'],
+    ['F', '(whispering) Gentlemen. I believe we\'ve found our distraction.', 'thaw:A'],
+  ]
+});
