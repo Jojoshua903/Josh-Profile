@@ -1,5 +1,5 @@
 // De Kerstronde: app werkt ook zonder internet (kaarttegels worden bewaard zodra je ze een keer hebt gezien)
-const APP = 'kerstronde-app-v6';
+const APP = 'kerstronde-app-v7';
 const TILES = 'kerstronde-tiles-v1';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg'];
 
