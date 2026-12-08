@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f5efe2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kerstronde">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>De Kerstronde · krantenwijk checklist</title>
+<style>
+:root{
+  --paper:#f5efe2; --paper2:#ebe3d0; --ink:#1c1a16; --muted:#6f675a; --rule:#2a2620;
+  --red:#c4142c; --green:#1d7048; --amber:#d98a00; --todo:#8b8475; --blue:#1f63d6;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:"Avenir Next","Avenir","Segoe UI","Helvetica Neue",sans-serif;
+  --drawerW:380px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+
+/* Masthead */
+header{position:fixed;top:0;left:0;right:0;z-index:30;background:var(--paper);border-bottom:3px double var(--rule);padding:8px 14px 6px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.mast h1{font-family:var(--serif);font-weight:900;font-size:26px;letter-spacing:-.5px;margin:0;line-height:1}
+.mast h1 em{color:var(--red);font-style:italic}
+.mast .dl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.tally{display:flex;gap:14px;text-align:right}
+.tally div{font-family:var(--serif)}
+.tally b{display:block;font-size:20px;line-height:1;font-variant-numeric:tabular-nums}
+.tally span{font-family:var(--sans);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.tally .money b{color:var(--green)}
+
+/* Map */
+#map{position:fixed;left:0;right:0;top:62px;bottom:0;overflow:hidden;background:
+  repeating-linear-gradient(0deg,transparent 0 31px,rgba(0,0,0,.05) 31px 32px),
+  repeating-linear-gradient(90deg,transparent 0 31px,rgba(0,0,0,.05) 31px 32px),var(--paper2);touch-action:none;cursor:grab}
+#map.adding{cursor:crosshair}
+#tiles,#marks{position:absolute;inset:0}
+#tiles img{position:absolute;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:grayscale(.55) sepia(.18) contrast(.96) brightness(1.03)}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:30px;height:30px;padding:0 7px;border-radius:15px;border:2.5px solid #fff;color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap;cursor:pointer}
+.mk.todo{background:var(--todo)} .mk.later{background:var(--amber)} .mk.geld{background:var(--green)} .mk.geen{background:var(--red)}
+.mk.due{animation:pulse 1.4s infinite}
+.mk.small{min-width:14px;height:14px;padding:0;font-size:0;border-width:2px}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,138,0,.7)}70%{box-shadow:0 0 0 14px rgba(217,138,0,0)}100%{box-shadow:0 0 0 0 rgba(217,138,0,0)}}
+#me{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2),0 2px 6px rgba(0,0,0,.3);display:none;pointer-events:none;z-index:2}
+#acc{position:absolute;border-radius:50%;background:rgba(31,99,214,.12);border:1px solid rgba(31,99,214,.35);display:none;pointer-events:none;transform:translate(-50%,-50%)}
+.attrib{position:absolute;left:6px;top:6px;font-size:9.5px;background:rgba(245,239,226,.85);padding:1px 5px;border-radius:3px;color:var(--muted)}
+#tileWarn{position:absolute;left:50%;top:40%;transform:translateX(-50%);background:var(--paper);border:1.5px solid var(--rule);padding:10px 14px;max-width:290px;font-size:13px;text-align:center;display:none;box-shadow:4px 4px 0 var(--rule)}
+
+/* Controls */
+.ctrls{position:fixed;right:12px;top:76px;z-index:20;display:flex;flex-direction:column;gap:8px}
+.cbtn{width:46px;height:46px;border-radius:12px;border:1.5px solid var(--rule);background:var(--paper);font-size:22px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:3px 3px 0 var(--rule)}
+.cbtn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--rule)}
+.cbtn.on{background:var(--blue);color:#fff}
+.cbtn svg{width:22px;height:22px}
+#addBtn{position:fixed;left:12px;top:76px;z-index:20;height:46px;padding:0 16px;border-radius:12px;border:1.5px solid var(--rule);background:var(--red);color:#fff;font-weight:700;font-size:15px;box-shadow:3px 3px 0 var(--rule)}
+#addBtn.on{background:var(--ink)}
+#addHint{position:fixed;left:12px;top:132px;z-index:20;background:var(--ink);color:var(--paper);padding:9px 12px;border-radius:10px;font-size:13px;display:none;max-width:260px;line-height:1.35}
+#addHint button{margin-top:7px;background:var(--paper);color:var(--ink);border:0;border-radius:7px;padding:6px 10px;font-weight:700;font-size:13px;display:block}
+
+/* Drawer */
+#drawer{position:fixed;z-index:25;left:0;right:0;bottom:0;background:var(--paper);border-top:2px solid var(--rule);box-shadow:0 -6px 20px rgba(0,0,0,.12);display:flex;flex-direction:column;height:118px;transition:height .28s ease;border-radius:16px 16px 0 0}
+#drawer.open{height:68vh}
+.handle{padding:8px 14px 6px;cursor:pointer;flex:none}
+.handle:before{content:"";display:block;width:42px;height:4px;border-radius:2px;background:#bfb6a3;margin:0 auto 8px}
+.sumrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sumrow h2{font-family:var(--serif);font-size:18px;margin:0}
+.sumrow small{color:var(--muted);font-size:12px}
+.duebar{margin-top:4px;font-size:12.5px;color:#8a5a00;font-weight:600;min-height:16px}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:6px 14px 8px;flex:none;scrollbar-width:none}
+.filters button{flex:none;border:1.5px solid var(--rule);background:transparent;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:600}
+.filters button.on{background:var(--ink);color:var(--paper)}
+.filters i{font-style:normal;opacity:.65;margin-left:3px}
+#list{flex:1;overflow-y:auto;padding:0 14px 64px;border-top:1px solid #d8cfbc}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dotted #bfb6a3;cursor:pointer}
+.row .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.row .ad{flex:1;min-width:0}
+.row .ad b{font-family:var(--serif);font-size:16px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ad span{font-size:12.5px;color:var(--muted)}
+.row .ad span.d{color:#8a5a00;font-weight:700}
+.row .amt{font-family:var(--serif);font-weight:700;color:var(--green);font-variant-numeric:tabular-nums}
+.row .go{border:1.5px solid var(--rule);background:transparent;border-radius:8px;width:34px;height:34px;flex:none;font-size:15px}
+.quick{display:flex;gap:4px}
+.quick button{border:0;border-radius:7px;width:34px;height:34px;color:#fff;font-weight:800;font-size:14px}
+.empty{padding:26px 6px;text-align:center;color:var(--muted);font-size:14px;line-height:1.5}
+.empty b{font-family:var(--serif);color:var(--ink);font-size:17px;display:block;margin-bottom:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 6px}
+.tools button,.tools label{border:1.5px dashed #9a917f;background:transparent;border-radius:8px;padding:7px 11px;font-size:12.5px;color:var(--muted);cursor:pointer}
+
+/* Editor sheet */
+#veil{position:fixed;inset:0;background:rgba(28,26,22,.35);z-index:40;display:none}
+#sheet{position:fixed;z-index:41;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);background:var(--paper);border:2px solid var(--rule);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px 70px;transition:transform .25s ease;max-height:92vh;overflow-y:auto}
+#sheet.show{transform:translate(-50%,0)}
+#sheet h3{font-family:var(--serif);font-size:22px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#sheet h3 button{border:0;background:transparent;font-size:26px;line-height:1}
+.f{display:flex;gap:8px;margin-bottom:12px}
+.f label{display:flex;flex-direction:column;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);gap:4px}
+.f input,.f textarea{border:1.5px solid var(--rule);background:#fffaf0;border-radius:9px;padding:10px;font-size:16px;width:100%;text-transform:none;letter-spacing:0}
+.f textarea{min-height:58px;resize:vertical}
+.st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.st button{border:2px solid var(--rule);background:#fffaf0;border-radius:11px;padding:11px 8px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:8px;justify-content:center}
+.st button i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.st button.on{color:#fff;border-color:transparent}
+.st button.on[data-s=todo]{background:var(--todo)}
+.st button.on[data-s=later]{background:var(--amber)}
+.st button.on[data-s=geld]{background:var(--green)}
+.st button.on[data-s=geen]{background:var(--red)}
+.st button.on i{background:#fff!important}
+.extra{display:none;background:#fffaf0;border:1.5px dashed #9a917f;border-radius:11px;padding:10px;margin-bottom:12px}
+.extra.show{display:block}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{border:1.5px solid var(--rule);background:var(--paper);border-radius:8px;padding:7px 11px;font-weight:700}
+.chips button.on{background:var(--green);color:#fff;border-color:var(--green)}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;border-radius:11px;padding:13px;font-weight:800;font-size:15px;border:2px solid var(--rule)}
+.save{background:var(--ink);color:var(--paper)}
+.del{background:transparent;color:var(--red);border-color:var(--red)!important;flex:0 0 auto!important}
+.step{font-size:12px;color:var(--muted);margin:-4px 0 12px;display:flex;align-items:center;gap:6px}
+.step button{border:1.5px solid var(--rule);background:transparent;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.step button.on{background:var(--ink);color:var(--paper)}
+#wijkBtn{margin-top:4px;border:1.5px solid var(--rule);background:#fffaf0;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:700;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#wijkBtn i{font-style:normal;color:var(--red)}
+.mast .dl{display:none}
+@media (min-width:600px){.mast .dl{display:block}}
+#area{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#drawBar{position:fixed;left:12px;right:70px;top:76px;z-index:22;background:var(--ink);color:var(--paper);padding:10px 12px;border-radius:12px;font-size:13.5px;display:none;line-height:1.35;max-width:420px}
+#drawBar .b{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+#drawBar button{border:0;border-radius:7px;padding:7px 11px;font-weight:700;font-size:13px;background:var(--paper);color:var(--ink)}
+#drawBar button.ok{background:var(--red);color:#fff}
+body.drawing #addBtn,body.drawing #addHint{display:none!important}
+#wsheet{position:fixed;z-index:41;left:50%;bottom:0;transform:translate(-50%,105%);width:min(520px,100%);background:var(--paper);border:2px solid var(--rule);border-bottom:0;border-radius:18px 18px 0 0;padding:16px 16px 70px;transition:transform .25s ease;max-height:88vh;overflow-y:auto}
+#wsheet.show{transform:translate(-50%,0)}
+#wsheet h3{font-family:var(--serif);font-size:22px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+#wsheet h3 button{border:0;background:transparent;font-size:26px;line-height:1}
+.wrow{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1.5px solid var(--rule);border-radius:11px;margin-bottom:8px;background:#fffaf0;cursor:pointer}
+.wrow.on{background:var(--ink);color:var(--paper)}
+.wrow b{font-family:var(--serif);font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wrow span{font-size:12px;opacity:.75;text-align:right}
+.wacts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.wacts button{border:1.5px solid var(--rule);background:transparent;border-radius:10px;padding:11px 8px;font-weight:700;font-size:14px}
+.wacts button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+.wacts button.dang{color:var(--red);border-color:var(--red)}
+.wlab{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+#modal{position:fixed;inset:0;z-index:70;background:rgba(28,26,22,.45);display:none;align-items:center;justify-content:center;padding:20px}
+#modal.show{display:flex}
+#modal .box{background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:18px;width:min(380px,100%);box-shadow:5px 5px 0 var(--rule)}
+#modal p{margin:0 0 12px;font-family:var(--serif);font-size:17px;line-height:1.35}
+#modal input{width:100%;border:1.5px solid var(--rule);background:#fffaf0;border-radius:9px;padding:10px;font-size:16px;margin-bottom:12px}
+#modal .b{display:flex;gap:8px;justify-content:flex-end}
+#modal .b button{border:1.5px solid var(--rule);border-radius:9px;padding:9px 14px;font-weight:700;background:transparent}
+#modal .b button.ok{background:var(--ink);color:var(--paper)}
+.mrow{display:flex;gap:6px;align-items:center;margin-top:4px}
+.mrow #wijkBtn{margin-top:0;max-width:40vw}
+.sync{border:1.5px solid var(--rule);border-radius:8px;padding:3px 8px;font-size:12px;font-weight:700;white-space:nowrap;background:#fffaf0}
+.sync.ok{background:var(--green);border-color:var(--green);color:#fff}
+.sync.out{background:var(--blue);border-color:var(--blue);color:#fff}
+.sync.busy{background:#fff3d6;border-color:var(--amber);color:#8a5a00}
+.sync.err{background:var(--red);border-color:var(--red);color:#fff}
+.sync.off,.sync.na{color:var(--muted);border-color:#bfb6a3}
+#gate{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:20px 20px 72px;background:
+  radial-gradient(circle at 20% 15%,rgba(196,20,44,.10),transparent 40%),radial-gradient(circle at 85% 80%,rgba(29,112,72,.12),transparent 45%),var(--paper)}
+.gcard{width:min(400px,100%);text-align:center;border:2px solid var(--rule);border-radius:18px;background:#fffaf0;padding:28px 22px 24px;box-shadow:6px 6px 0 var(--rule)}
+.glogo{width:76px;height:76px;margin-bottom:10px}
+.gcard h1{font-family:var(--serif);font-weight:900;font-size:36px;margin:0;letter-spacing:-.5px;line-height:1}
+.gcard h1 em{color:var(--red)}
+.gsub{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-top:6px}
+.gcard hr{border:0;border-top:3px double var(--rule);margin:16px 0}
+.gcard p{font-family:var(--serif);font-size:16px;line-height:1.45;margin:0 0 18px}
+.glogin{justify-content:center}
+#gGoogle{display:flex;align-items:center;gap:10px;justify-content:center;width:100%;border:2px solid var(--rule);background:#fff;border-radius:12px;padding:14px;font-weight:800;font-size:16px;box-shadow:3px 3px 0 var(--rule)}
+#gGoogle:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--rule)}
+#gGoogle:disabled{opacity:.6}
+.gretry{border:2px solid var(--rule);background:var(--ink);color:var(--paper);border-radius:12px;padding:12px 18px;font-weight:800;font-size:15px;width:100%}
+.gmsg{margin-top:12px;font-size:13.5px;color:var(--red);min-height:18px;line-height:1.4}
+.gload{padding:8px 0}
+.gload span{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);margin:0 4px;animation:gb 1s infinite ease-in-out}
+.gload span:nth-child(2){animation-delay:.15s;background:var(--green)}.gload span:nth-child(3){animation-delay:.3s;background:var(--amber)}
+@keyframes gb{0%,80%,100%{transform:scale(.5);opacity:.5}40%{transform:scale(1);opacity:1}}
+@media print{#gate{display:none!important}}
+#instBar{position:fixed;z-index:35;left:50%;transform:translateX(-50%);top:calc(var(--hh,62px) + 10px);width:min(440px,calc(100% - 24px));background:var(--paper);border:2px solid var(--rule);border-radius:14px;box-shadow:4px 4px 0 var(--rule);padding:10px 12px;display:none;align-items:center;gap:10px}
+#instBar.show{display:flex}
+#instBar img{width:42px;height:42px;border-radius:10px;flex:none}
+#instBar div{flex:1;font-size:13px;line-height:1.3}
+#instBar div b{font-family:var(--serif);font-size:15px;display:block}
+#instBar button{border:0;border-radius:9px;padding:10px 12px;font-weight:800;font-size:14px;background:var(--red);color:#fff;flex:none}
+#instBar button.x{background:transparent;color:var(--muted);padding:6px;font-size:20px}
+#iosSteps{margin:0 0 12px;padding-left:20px;font-size:15px;line-height:1.6}
+#toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:9px;font-size:13.5px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+
+@media (min-width:900px){
+  #map{right:var(--drawerW)}
+  .ctrls{right:calc(var(--drawerW) + 12px)}
+  #drawer,#drawer.open{left:auto;width:var(--drawerW);top:62px;height:auto;border-radius:0;border-top:0;border-left:2px solid var(--rule);box-shadow:none}
+  .handle{cursor:default}.handle:before{display:none}
+}
+@media (max-width:899px){
+  :root{--hh:62px;--sb:env(safe-area-inset-bottom,0px);--dh:calc(126px + var(--sb))}
+  html,body{overscroll-behavior:none;height:100dvh}
+  header{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px}
+  .mast h1{font-size:22px}
+  .tally{gap:12px}.tally b{font-size:18px}.tally span{font-size:9.5px}
+  #map{top:var(--hh)}
+  .ctrls{top:calc(var(--hh) + 10px);right:10px}
+  .cbtn{width:44px;height:44px}
+  #loc{position:fixed;right:12px;top:auto;bottom:calc(var(--dh) + 14px);width:58px;height:58px;border-radius:29px}
+  #loc svg{width:26px;height:26px}
+  #addBtn{top:auto;left:12px;bottom:calc(var(--dh) + 14px);height:58px;padding:0 22px;border-radius:29px;font-size:17px}
+  #addHint{top:auto;left:12px;right:84px;max-width:none;bottom:calc(var(--dh) + 82px);font-size:14px}
+  #addHint button{padding:10px 14px;font-size:14px}
+  #drawBar{top:calc(var(--hh) + 10px);right:66px}
+  #drawBar button{padding:11px 14px;font-size:14px}
+  #toast{top:calc(var(--hh) + 10px)}
+  #drawer{height:var(--dh);overflow:hidden;touch-action:pan-y}
+  #drawer.open{height:calc(100dvh - var(--hh) - 16px)}
+  #drawer.drag{transition:none}
+  .handle{padding:6px 14px 8px;touch-action:none}
+  .handle:before{width:48px;height:5px;margin-bottom:10px}
+  .filters button{padding:8px 13px;font-size:14px}
+  #list{padding-bottom:calc(70px + var(--sb));-webkit-overflow-scrolling:touch}
+  .row{padding:12px 0;gap:10px}
+  .row .go,.quick button{width:42px;height:42px;font-size:16px}
+  .quick{gap:6px}
+  #sheet,#wsheet{max-height:90dvh;padding:14px 14px 0;-webkit-overflow-scrolling:touch}
+  #wsheet{padding-bottom:calc(64px + var(--sb))}
+  #sheet .acts{position:sticky;bottom:0;background:var(--paper);margin:0 -14px;padding:10px 14px calc(56px + var(--sb));border-top:1px solid #d8cfbc}
+  .acts button{padding:15px}
+  .st button{padding:14px 8px;font-size:15.5px}
+  .chips button{padding:10px 13px;font-size:15px}
+  .mk{min-width:34px;height:34px;border-radius:17px;font-size:13.5px}
+  .mk.small{min-width:16px;height:16px}
+}
+@media (max-width:370px){.mast h1{font-size:19px}.tally span{letter-spacing:.3px}#addBtn{padding:0 16px}}
+@media print{
+  #map,.ctrls,#addBtn,#addHint,.filters,.tools,.go,.quick,#sheet,#veil{display:none!important}
+  html,body{overflow:visible;height:auto}
+  header{position:static}
+  #drawer{position:static;height:auto!important;width:auto!important;border:0;box-shadow:none}
+  #list{overflow:visible;padding-bottom:0}
+  .row{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="mast">
+    <h1>De <em>Kerst</em>ronde</h1>
+    <div class="dl" id="dateline"></div>
+    <div class="mrow"><button id="wijkBtn">📰 <span id="wijkName">Mijn wijk</span> <i>▾</i></button><button id="syncBtn" class="sync na" title="Synchroniseren">☁︎ <span id="syncTxt">…</span></button></div>
+  </div>
+  <div class="tally">
+    <div class="money"><b id="tMoney">€ 0</b><span>opgehaald</span></div>
+    <div><b id="tDone">0/0</b><span>gedaan</span></div>
+  </div>
+</header>
+
+<div id="map">
+  <div id="tiles"></div>
+  <svg id="area"></svg>
+  <div id="acc"></div>
+  <div id="me"></div>
+  <div id="marks"></div>
+  <div class="attrib">© OpenStreetMap</div>
+  <div id="tileWarn">De kaartachtergrond kon niet laden. Je huizen en je locatie werken nog wel, alleen zonder straten.</div>
+</div>
+
+<button id="addBtn">＋ Huis</button>
+<div id="addHint">Tik op de kaart waar het huis staat.<button id="addHere">📍 Huis op mijn plek</button></div>
+
+<div class="ctrls">
+  <button class="cbtn" id="zIn" aria-label="Inzoomen">＋</button>
+  <button class="cbtn" id="zOut" aria-label="Uitzoomen">－</button>
+  <button class="cbtn" id="loc" aria-label="Mijn locatie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button class="cbtn" id="fit" aria-label="Alle huizen tonen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</div>
+
+<section id="drawer">
+  <div class="handle" id="handle">
+    <div class="sumrow"><h2>Mijn huizen</h2><small id="sumTxt"></small></div>
+    <div class="duebar" id="dueBar"></div>
+  </div>
+  <div class="filters" id="filters"></div>
+  <div id="list"></div>
+</section>
+
+<div id="veil"></div>
+<div id="sheet">
+  <h3><span id="shTitle">Huis</span><button id="shClose" aria-label="Sluiten">×</button></h3>
+  <div class="f">
+    <label style="flex:3">Straat<input id="fStreet" list="streets" autocomplete="off" placeholder="Kerkstraat"></label>
+    <label style="flex:1.3">Nr.<input id="fNr" autocomplete="off" placeholder="12"></label>
+  </div>
+  <datalist id="streets"></datalist>
+  <div class="step" id="stepRow">Volgend huis: <button data-step="1">+1</button><button data-step="2">+2</button><span>(nummer vult zich vanzelf in)</span></div>
+  <div class="st" id="stBtns">
+    <button data-s="todo"><i style="background:var(--todo)"></i>Nog langs</button>
+    <button data-s="later"><i style="background:var(--amber)"></i>Later terug</button>
+    <button data-s="geld"><i style="background:var(--green)"></i>Wel geld</button>
+    <button data-s="geen"><i style="background:var(--red)"></i>Geen geld</button>
+  </div>
+  <div class="extra" id="exLater">
+    <div class="chips" id="dayChips"></div>
+    <div class="f" style="margin:0">
+      <label style="flex:1.4">Datum<input type="date" id="fDate"></label>
+      <label style="flex:1">Tijd<input type="time" id="fTime"></label>
+    </div>
+  </div>
+  <div class="extra" id="exGeld">
+    <div class="chips" id="amtChips"></div>
+    <div class="f" style="margin:0"><label style="flex:1">Bedrag (€)<input id="fAmt" inputmode="decimal" placeholder="5,00"></label></div>
+  </div>
+  <div class="f"><label style="flex:1">Notitie<textarea id="fNote" placeholder="bijv. hond, achterdeur, na 18:00"></textarea></label></div>
+  <div class="acts">
+    <button class="del" id="shDel">Verwijder</button>
+    <button class="save" id="shSave">Opslaan</button>
+  </div>
+</div>
+<div id="drawBar">
+  <div id="drawTxt">Tik de hoeken van je wijk aan op de kaart, rondom. Slepen en zoomen kan gewoon.</div>
+  <div class="b"><button id="dUndo">↶ Ongedaan</button><button id="dCancel">Annuleer</button><button class="ok" id="dDone">✓ Klaar</button></div>
+</div>
+<div id="wveil" style="position:fixed;inset:0;background:rgba(28,26,22,.35);z-index:40;display:none"></div>
+<div id="wsheet">
+  <h3><span>Kies je wijk</span><button id="wClose" aria-label="Sluiten">×</button></h3>
+  <div id="wList"></div>
+  <div class="wacts"><button class="pri" id="wNew">＋ Nieuwe wijk</button><button id="wDraw">✏️ Grens tekenen</button></div>
+  <div class="wlab">Huidige wijk</div>
+  <div class="wacts"><button id="wRen">Naam wijzigen</button><button id="wClrA">Grens wissen</button><button class="dang" id="wDel" style="grid-column:1/-1">Wijk verwijderen</button></div>
+</div>
+<div id="modal"><div class="box"><p id="mTxt"></p><input id="mIn" autocomplete="off"><div class="b"><button id="mNo">Annuleer</button><button class="ok" id="mYes">OK</button></div></div></div>
+<div id="instBar"><img src="icon.svg" alt=""><div><b>Zet op je telefoon</b>Als app op je beginscherm, werkt ook offline.</div><button id="instGo">Installeer</button><button class="x" id="instX" aria-label="Later">×</button></div>
+<div id="iosHelp" style="position:fixed;inset:0;z-index:71;background:rgba(28,26,22,.45);display:none;align-items:center;justify-content:center;padding:20px"><div class="box" style="background:var(--paper);border:2px solid var(--rule);border-radius:14px;padding:18px;width:min(380px,100%);box-shadow:5px 5px 0 var(--rule)">
+  <p style="font-family:var(--serif);font-size:19px;margin:0 0 10px"><b>Installeren als app</b></p>
+  <ol id="iosSteps"></ol>
+  <div style="display:flex;justify-content:flex-end"><button id="iosOk" style="border:0;border-radius:9px;padding:10px 16px;font-weight:800;background:var(--ink);color:var(--paper)">Begrepen</button></div>
+</div></div>
+<div id="gate">
+  <div class="gcard">
+    <img src="icon.svg" alt="" class="glogo">
+    <h1>De <em>Kerst</em>ronde</h1>
+    <div class="gsub">Fooiboekje voor je krantenwijk</div>
+    <hr>
+    <p>Log in om je wijken, huizen en opgehaalde fooien op te slaan. Alles wordt automatisch gesynchroniseerd tussen je telefoon en computer.</p>
+    <div id="gLoad" class="gload"><span></span><span></span><span></span></div>
+    <div id="gLogin" class="glogin"><button id="gGoogle"><svg viewBox="0 0 48 48" width="22" height="22"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Inloggen met Google</button></div>
+    <button id="gRetry" class="gretry">↻ Opnieuw proberen</button>
+    <div id="gMsg" class="gmsg"></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+const KEY='kerstronde_v1';
+const ST={todo:'Nog langs',later:'Later terug',geld:'Wel geld',geen:'Geen geld'};
+const COL={todo:'#8b8475',later:'#d98a00',geld:'#1d7048',geen:'#c4142c'};
+const eur=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'});
+const $=id=>document.getElementById(id);
+
+const newWijk=(name,v)=>({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,houses:[],area:[],view:v||{lat:52.2,lng:5.3,zoom:7},step:1,lastStreet:'',lastNr:'',mt:Date.now()});
+function parseStore(raw){try{const s=JSON.parse(raw);
+  if(s&&Array.isArray(s.wijken))return s;
+  if(s&&s.houses){const w=Object.assign(newWijk('Mijn wijk'),s);return{wijken:[w],active:w.id}}
+}catch(e){}return null}
+function normR(r){r=r||{wijken:[],active:null};r.wijken=r.wijken||[];if(!r.wijken.length){const w=newWijk('Mijn wijk');r.wijken.push(w);r.active=w.id}
+  r.wijken.forEach(w=>{w.area=w.area||[];w.houses=w.houses||[];w.view=w.view||{lat:52.2,lng:5.3,zoom:7}});r.deleted=r.deleted||{};return r}
+let R=normR(null);
+let D=R.wijken[0];
+/* opslaan kan alleen als je bent ingelogd: lokale kopie per account (voor offline), Firebase is de bron */
+var userKey=null;
+const save=()=>{if(!userKey)return;try{localStorage.setItem(userKey,JSON.stringify(R))}catch(e){}if(typeof schedulePush==='function')schedulePush()};
+let view=D.view;
+
+/* custom dialogs (werken ook waar pop-ups geblokkeerd zijn) */
+function ask(txt,{input=null,ok='OK'}={}){return new Promise(res=>{
+  $('mTxt').textContent=txt;const inp=$('mIn');inp.style.display=input===null?'none':'block';inp.value=input||'';$('mYes').textContent=ok;$('modal').classList.add('show');
+  if(input!==null)setTimeout(()=>{inp.focus();inp.select()},50);
+  const done=v=>{$('modal').classList.remove('show');$('mYes').onclick=$('mNo').onclick=inp.onkeydown=null;res(v)};
+  $('mYes').onclick=()=>done(input===null?true:inp.value.trim());$('mNo').onclick=()=>done(input===null?false:null);
+  inp.onkeydown=e=>{if(e.key==='Enter')$('mYes').click()};
+})}
+
+$('dateline').textContent=new Date().toLocaleDateString('nl-NL',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · fooiboekje';
+
+function toast(t){const el=$('toast');el.textContent=t;el.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.opacity=0,1800)}
+
+/* ---------- map math ---------- */
+const map=$('map'),tilesEl=$('tiles'),marksEl=$('marks');
+const W=z=>256*Math.pow(2,z);
+function proj(lat,lng,z){const s=W(z),r=lat*Math.PI/180;return{x:(lng+180)/360*s,y:(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*s}}
+function unproj(x,y,z){const s=W(z),n=Math.PI-2*Math.PI*y/s;return{lat:180/Math.PI*Math.atan(Math.sinh(n)),lng:x/s*360-180}}
+const size=()=>({w:map.clientWidth,h:map.clientHeight});
+function toScreen(lat,lng){const{w,h}=size(),c=proj(view.lat,view.lng,view.zoom),p=proj(lat,lng,view.zoom);return{x:p.x-c.x+w/2,y:p.y-c.y+h/2}}
+function toLL(sx,sy){const{w,h}=size(),c=proj(view.lat,view.lng,view.zoom);return unproj(c.x+sx-w/2,c.y+sy-h/2,view.zoom)}
+const clampZ=z=>Math.max(3,Math.min(19.5,z));
+function zoomAround(ll,sx,sy,z){z=clampZ(z);const{w,h}=size(),p=proj(ll.lat,ll.lng,z);const c=unproj(p.x-(sx-w/2),p.y-(sy-h/2),z);view.lat=Math.max(-85,Math.min(85,c.lat));view.lng=c.lng;view.zoom=z;}
+
+/* ---------- tiles ---------- */
+const tiles=new Map();let tileErr=0,tileOk=0;
+function renderTiles(){
+  const{w,h}=size();const tz=Math.max(0,Math.min(19,Math.round(view.zoom)));const s=Math.pow(2,view.zoom-tz);
+  const c=proj(view.lat,view.lng,tz),x0=c.x-w/2/s,y0=c.y-h/2/s,n=Math.pow(2,tz),ts=256*s;
+  const need=new Set();
+  for(let tx=Math.floor(x0/256);tx<=Math.floor((c.x+w/2/s)/256);tx++){
+    for(let ty=Math.floor(y0/256);ty<=Math.floor((c.y+h/2/s)/256);ty++){
+      if(ty<0||ty>=n)continue;
+      const wx=((tx%n)+n)%n,key=tz+'/'+tx+'/'+ty;need.add(key);
+      let img=tiles.get(key);
+      if(!img){img=new Image();img.alt='';img.onload=()=>{tileOk++;$('tileWarn').style.display='none'};img.onerror=()=>{tileErr++;if(tileErr>6&&tileOk===0)$('tileWarn').style.display='block'};img.src='https://tile.openstreetmap.org/'+tz+'/'+wx+'/'+ty+'.png';tiles.set(key,img);tilesEl.appendChild(img);}
+      img.style.left=((tx*256-x0)*s)+'px';img.style.top=((ty*256-y0)*s)+'px';img.style.width=img.style.height=(ts+.6)+'px';
+    }
+  }
+  for(const[k,img]of tiles){if(!need.has(k)){img.remove();tiles.delete(k)}}
+}
+
+/* ---------- markers ---------- */
+const mkEls=new Map();
+function isDue(hs){if(hs.status!=='later'||!hs.date)return false;const t=new Date().toISOString().slice(0,10);return hs.date<=t}
+function buildMarkers(){
+  marksEl.innerHTML='';mkEls.clear();
+  D.houses.forEach(hs=>{const el=document.createElement('div');el.className='mk '+hs.status+(isDue(hs)?' due':'');el.textContent=hs.nr||'•';el.dataset.id=hs.id;el.title=label(hs);marksEl.appendChild(el);mkEls.set(hs.id,el)});
+  placeMarkers();
+}
+function placeMarkers(){
+  const small=view.zoom<15.5;
+  D.houses.forEach(hs=>{const el=mkEls.get(hs.id);if(!el)return;const p=toScreen(hs.lat,hs.lng);el.style.left=p.x+'px';el.style.top=p.y+'px';el.classList.toggle('small',small)});
+  if(me){const p=toScreen(me.lat,me.lng);const md=$('me'),ac=$('acc');md.style.display=ac.style.display='block';md.style.left=p.x+'px';md.style.top=p.y+'px';const mpp=156543.03*Math.cos(me.lat*Math.PI/180)/Math.pow(2,view.zoom);const r=Math.min(600,me.acc/mpp);ac.style.width=ac.style.height=(r*2)+'px';ac.style.left=p.x+'px';ac.style.top=p.y+'px'}
+}
+let raf=0;function render(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;renderTiles();renderArea();placeMarkers()})}
+function renderArea(){
+  const svg=$('area'),pts=drawing?drawPts:D.area;const{w,h}=size();svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  if(!pts||!pts.length){svg.innerHTML='';return}
+  const sp=pts.map(p=>toScreen(p[0],p[1]));const poly=sp.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1)).join(' ');
+  let s='';
+  if(!drawing&&sp.length>=3)s+='<path d="M-9999 -9999H'+(w+9999)+'V'+(h+9999)+'H-9999Z '+poly+'Z" fill="rgba(28,26,22,.22)" fill-rule="evenodd"/>';
+  s+='<path d="'+poly+(drawing&&sp.length<3?'':'Z')+'" fill="'+(drawing?'rgba(196,20,44,.10)':'none')+'" stroke="#c4142c" stroke-width="3" stroke-dasharray="9 6" stroke-linejoin="round"/>';
+  if(drawing)sp.forEach((p,i)=>s+='<circle cx="'+p.x+'" cy="'+p.y+'" r="'+(i===0?8:6)+'" fill="'+(i===0?'#c4142c':'#fff')+'" stroke="#c4142c" stroke-width="3"/>');
+  svg.innerHTML=s;
+}
+function inArea(lat,lng){const a=D.area;if(!a||a.length<3)return true;let c=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const[yi,xi]=a[i],[yj,xj]=a[j];if((yi>lat)!==(yj>lat)&&lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)c=!c}return c}
+
+/* ---------- wijk tekenen ---------- */
+let drawing=false,drawPts=[];
+function startDraw(){closeWijk();if(adding)setAdding(false);drawing=true;drawPts=(D.area||[]).slice();document.body.classList.add('drawing');$('drawBar').style.display='block';updDraw();if(innerWidth<900)$('drawer').classList.remove('open');render()}
+function updDraw(){$('drawTxt').textContent=drawPts.length<3?'Tik de hoeken van "'+D.name+'" aan op de kaart, rondom ('+drawPts.length+' van minstens 3). Slepen en zoomen kan gewoon.':drawPts.length+' hoeken. Tik meer hoeken aan of druk op Klaar.'}
+function endDraw(keep){if(keep){if(drawPts.length<3){toast('Minstens 3 hoeken nodig');return}D.area=drawPts.slice();D.mt=Date.now();save();toast('Wijkgrens opgeslagen')}drawing=false;document.body.classList.remove('drawing');$('drawBar').style.display='none';render();if(keep)$('fit').click()}
+$('dUndo').onclick=()=>{drawPts.pop();updDraw();render()};
+$('dCancel').onclick=()=>endDraw(false);$('dDone').onclick=()=>endDraw(true);
+
+/* ---------- wijk kiezen ---------- */
+function openWijk(){
+  $('wList').innerHTML=R.wijken.map(w=>{const t=w.houses.reduce((s,h)=>s+(h.status==='geld'?h.amount:0),0);return'<div class="wrow'+(w===D?' on':'')+'" data-w="'+w.id+'"><b>'+esc(w.name)+'</b><span>'+w.houses.length+' huizen<br>'+eur.format(t)+'</span></div>'}).join('');
+  $('wList').querySelectorAll('.wrow').forEach(r=>r.onclick=()=>{switchWijk(r.dataset.w);closeWijk()});
+  $('wDraw').textContent=D.area&&D.area.length?'✏️ Grens aanpassen':'✏️ Grens tekenen';$('wClrA').disabled=!(D.area&&D.area.length);$('wClrA').style.opacity=$('wClrA').disabled?.4:1;
+  $('wveil').style.display='block';$('wsheet').classList.add('show');
+}
+function closeWijk(){$('wsheet').classList.remove('show');$('wveil').style.display='none'}
+function switchWijk(id){const w=R.wijken.find(x=>x.id===id);if(!w)return;D.view=view;D=w;R.active=w.id;view=D.view;filter='all';save();refresh();render();toast('Wijk: '+w.name)}
+$('wijkBtn').onclick=openWijk;$('wClose').onclick=closeWijk;$('wveil').onclick=closeWijk;
+$('wNew').onclick=async()=>{const n=await ask('Hoe heet je nieuwe wijk?',{input:'Wijk '+(R.wijken.length+1),ok:'Maak aan'});if(!n)return;const w=newWijk(n,{lat:view.lat,lng:view.lng,zoom:view.zoom});R.wijken.push(w);switchWijk(w.id);closeWijk();if(await ask('Wil je nu de grens van "'+n+'" op de kaart tekenen?',{ok:'Ja, tekenen'}))startDraw()};
+$('wDraw').onclick=startDraw;
+$('wRen').onclick=async()=>{const n=await ask('Nieuwe naam voor deze wijk:',{input:D.name,ok:'Opslaan'});if(!n)return;D.name=n;D.mt=Date.now();save();refresh();openWijk()};
+$('wClrA').onclick=async()=>{if(!(await ask('Grens van "'+D.name+'" wissen? Je huizen blijven bewaard.',{ok:'Wissen'})))return;D.area=[];D.mt=Date.now();save();render();openWijk()};
+$('wDel').onclick=async()=>{if(!(await ask('Wijk "'+D.name+'" met '+D.houses.length+' huizen helemaal verwijderen?',{ok:'Verwijderen'})))return;R.deleted=R.deleted||{};R.deleted[D.id]=Date.now();R.wijken=R.wijken.filter(w=>w!==D);if(!R.wijken.length)R.wijken.push(newWijk('Mijn wijk',{lat:view.lat,lng:view.lng,zoom:view.zoom}));D=R.wijken[0];switchWijk(D.id);closeWijk()};
+let saveViewT;function viewChanged(){render();clearTimeout(saveViewT);saveViewT=setTimeout(()=>{D.view=view;save()},400)}
+
+/* ---------- gestures ---------- */
+const ptrs=new Map();let drag=null,pinch=null,downTarget=null,moved=false;
+map.addEventListener('pointerdown',e=>{
+  map.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=map.getBoundingClientRect();
+  if(ptrs.size===1){downTarget=e.target;moved=false;const c=proj(view.lat,view.lng,view.zoom);drag={sx:e.clientX,sy:e.clientY,cx:c.x,cy:c.y};}
+  if(ptrs.size===2){const[a,b]=[...ptrs.values()];const mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;pinch={d:Math.hypot(a.x-b.x,a.y-b.y),z:view.zoom,ll:toLL(mx,my)};moved=true;}
+});
+map.addEventListener('pointermove',e=>{
+  if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const r=map.getBoundingClientRect();
+  if(ptrs.size===2&&pinch){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);zoomAround(pinch.ll,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top,pinch.z+Math.log2(d/pinch.d));viewChanged();return}
+  if(ptrs.size===1&&drag){const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(Math.abs(dx)+Math.abs(dy)>6)moved=true;if(moved){const c=unproj(drag.cx-dx,drag.cy-dy,view.zoom);view.lat=Math.max(-85,Math.min(85,c.lat));view.lng=c.lng;follow=false;$('loc').classList.remove('on');viewChanged()}}
+});
+function up(e){
+  const wasSingle=ptrs.size===1;ptrs.delete(e.pointerId);
+  if(ptrs.size<2)pinch=null;
+  if(ptrs.size===1){const p=[...ptrs.values()][0];const c=proj(view.lat,view.lng,view.zoom);drag={sx:p.x,sy:p.y,cx:c.x,cy:c.y}}
+  if(ptrs.size===0){drag=null;if(wasSingle&&!moved&&e.type==='pointerup'){const r=map.getBoundingClientRect();tap(e.clientX-r.left,e.clientY-r.top,downTarget)}}
+}
+map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
+map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;zoomAround(toLL(sx,sy),sx,sy,view.zoom-e.deltaY*(e.ctrlKey?0.012:0.003));viewChanged()},{passive:false});
+let lastTap=0;
+function tap(sx,sy,target){
+  if(drawing){const ll=toLL(sx,sy);drawPts.push([ll.lat,ll.lng]);updDraw();render();return}
+  const mk=target&&target.closest&&target.closest('.mk');
+  if(mk){openEditor(D.houses.find(h=>h.id===mk.dataset.id));return}
+  if(adding){const ll=toLL(sx,sy);openEditor(null,ll);return}
+  const now=Date.now();if(now-lastTap<300){zoomAround(toLL(sx,sy),sx,sy,view.zoom+1);viewChanged();lastTap=0}else lastTap=now;
+}
+function zoomCenter(dz){const{w,h}=size();animateZoom(view.zoom+dz,w/2,h/2)}
+function animateZoom(target,sx,sy){const ll=toLL(sx,sy),z0=view.zoom,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/220),e=1-Math.pow(1-k,3);zoomAround(ll,sx,sy,z0+(target-z0)*e);viewChanged();if(k<1)requestAnimationFrame(f)})(t0)}
+function flyTo(lat,lng,z){const s0={lat:view.lat,lng:view.lng,z:view.zoom},t0=performance.now();z=clampZ(z);(function f(t){const k=Math.min(1,(t-t0)/450),e=1-Math.pow(1-k,3);view.lat=s0.lat+(lat-s0.lat)*e;view.lng=s0.lng+(lng-s0.lng)*e;view.zoom=s0.z+(z-s0.z)*e;viewChanged();if(k<1)requestAnimationFrame(f)})(t0)}
+$('zIn').onclick=()=>zoomCenter(1);$('zOut').onclick=()=>zoomCenter(-1);
+$('fit').onclick=()=>{
+  const pts=D.houses.map(h=>[h.lat,h.lng]).concat(D.area||[]);
+  if(!pts.length){toast('Nog geen huizen of wijkgrens');return}
+  const lats=pts.map(p=>p[0]),lngs=pts.map(p=>p[1]);const la0=Math.min(...lats),la1=Math.max(...lats),ln0=Math.min(...lngs),ln1=Math.max(...lngs);
+  const{w,h}=size();let z=19;while(z>3){const a=proj(la1,ln0,z),b=proj(la0,ln1,z);if(b.x-a.x<w*.75&&b.y-a.y<h*.6)break;z-=.25}
+  flyTo((la0+la1)/2,(ln0+ln1)/2,Math.min(z,18.5));
+};
+window.addEventListener('resize',render);
+
+/* ---------- location ---------- */
+let me=null,follow=false,watching=false,firstFix=true;
+function startWatch(){
+  if(!navigator.geolocation){toast('Locatie wordt niet ondersteund');return}
+  if(watching)return;watching=true;toast('Locatie zoeken…');
+  navigator.geolocation.watchPosition(p=>{
+    me={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy||30};
+    if(follow||firstFix){if(firstFix){flyTo(me.lat,me.lng,Math.max(view.zoom,17.5));firstFix=false}else{view.lat=me.lat;view.lng=me.lng;viewChanged()}}
+    render();
+  },err=>{watching=false;follow=false;$('loc').classList.remove('on');toast(err.code===1?'Geef toestemming voor je locatie':'Locatie niet gevonden')},{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
+}
+$('loc').onclick=()=>{follow=true;$('loc').classList.add('on');if(me)flyTo(me.lat,me.lng,Math.max(view.zoom,17.5));else{firstFix=true;startWatch()}};
+startWatch();
+
+/* ---------- add mode ---------- */
+let adding=false;
+function setAdding(v){adding=v;map.classList.toggle('adding',v);$('addBtn').classList.toggle('on',v);$('addBtn').textContent=v?'✓ Klaar':'＋ Huis';$('addHint').style.display=v?'block':'none'}
+$('addBtn').onclick=()=>setAdding(!adding);
+$('addHere').onclick=()=>{if(!me){toast('Nog geen locatie, tik op de kaart');startWatch();return}openEditor(null,{lat:me.lat,lng:me.lng})};
+
+/* ---------- editor ---------- */
+let cur=null,curNew=null,fs='todo',amt='';
+const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
+function nextNr(nr){const m=String(nr||'').match(/^(\d+)/);return m?String(parseInt(m[1])+D.step):''}
+function setStatus(s){fs=s;document.querySelectorAll('#stBtns button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('exLater').classList.toggle('show',s==='later');$('exGeld').classList.toggle('show',s==='geld');if(s==='later'&&!$('fDate').value){const d=new Date();d.setDate(d.getDate()+1);$('fDate').value=ymd(d);renderDayChips()}}
+document.querySelectorAll('#stBtns button').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
+function renderDayChips(){
+  const el=$('dayChips');el.innerHTML='';const opts=[['Vanavond',0],['Morgen',1],['Overmorgen',2],['Za',(6-new Date().getDay()+7)%7||7]];
+  opts.forEach(([t,n])=>{const d=new Date();d.setDate(d.getDate()+n);const v=ymd(d);const b=document.createElement('button');b.type='button';b.textContent=t;if($('fDate').value===v)b.classList.add('on');b.onclick=()=>{$('fDate').value=v;if(n===0&&!$('fTime').value)$('fTime').value='18:30';renderDayChips()};el.appendChild(b)});
+}
+$('fDate').onchange=renderDayChips;
+function renderAmtChips(){const el=$('amtChips');el.innerHTML='';[1,2,2.5,5,10,20].forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=eur.format(v).replace(',00','');if(parseAmt($('fAmt').value)===v)b.classList.add('on');b.onclick=()=>{$('fAmt').value=String(v).replace('.',',');renderAmtChips()};el.appendChild(b)})}
+$('fAmt').oninput=renderAmtChips;
+const parseAmt=v=>{const n=parseFloat(String(v||'').replace(/[€\s]/g,'').replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100};
+function renderStep(){document.querySelectorAll('#stepRow button').forEach(b=>b.classList.toggle('on',+b.dataset.step===D.step))}
+document.querySelectorAll('#stepRow button').forEach(b=>b.onclick=()=>{D.step=+b.dataset.step;save();renderStep();if(!cur)$('fNr').value=nextNr(D.lastNr)||$('fNr').value});
+
+function openEditor(hs,ll){
+  cur=hs||null;curNew=ll||null;
+  $('shTitle').textContent=hs?label(hs):'Nieuw huis';
+  $('fStreet').value=hs?hs.street:D.lastStreet;
+  $('fNr').value=hs?hs.nr:(D.lastNr?nextNr(D.lastNr):'');
+  $('fDate').value=hs&&hs.date||'';$('fTime').value=hs&&hs.time||'';
+  $('fAmt').value=hs&&hs.amount?String(hs.amount).replace('.',','):'';
+  $('fNote').value=hs&&hs.note||'';
+  $('shDel').style.display=hs?'block':'none';$('stepRow').style.display=hs?'none':'flex';
+  $('streets').innerHTML=[...new Set(D.houses.map(h=>h.street).filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join('');
+  setStatus(hs?hs.status:'todo');renderDayChips();renderAmtChips();renderStep();
+  $('veil').style.display='block';$('sheet').classList.add('show');
+  if(!hs)setTimeout(()=>$('fNr').focus(),260);
+}
+function closeEditor(){$('sheet').classList.remove('show');$('veil').style.display='none';cur=null;curNew=null;document.activeElement&&document.activeElement.blur()}
+$('shClose').onclick=closeEditor;$('veil').onclick=closeEditor;
+$('shSave').onclick=()=>{
+  const street=$('fStreet').value.trim(),nr=$('fNr').value.trim();
+  if(fs==='geld'&&!parseAmt($('fAmt').value)){toast('Vul een bedrag in');$('fAmt').focus();return}
+  const data={street,nr,status:fs,date:fs==='later'?$('fDate').value:'',time:fs==='later'?$('fTime').value:'',amount:fs==='geld'?parseAmt($('fAmt').value):0,note:$('fNote').value.trim(),updated:Date.now()};
+  if(cur){Object.assign(cur,data)}
+  else{D.houses.push(Object.assign({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),lat:curNew.lat,lng:curNew.lng,created:Date.now()},data));D.lastStreet=street;D.lastNr=nr}
+  const msg=fs==='geld'?'Genoteerd: '+eur.format(data.amount)+' 🎄':fs==='later'?'Later terug'+(data.date?' op '+fmtDate(data.date):''):fs==='geen'?'Genoteerd: geen geld':'Opgeslagen';
+  const outside=!cur&&curNew&&!inArea(curNew.lat,curNew.lng);
+  save();closeEditor();refresh();toast(outside?'⚠ Opgeslagen, maar dit huis ligt buiten je wijkgrens':msg);
+};
+$('shDel').onclick=async()=>{if(!cur)return;const h=cur;if(!(await ask(label(h)+' verwijderen?',{ok:'Verwijderen'})))return;R.deleted=R.deleted||{};R.deleted[h.id]=Date.now();D.houses=D.houses.filter(x=>x!==h);save();closeEditor();refresh();toast('Verwijderd')};
+
+/* ---------- list ---------- */
+let filter='all';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function label(h){return((h.street||'Huis')+' '+(h.nr||'')).trim()}
+function fmtDate(d){if(!d)return'';const t=ymd(new Date()),tm=new Date();tm.setDate(tm.getDate()+1);if(d===t)return'vandaag';if(d===ymd(tm))return'morgen';return new Date(d+'T12:00').toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'})}
+function sub(h){
+  if(h.status==='later'){const due=isDue(h),past=h.date&&h.date<ymd(new Date());return'<span class="'+(due?'d':'')+'">'+(past?'⚠ Was ':'')+'Later terug'+(h.date?' · '+fmtDate(h.date):'')+(h.time?' '+h.time:'')+'</span>'}
+  return'<span>'+ST[h.status]+(h.note?' · '+esc(h.note):'')+'</span>';
+}
+function sortKey(h){const o={later:0,todo:1,geld:2,geen:3}[h.status];return[o,h.status==='later'?(h.date||'9')+(h.time||''):'',(h.street||'').toLowerCase(),parseInt(h.nr)||0,h.nr||'']}
+function cmp(a,b){const x=sortKey(a),y=sortKey(b);for(let i=0;i<x.length;i++){if(x[i]<y[i])return-1;if(x[i]>y[i])return 1}return 0}
+function refresh(){
+  const H=D.houses,cnt={all:H.length,todo:0,later:0,geld:0,geen:0};H.forEach(h=>cnt[h.status]++);
+  const total=H.reduce((s,h)=>s+(h.status==='geld'?h.amount:0),0);const done=cnt.geld+cnt.geen;
+  $('tMoney').textContent=eur.format(total);$('tDone').textContent=done+'/'+H.length;
+  const visited=done;$('sumTxt').textContent=H.length?(visited?'gem. '+eur.format(cnt.geld?total/cnt.geld:0)+' per gever · ':'')+cnt.todo+' nog langs':'nog leeg';
+  const due=H.filter(isDue);$('dueBar').textContent=due.length?'🔔 '+due.length+' huis'+(due.length>1?'en':'')+' vandaag (of eerder) terug: '+due.slice(0,3).map(label).join(', ')+(due.length>3?'…':''):(cnt.later?'⏰ '+cnt.later+' later terug gepland':'');
+  const fl=[['all','Alles'],['todo','Nog langs'],['later','Later terug'],['geld','Wel geld'],['geen','Geen geld']];
+  $('filters').innerHTML=fl.map(([k,t])=>'<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+t+'<i>'+cnt[k]+'</i></button>').join('');
+  $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;refresh()});
+  const rows=H.filter(h=>filter==='all'||h.status===filter).sort(cmp);
+  let html='';
+  if(!H.length)html='<div class="empty"><b>Je wijk is nog leeg</b>Tik op <strong>＋ Huis</strong> en daarna op de kaart bij elke deur. Straat en nummer onthoudt hij, het volgende nummer vult zich vanzelf in.<br><br>Tik bovenaan op <strong>📰 '+esc(D.name)+'</strong> om een andere wijk te kiezen, een nieuwe te maken of de grens van je wijk te tekenen.</div>';
+  else if(!rows.length)html='<div class="empty">Niets in deze lijst.</div>';
+  rows.forEach(h=>{html+='<div class="row" data-id="'+h.id+'"><span class="dot" style="background:'+COL[h.status]+'"></span><div class="ad"><b>'+esc(label(h))+'</b>'+sub(h)+'</div>'+(h.status==='geld'?'<span class="amt">'+eur.format(h.amount)+'</span>':'')+(h.status==='todo'||h.status==='later'?'<div class="quick"><button data-q="geld" title="Wel geld" style="background:var(--green)">€</button><button data-q="geen" title="Geen geld" style="background:var(--red)">✕</button></div>':'')+'<button class="go" data-go="1" title="Op kaart">📍</button></div>'});
+  html+='<div class="tools"><button id="tInst">📲 Installeer als app</button><button id="tExp">⤓ Backup opslaan</button><label>⤒ Backup terugzetten<input type="file" id="tImp" accept=".json,application/json" hidden></label><button id="tPrint">🖨 Lijst printen</button><button id="tClr">Alles wissen</button></div>';
+  $('list').innerHTML=html;
+  $('list').querySelectorAll('.row').forEach(r=>{const h=H.find(x=>x.id===r.dataset.id);r.onclick=e=>{
+    const q=e.target.closest('[data-q]');if(q){e.stopPropagation();openEditor(h);setStatus(q.dataset.q);if(q.dataset.q==='geld')setTimeout(()=>$('fAmt').focus(),260);return}
+    if(e.target.closest('[data-go]')){e.stopPropagation();flyTo(h.lat,h.lng,Math.max(view.zoom,18));if(innerWidth<900)$('drawer').classList.remove('open');return}
+    openEditor(h)}});
+  $('tExp').onclick=exportData;$('tInst').onclick=()=>{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){toast('Je gebruikt de app al ✓');return}$('instGo').click()};$('tImp').onchange=importData;$('tPrint').onclick=()=>window.print();
+  $('tClr').onclick=async()=>{if(await ask('Alle huizen en bedragen van "'+D.name+'" wissen? Maak eerst een backup!',{ok:'Wissen'})){R.deleted=R.deleted||{};D.houses.forEach(h=>R.deleted[h.id]=Date.now());D.houses=[];D.lastNr='';save();refresh()}};
+  $('wijkName').textContent=D.name;
+  buildMarkers();
+}
+function exportData(){const blob=new Blob([JSON.stringify(R,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='kerstronde-'+ymd(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();toast('Backup gemaakt (alle wijken)')}
+function importData(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=async()=>{try{const d=JSON.parse(r.result);
+  if(Array.isArray(d.wijken)){if(!(await ask('Alles vervangen door deze backup ('+d.wijken.length+' wijken)?',{ok:'Vervangen'})))return;R=d;R.wijken.forEach(w=>{w.area=w.area||[];w.houses=w.houses||[]});D=R.wijken.find(w=>w.id===R.active)||R.wijken[0];switchWijk(D.id);toast('Backup teruggezet')}
+  else if(Array.isArray(d.houses)){const w=Object.assign(newWijk('Geïmporteerde wijk'),d);R.wijken.push(w);switchWijk(w.id);toast('Toegevoegd als nieuwe wijk')}
+  else throw 0}catch(x){toast('Dit is geen geldig backup-bestand')}};r.readAsText(f)}
+
+/* ---------- installeren als webapp ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let deferred=null;
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;showInst()});
+window.addEventListener('appinstalled',()=>{$('instBar').classList.remove('show');toast('Geïnstalleerd! Je vindt hem op je beginscherm 🎄')});
+function showInst(force){if(standalone)return;if(!force&&localStorage.getItem('kr_inst_x'))return;$('instBar').classList.add('show')}
+function iosHelp(){
+  const steps=isIOS?['Open deze pagina in <b>Safari</b>.','Tik onderaan op <b>Deel</b> (vierkantje met pijl omhoog ⬆️).','Kies <b>Zet op beginscherm</b>.','Tik op <b>Voeg toe</b>. Klaar!']
+    :['Open het browsermenu (de <b>⋮</b> rechtsboven).','Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.','Bevestig met <b>Installeren</b>.'];
+  $('iosSteps').innerHTML=steps.map(s=>'<li>'+s+'</li>').join('');$('iosHelp').style.display='flex';
+}
+$('iosOk').onclick=()=>$('iosHelp').style.display='none';
+$('instGo').onclick=async()=>{if(deferred){deferred.prompt();const r=await deferred.userChoice;deferred=null;if(r.outcome==='accepted')$('instBar').classList.remove('show')}else iosHelp()};
+$('instX').onclick=()=>{$('instBar').classList.remove('show');try{localStorage.setItem('kr_inst_x','1')}catch(e){}};
+if(!standalone&&(isIOS||innerWidth<900))setTimeout(()=>showInst(),1500);
+
+$('handle').onclick=null;
+/* drawer: tikken of vegen */
+(function(){const dr=$('drawer'),hd=$('handle');let y0=null,h0=0,moved=false;
+  hd.addEventListener('pointerdown',e=>{if(innerWidth>=900)return;y0=e.clientY;h0=dr.getBoundingClientRect().height;moved=false;hd.setPointerCapture(e.pointerId);dr.classList.add('drag')});
+  hd.addEventListener('pointermove',e=>{if(y0===null)return;const dy=e.clientY-y0;if(Math.abs(dy)>6)moved=true;if(moved)dr.style.height=Math.max(100,Math.min(innerHeight-60,h0-dy))+'px'});
+  const end=e=>{if(y0===null)return;const dy=e.clientY-y0;dr.classList.remove('drag');dr.style.height='';
+    if(!moved)dr.classList.toggle('open');else if(dy<-40)dr.classList.add('open');else if(dy>40)dr.classList.remove('open');y0=null};
+  hd.addEventListener('pointerup',end);hd.addEventListener('pointercancel',end);
+})();
+/* headerhoogte meten zodat de kaart er netjes onder past */
+const hdr=document.querySelector('header');
+const setHH=()=>{document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');render()};
+new ResizeObserver(setHH).observe(hdr);setHH();
+/* scherm aan houden tijdens de ronde */
+let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+document.addEventListener('pointerdown',keepAwake,{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')keepAwake()});
+/* trilfeedback bij opslaan */
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+$('shSave').addEventListener('click',()=>{if(!$('sheet').classList.contains('show'))buzz(fs==='geld'?[30,40,30]:25)});
+
+/* ---------- Firebase sync ---------- */
+var FB_CONFIG={apiKey:"AIzaSyBBbmyDvUPLuHdKp94FFW2QcYbs6V-bI4Q",authDomain:"netflix-be4db.firebaseapp.com",projectId:"netflix-be4db",storageBucket:"netflix-be4db.firebasestorage.app",messagingSenderId:"94031743159",appId:"1:94031743159:web:a4f434d184bb0694c32532",measurementId:"G-KYZ5E77T3W"};
+var FB_V='10.12.2',fb=null,fbUser=null,fbUnsub=null,fbPushT=null,fbLastRemote=null,fbState='na';
+function syncPayload(){return JSON.stringify({wijken:R.wijken.map(w=>({id:w.id,name:w.name,area:w.area||[],mt:w.mt||0,houses:w.houses})),deleted:R.deleted||{}})}
+function setSync(s,extra){fbState=s;const b=$('syncBtn');if(!b)return;b.className='sync '+s;
+  $('syncTxt').textContent={na:'Lokaal',out:'Inloggen',busy:'Bezig…',ok:'Gesynct',off:'Offline',err:'Fout'}[s]||s;
+  b.title=extra||({na:'Alleen op dit apparaat opgeslagen',out:'Log in om te synchroniseren',ok:'Ingelogd als '+(fbUser&&(fbUser.email||fbUser.displayName)||'')}[s]||'');}
+function mergeIn(rem){
+  let ch=false;R.deleted=R.deleted||{};
+  for(const[k,t]of Object.entries(rem.deleted||{})){if(!R.deleted[k]||R.deleted[k]<t){R.deleted[k]=t}}
+  (rem.wijken||[]).forEach(rw=>{
+    if(R.deleted[rw.id])return;
+    let lw=R.wijken.find(w=>w.id===rw.id);
+    if(!lw){lw=Object.assign(newWijk(rw.name),{id:rw.id,name:rw.name,area:rw.area||[],mt:rw.mt||0,houses:[]});R.wijken.push(lw);ch=true}
+    else if((rw.mt||0)>(lw.mt||0)){lw.name=rw.name;lw.area=rw.area||[];lw.mt=rw.mt;ch=true}
+    (rw.houses||[]).forEach(rh=>{if(R.deleted[rh.id])return;const lh=lw.houses.find(h=>h.id===rh.id);
+      if(!lh){lw.houses.push(rh);ch=true}else if((rh.updated||0)>(lh.updated||0)){Object.assign(lh,rh);ch=true}});
+  });
+  const n0=R.wijken.length;R.wijken=R.wijken.filter(w=>!R.deleted[w.id]);if(R.wijken.length!==n0)ch=true;
+  R.wijken.forEach(w=>{const h0=w.houses.length;w.houses=w.houses.filter(h=>!R.deleted[h.id]);if(w.houses.length!==h0)ch=true});
+  if(!R.wijken.length){R.wijken.push(newWijk('Mijn wijk'));ch=true}
+  if(!R.wijken.includes(D)){D=R.wijken[0];R.active=D.id;view=D.view;ch=true}
+  return ch;
+}
+function schedulePush(){if(!fb||!fbUser)return;clearTimeout(fbPushT);fbPushT=setTimeout(pushNow,1200)}
+async function pushNow(){
+  if(!fb||!fbUser||!fbServerSeen)return;const data=syncPayload();if(data===fbLastRemote){setSync('ok');return}
+  setSync(navigator.onLine?'busy':'off');
+  try{await fb.fs.setDoc(fb.fs.doc(fb.db,'kerstronde',fbUser.uid),{data,updated:fb.fs.serverTimestamp(),device:navigator.userAgent.slice(0,80)});fbLastRemote=data;setSync('ok')}
+  catch(e){setSync('err',fbErr(e))}
+}
+function fbErr(e){const c=(e&&e.code)||'';
+  if(c.includes('permission-denied'))return'Geen toegang: controleer de Firestore-regels';
+  if(c.includes('unauthorized-domain'))return'Dit webadres staat niet bij Authorized domains in Firebase';
+  if(c.includes('operation-not-allowed'))return'Zet Google-inloggen aan in Firebase Authentication';
+  if(c.includes('popup-closed'))return'Inloggen geannuleerd';
+  return'Fout: '+(c||e.message||e)}
+
+/* ---------- inloggen verplicht ---------- */
+var fbServerSeen=false;
+function gate(state,msg){
+  const g=$('gate');g.style.display=state==='hide'?'none':'flex';
+  $('gLoad').style.display=state==='load'?'block':'none';
+  $('gLogin').style.display=state==='login'?'flex':'none';
+  $('gRetry').style.display=state==='fail'?'block':'none';
+  $('gMsg').textContent=msg||'';
+}
+function signedIn(u){
+  userKey=KEY+'_'+u.uid;
+  const cached=parseStore(localStorage.getItem(userKey));
+  const legacy=parseStore(localStorage.getItem(KEY));
+  if(cached){R=normR(cached);if(legacy)mergeIn(normR(legacy))}
+  else if(legacy){R=normR(legacy)}
+  else{R=normR(null);R.fresh=true}
+  if(legacy){try{localStorage.removeItem(KEY)}catch(e){}}
+  D=R.wijken.find(w=>w.id===R.active)||R.wijken[0];R.active=D.id;view=D.view;
+  try{localStorage.setItem(userKey,JSON.stringify(R))}catch(e){}
+  filter='all';refresh();render();gate('hide');
+  const nm=(u.displayName||u.email||'').split(' ')[0];toast('Welkom'+(nm?' '+nm:'')+' 🎄');
+  startSync();
+}
+function signedOut(){
+  userKey=null;R=normR(null);D=R.wijken[0];view=D.view;refresh();render();setSync('out');gate('login');
+}
+function startSync(){
+  const ref=fb.fs.doc(fb.db,'kerstronde',fbUser.uid);setSync('busy');fbServerSeen=false;
+  fbUnsub=fb.fs.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+    if(snap.metadata.hasPendingWrites)return;
+    if(snap.metadata.fromCache&&!fbServerSeen){setSync('off');return}
+    const first=!fbServerSeen;fbServerSeen=true;
+    const d=snap.data();
+    if(d&&d.data&&d.data!==fbLastRemote){fbLastRemote=d.data;let rem;try{rem=JSON.parse(d.data)}catch(e){rem=null}
+      if(rem){let ch;
+        if(first&&R.fresh){const keepView=view;R=normR(rem);D=R.wijken[0];R.active=D.id;D.view=D.view||keepView;view=D.view;ch=true}
+        else ch=mergeIn(rem);
+        if(ch){try{localStorage.setItem(userKey,JSON.stringify(R))}catch(e){}refresh();render()}}}
+    if(R.fresh){delete R.fresh}
+    if(syncPayload()!==fbLastRemote)pushNow();else setSync('ok');
+  },e=>setSync('err',fbErr(e)));
+}
+async function initFB(){
+  gate('load','Verbinden…');
+  try{
+    const base='https://www.gstatic.com/firebasejs/'+FB_V+'/';
+    const[appM,auth,fs]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const app=appM.initializeApp(FB_CONFIG);
+    fb={auth,fs,a:auth.getAuth(app),db:fs.getFirestore(app)};
+    auth.setPersistence(fb.a,auth.browserLocalPersistence).catch(()=>{});
+    auth.getRedirectResult(fb.a).catch(e=>gate('login',fbErr(e)));
+    auth.onAuthStateChanged(fb.a,u=>{fbUser=u;if(fbUnsub){fbUnsub();fbUnsub=null}fbLastRemote=null;if(u)signedIn(u);else signedOut()});
+    try{import(base+'firebase-analytics.js').then(an=>an.isSupported().then(ok=>ok&&an.getAnalytics(app))).catch(()=>{})}catch(e){}
+  }catch(e){fb=null;gate('fail',navigator.onLine?'Kan niet verbinden met de inlogservice. Deze app werkt alleen vanaf zijn eigen webadres (bijv. GitHub Pages).':'Geen internet. Maak één keer verbinding om in te loggen, daarna werkt de app ook offline.')}
+}
+async function fbLogin(){
+  if(!fb)return;$('gGoogle').disabled=true;$('gMsg').textContent='Inloggen…';
+  const prov=new fb.auth.GoogleAuthProvider();prov.setCustomParameters({prompt:'select_account'});
+  try{await fb.auth.signInWithPopup(fb.a,prov)}
+  catch(e){const c=e.code||'';if(c.includes('popup-blocked')||c.includes('operation-not-supported')||c.includes('cancelled-popup')){fb.auth.signInWithRedirect(fb.a,prov);return}$('gMsg').textContent=fbErr(e)}
+  finally{$('gGoogle').disabled=false}
+}
+$('gGoogle').onclick=fbLogin;
+$('gRetry').onclick=()=>{initFB()};
+$('syncBtn').onclick=async()=>{
+  if(!fbUser)return;
+  if(fbState==='err'){toast($('syncBtn').title);pushNow();return}
+  if(await ask('Ingelogd als '+(fbUser.email||fbUser.displayName)+'. Alles wordt automatisch opgeslagen in je account. Uitloggen?',{ok:'Uitloggen'})){clearTimeout(fbPushT);await Promise.race([pushNow(),new Promise(r=>setTimeout(r,3000))]);try{localStorage.removeItem(userKey)}catch(e){}await fb.auth.signOut(fb.a);toast('Uitgelogd')}
+};
+window.addEventListener('online',()=>{if(fbUser)pushNow();else if(!fb)initFB()});
+window.addEventListener('offline',()=>{if(fbUser)setSync('off')});
+setSync('out');initFB();
+
+refresh();render();
+})();
+</script>
+</body>
+</html>
