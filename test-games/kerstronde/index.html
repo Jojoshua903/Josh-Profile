@@ -257,6 +257,14 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
 #qDone{display:none;width:100%;margin-top:12px;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:16px;background:var(--gold);color:#0a0d12;transition:transform .15s var(--ease),box-shadow .25s}
 #qDone.show{display:block}
 #qDone:hover{box-shadow:0 14px 30px -14px rgba(242,184,75,.8)}
+.qlab{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 0 6px}
+.qmore{display:flex;gap:8px}
+.qmore button{flex:1;border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:10px;padding:12px 8px;font-weight:700;font-size:14px;transition:background .2s,border-color .2s,transform .15s var(--ease)}
+.qmore button:hover{background:rgba(255,255,255,.06)}
+.qmore button:active{transform:scale(.97)}
+.qmore button.on{background:var(--surface2);border-color:rgba(255,255,255,.26);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.qmore button.on:after{content:" \2713";color:var(--gold);font-weight:800}
+#qDays{margin-top:9px;margin-bottom:0}
 .qfoot{display:flex;gap:8px;margin-top:10px}
 .qfoot button{flex:1;border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:10px;padding:11px 8px;font-weight:700;font-size:13.5px;transition:background .2s}
 .qfoot button:hover{background:rgba(255,255,255,.06)}
@@ -499,7 +507,10 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
   <div class="qbtns"><button id="qYes">Wel geld</button><button id="qNo">Geen geld</button></div>
   <div id="qAmtWrap"><label for="qAmt">Bedrag (€)</label><input id="qAmt" inputmode="decimal" autocomplete="off" placeholder="5,00"><div id="qChips"></div></div>
   <button id="qDone">Klaar</button>
-  <div class="qfoot"><button id="qEdit">Straat, nummer en notitie</button><button id="qLater">Later terug</button></div>
+  <div class="qlab">Of zet op</div>
+  <div class="qmore"><button id="qTodo">Nog langs</button><button id="qLater">Later terug</button></div>
+  <div class="chips" id="qDays" style="display:none"></div>
+  <div class="qfoot"><button id="qEdit">Straat, nummer en notitie</button></div>
 </div>
 <div id="modal"><div class="box"><p id="mTxt"></p><input id="mIn" autocomplete="off"><div class="b"><button id="mNo">Annuleer</button><button class="ok" id="mYes">OK</button></div></div></div>
 <div id="instBar"><img src="icon.svg" alt=""><div><b>Zet op je telefoon</b>Als app op je beginscherm, werkt ook offline.</div><button id="instGo">Installeer</button><button class="x" id="instX" aria-label="Later">×</button></div>
@@ -792,10 +803,10 @@ $('shDel').onclick=async()=>{if(!cur)return;const h=cur;if(!(await ask(label(h)+
 ['fStreet','fNr'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('shSave').click()}}));
 
 /* ---------- snelkeuze: geld geven en meteen een kleur ---------- */
-let qHouse=null;
+let qHouse=null,qToken=0;
 function openQuick(h){
   if(!h)return;
-  qHouse=h;
+  qHouse=h;qToken++;
   $('qTitle').textContent=label(h);
   $('qAmt').value=h.status==='geld'&&h.amount?String(h.amount).replace('.',','):'';
   paintQuick();
@@ -809,18 +820,35 @@ function paintQuick(){
   $('qNo').classList.toggle('on',h.status==='geen');
   $('qAmtWrap').classList.toggle('show',geld);
   $('qDone').classList.toggle('show',geld);
+  $('qTodo').classList.toggle('on',h.status==='todo');
+  $('qLater').classList.toggle('on',h.status==='later');
   if(geld)renderQChips();
+  renderQDays();
 }
 function closeQuick(){$('qsheet').classList.remove('show');$('qveil').style.display='none';qHouse=null}
+/* andere dag kiezen zonder het formulier te openen */
+function renderQDays(){
+  const el=$('qDays');if(!el)return;
+  if(!qHouse||qHouse.status!=='later'){el.innerHTML='';el.style.display='none';return}
+  const opts=[['Vanavond',0],['Morgen',1],['Overmorgen',2],['Za',(6-new Date().getDay()+7)%7||7]];
+  el.style.display='flex';
+  el.innerHTML=opts.map(([t,n])=>{const d=new Date();d.setDate(d.getDate()+n);const v=ymd(d);
+    return '<button type="button" data-d="'+v+'" data-n="'+n+'"'+(qHouse.date===v?' class="on"':'')+'>'+t+'</button>'}).join('');
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const h=qHouse;if(!h)return;
+    h.date=b.dataset.d;if(+b.dataset.n===0&&!h.time)h.time='18:30';
+    h.updated=Date.now();save();refresh();paintQuick();toast('Later terug \u00b7 '+fmtDate(h.date))});
+}
 function setQuick(s){
   const h=qHouse;if(!h)return;
   const before={status:h.status,amount:h.amount,date:h.date,time:h.time};
   h.status=s;if(s!=='geld')h.amount=0;if(s!=='later'){h.date='';h.time=''}
+  if(s==='later'&&!h.date){const t=new Date();t.setDate(t.getDate()+1);h.date=ymd(t)}
   h.updated=Date.now();
   save();refresh();paintQuick();
   const undo=()=>{Object.assign(h,before);h.updated=Date.now();save();refresh();paintQuick();toast('Ongedaan gemaakt')};
-  if(s==='geen'){toast('Geen geld — huis is rood',undo);setTimeout(()=>{if(qHouse===h)closeQuick()},550)}
+  if(s==='geen'){toast('Geen geld — huis is rood',undo);const t=qToken;setTimeout(()=>{if(qHouse===h&&qToken===t)closeQuick()},550)}
   else if(s==='geld'){noteAmt(h);toast('Wel geld — vul het bedrag in');setTimeout(()=>{try{$('qAmt').focus();$('qAmt').select()}catch(e){}},120)}
+  else if(s==='later'){toast('Later terug \u00b7 '+fmtDate(h.date),undo)}
   else{toast(ST[s]||'Opgeslagen',undo)}
 }
 function qAmtChanged(){
@@ -840,10 +868,11 @@ function renderQChips(){
 $('qYes').onclick=()=>setQuick('geld');
 $('qNo').onclick=()=>setQuick('geen');
 $('qDone').onclick=closeQuick;
+$('qTodo').onclick=()=>setQuick('todo');
 $('qClose').onclick=closeQuick;
 $('qveil').onclick=closeQuick;
 $('qAmt').oninput=qAmtChanged;
-$('qLater').onclick=()=>{const h=qHouse;if(!h)return;closeQuick();openEditor(h);setStatus('later')};
+$('qLater').onclick=()=>setQuick('later');
 $('qEdit').onclick=()=>{const h=qHouse;if(!h)return;closeQuick();openEditor(h)};
 
 /* ---------- list ---------- */
