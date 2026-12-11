@@ -691,14 +691,54 @@ function up(e){
 }
 map.addEventListener('pointerup',up);map.addEventListener('pointercancel',up);
 map.addEventListener('wheel',e=>{e.preventDefault();const r=map.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top;zoomAround(toLL(sx,sy),sx,sy,view.zoom-e.deltaY*(e.ctrlKey?0.012:0.003));viewChanged()},{passive:false});
-let lastTap=0;
+let lastTap=0,tapT=0;
 function tap(sx,sy,target){
   if(homeMode){const re=homeReopen,ll=toLL(sx,sy);homeReopen=false;D.home={lat:ll.lat,lng:ll.lng};D.mt=Date.now();save();setHomeMode(false);if(routeOn&&ensureRoute())paintRoute();render();toast('Startpunt opgeslagen');if(re)openRoute();return}
   if(drawing){const ll=toLL(sx,sy);drawPts.push([ll.lat,ll.lng]);updDraw();render();return}
   const mk=target&&target.closest&&target.closest('.mk');
   if(mk){openQuick(D.houses.find(h=>h.id===mk.dataset.id));return}
   if(adding){const ll=toLL(sx,sy);openEditor(null,ll);return}
-  const now=Date.now();if(now-lastTap<300){zoomAround(toLL(sx,sy),sx,sy,view.zoom+1);viewChanged();lastTap=0}else lastTap=now;
+  const now=Date.now(),ll=toLL(sx,sy);
+  /* twee tikken snel na elkaar: inzoomen, geen huis */
+  if(now-lastTap<300){clearTimeout(tapT);lastTap=0;zoomAround(ll,sx,sy,view.zoom+1);viewChanged();return}
+  lastTap=now;
+  if(view.zoom<15){toast('Zoom verder in om hier een huis te zetten');return}
+  clearTimeout(tapT);tapT=setTimeout(()=>{tapT=0;addAtPoint(ll)},240);
+}
+/* elke plek op de kaart is een huis: tik en kies de status */
+function addAtPoint(ll){
+  const h={id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),lat:ll.lat,lng:ll.lng,created:Date.now(),street:D.lastStreet||'',nr:D.lastNr?nextNr(D.lastNr):'',status:'todo',date:'',time:'',amount:0,note:'',updated:Date.now()};
+  D.houses.push(h);save();refresh();openQuick(h);
+  toast('Huis gezet \u00b7 tik de status',()=>{const i=D.houses.indexOf(h);if(i<0)return;
+    if(qHouse===h)closeQuick();
+    R.deleted=R.deleted||{};R.deleted[h.id]=Date.now();D.houses.splice(i,1);save();refresh();toast('Huis weggehaald')});
+  fillAddr(h);
+}
+/* adres bij een punt zoeken (PDOK, gratis en zonder sleutel) */
+async function revGeo(lat,lng){
+  const u='https://api.pdok.nl/bzk/locatieserver/search/v3_1/reverse?lat='+lat.toFixed(6)+'&lon='+lng.toFixed(6)+'&rows=1&type=adres&fl=straatnaam,huisnummer,huisletter,huisnummertoevoeging';
+  let c=null,t=0;
+  try{
+    if(typeof AbortController==='function')c=new AbortController();
+    if(c)t=setTimeout(()=>{try{c.abort()}catch(e){}},5000);
+    const r=await fetch(u,c?{signal:c.signal}:undefined);
+    if(!r||!r.ok)return null;
+    const j=await r.json(),d=j&&j.response&&j.response.docs&&j.response.docs[0];
+    if(!d||!d.straatnaam)return null;
+    return{street:String(d.straatnaam),nr:String(d.huisnummer||'')+(d.huisletter||'')+(d.huisnummertoevoeging||'')};
+  }catch(e){return null}
+  finally{if(t)clearTimeout(t)}
+}
+async function fillAddr(h){
+  const oldStreet=h.street,oldNr=h.nr;
+  if(!h.street&&$('qsheet').classList.contains('show')&&qHouse===h)$('qTitle').textContent='Adres zoeken\u2026';
+  const a=await revGeo(h.lat,h.lng);
+  if(!a){if(qHouse===h&&$('qsheet').classList.contains('show'))$('qTitle').textContent=label(h);return}
+  if(D.houses.indexOf(h)<0)return;
+  if(h.street!==oldStreet||h.nr!==oldNr)return; /* intussen zelf ingevuld */
+  h.street=a.street;h.nr=a.nr;h.updated=Date.now();save();refresh();
+  if(qHouse===h&&$('qsheet').classList.contains('show'))$('qTitle').textContent=label(h);
+  if(cur===h){$('fStreet').value=a.street;$('fNr').value=a.nr;$('shTitle').textContent=label(h)}
 }
 function zoomCenter(dz){const{w,h}=size();animateZoom(view.zoom+dz,w/2,h/2)}
 function animateZoom(target,sx,sy){const ll=toLL(sx,sy),z0=view.zoom,t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/220),e=1-Math.pow(1-k,3);zoomAround(ll,sx,sy,z0+(target-z0)*e);viewChanged();if(k<1)requestAnimationFrame(f)})(t0)}
@@ -910,7 +950,7 @@ function refresh(){
   $('filters').querySelectorAll('button').forEach(b=>b.onclick=()=>{filter=b.dataset.f;refresh()});
   const rows=H.filter(h=>filter==='all'||h.status===filter).sort(cmp);
   let html='';
-  if(!H.length)html='<div class="empty"><b>Je wijk is nog leeg</b>Tik op <strong>+ Huis</strong> en daarna op de kaart bij elke deur. Straat en nummer onthoudt hij, het volgende nummer vult zich vanzelf in.<br><br>Tik bovenaan op <strong>'+esc(D.name)+'</strong> om een andere wijk te kiezen, een nieuwe te maken of de grens van je wijk te tekenen.<br><br>Met de huis-knop rechts op de kaart zet je je eigen adres als startpunt. Met de route-knop zet hij de huizen die je nog moet doen in een loopvolgorde en tekent hij de route.</div>';
+  if(!H.length)html='<div class="empty"><b>Je wijk is nog leeg</b>Tik op de kaart bij een deur. Het huis komt er meteen te staan, hij zoekt het adres erbij en vraagt de status. Kies <strong>Wel geld</strong>, <strong>Geen geld</strong>, <strong>Nog langs</strong> of <strong>Later terug</strong>.<br><br>Tik bovenaan op <strong>'+esc(D.name)+'</strong> om een andere wijk te kiezen, een nieuwe te maken of de grens van je wijk te tekenen.<br><br>Met de huis-knop rechts op de kaart zet je je eigen adres als startpunt. Met de route-knop zet hij de huizen die je nog moet doen in een loopvolgorde en tekent hij de route.</div>';
   else if(!rows.length)html='<div class="empty">Niets in deze lijst.</div>';
   rows.forEach(h=>{html+='<div class="row" data-id="'+h.id+'"><span class="dot" style="background:'+COL[h.status]+'"></span><div class="ad"><b>'+esc(label(h))+'</b>'+sub(h)+'</div>'+(h.status==='geld'?'<span class="amt">'+eur.format(h.amount)+'</span>':'')+(h.status==='todo'||h.status==='later'?'<div class="quick"><button data-q="geld" title="Wel geld" style="background:var(--green)">€</button><button data-q="geen" title="Geen geld" style="background:var(--red)">✕</button></div>':'')+'<button class="go" data-go="1" title="Op kaart">→</button></div>'});
   html+='<div class="tools"><button id="tInst">Installeer als app</button><button id="tExp">Backup opslaan</button><label>Backup terugzetten<input type="file" id="tImp" accept=".json,application/json" hidden></label><button id="tCash">Klopt de kas?</button><button id="tPrint">Printen</button><button id="tClr">Alles wissen</button></div>';
