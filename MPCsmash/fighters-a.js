@@ -45,28 +45,60 @@ function eye(c, x, y, r, p, iris) {
 }
 
 // ===== Nono: leader penguin =====
+// Shaped like a traffic cone with a round head. Creme belly and face, black back and back of the head,
+// a black stripe from between his eyes down to his round beak, oval eyes next to that stripe,
+// flippers black on top and white below, and creme-to-yellow beak and penguin feet.
+const NONO_K = '#15161c', NONO_CR = '#fff4dc';
+function nonoYel(c, y1, y2) { const g = c.createLinearGradient(0, y1, 0, y2); g.addColorStop(0, '#fff1c4'); g.addColorStop(1, '#ffd23f'); return g; }
+function nonoFlipper(c, x, y, a) { // split lengthwise: black back half, white front half
+  c.save(); c.translate(x, y); c.rotate(a);
+  c.beginPath(); c.ellipse(0, 12, 6, 14, 0, 0, Math.PI * 2); c.fillStyle = NONO_K; c.fill();
+  c.clip(); c.fillStyle = '#ffffff'; c.fillRect(0, -3, 7, 30);
+  c.restore();
+}
+function nonoFoot(c, x, y) { // a penguin foot with three toes
+  c.save(); c.translate(x, y);
+  c.beginPath();
+  c.moveTo(-9, 1); c.quadraticCurveTo(-8, -5, 0, -4); c.quadraticCurveTo(8, -5, 10, 1);
+  c.quadraticCurveTo(7, 3, 4, 1); c.quadraticCurveTo(1, 3, -2, 1); c.quadraticCurveTo(-5, 3, -9, 1); c.closePath();
+  c.fillStyle = nonoYel(c, -5, 3); c.fill();
+  c.restore();
+}
 function drawNono(c, p) {
-  const fs = p.run ? Math.sin(p.t * 0.35) * 6 : 0;
+  const fs = p.run ? Math.sin(p.t * 0.35) * 5 : 0;
   const bob = p.run ? -Math.abs(Math.sin(p.t * 0.35)) * 3 : Math.sin(p.t * 0.06);
-  // royal cape
-  const flow = (p.run || p.air ? 10 : 0) + Math.sin(p.t * 0.18) * 3;
-  c.beginPath(); c.moveTo(-6, -52 + bob); c.quadraticCurveTo(-30 - flow, -34, -28 - flow, -6);
-  c.lineTo(-2, -10); c.closePath(); c.fillStyle = '#d62839'; c.fill();
-  c.beginPath(); c.moveTo(-28 - flow, -6); c.lineTo(-2, -10); c.lineWidth = 3; c.strokeStyle = '#f4b41a'; c.stroke();
-  ell(c, -8 + fs, -3, 9, 4, '#f28c28'); ell(c, 10 - fs, -3, 9, 4, '#f28c28');
   c.save(); c.translate(0, bob);
   if (p.slide) { c.translate(0, 18); c.rotate(1.35); }
-  ell(c, 0, -31, 23, 29, '#22305a');
-  ell(c, 5, -26, 15, 21, '#fffaf0');
-  eye(c, 9, -46, 6, p);
-  line(c, 3, -54, 15, -51.5, '#0f1730', 2.6);
-  poly(c, [[17, -41], [31, -37], [17, -33]], '#f28c28');
-  // MPC medal
-  ell(c, 6, -30, 5, 5, '#f4b41a'); ell(c, 6, -30, 2.6, 2.6, '#d62839');
-  flipper(c, -3, -38, limbAngle(p), 6.5, 15, '#18223f');
-  // crown
-  poly(c, [[-11, -55], [-13, -70], [-6, -62], [0, -74], [6, -62], [13, -70], [11, -55]], '#f4b41a');
-  ell(c, 0, -60, 2.6, 2.6, '#d62839');
+  // a small round butt at the back: black on top, white underneath
+  c.save(); c.beginPath(); c.ellipse(-17.5, -7, 4.5, 4, 0, 0, Math.PI * 2); c.fillStyle = NONO_K; c.fill();
+  c.clip(); c.fillStyle = '#ffffff'; c.fillRect(-23, -7, 10, 5); c.restore();
+  // traffic-cone body (a bit slimmer): black back, creme belly at the front
+  c.fillStyle = NONO_K; c.beginPath();
+  c.moveTo(-6, -40); c.lineTo(9, -40); c.quadraticCurveTo(16, -20, 18, -7); c.quadraticCurveTo(18, -3, 14, -3);
+  c.lineTo(-13, -3); c.quadraticCurveTo(-17, -3, -16.5, -7); c.quadraticCurveTo(-14, -20, -6, -40); c.fill();
+  c.fillStyle = NONO_CR; c.beginPath();
+  c.moveTo(1.5, -40); c.lineTo(9, -40); c.quadraticCurveTo(15, -20, 16, -8); c.quadraticCurveTo(16, -5, 13, -5);
+  c.lineTo(-3, -5); c.quadraticCurveTo(-5, -20, 1.5, -40); c.fill();
+  // penguin feet on the front of his body
+  nonoFoot(c, -1 + fs, -2 - bob); nonoFoot(c, 12 - fs, -2 - bob);
+  // round head: black back of the head, round creme face, shaded like a ball
+  c.save();
+  c.beginPath(); c.arc(3, -51, 15.5, 0, Math.PI * 2); c.fillStyle = NONO_K; c.fill(); c.clip();
+  c.beginPath(); c.arc(9, -50, 12.5, 0, Math.PI * 2); c.fillStyle = NONO_CR; c.fill();
+  const sh = c.createRadialGradient(-1, -59, 2, 3, -51, 16);
+  sh.addColorStop(0, 'rgba(255,255,255,.28)'); sh.addColorStop(0.55, 'rgba(255,255,255,0)'); sh.addColorStop(1, 'rgba(0,0,0,.28)');
+  c.fillStyle = sh; c.fillRect(-14, -68, 34, 34);
+  c.restore();
+  // black stripe from between the eyes down to the beak
+  c.fillStyle = NONO_K; c.beginPath();
+  c.moveTo(5.5, -63); c.lineTo(9.5, -63); c.quadraticCurveTo(9, -52, 8.6, -45); c.lineTo(6.4, -45); c.quadraticCurveTo(6, -52, 5.5, -63); c.fill();
+  // oval eyes right next to the stripe
+  if (p.hurt) { eye(c, 3, -52, 2.6, p); eye(c, 12.5, -52, 2.6, p); }
+  else if (((p.t + 100) % 190) < 6) { line(c, 1, -52, 5, -52, '#111', 1.6); line(c, 10.5, -52, 14.5, -52, '#111', 1.6); }
+  else [[3, -52], [12.5, -52]].forEach(([x, y]) => { ell(c, x, y, 2.2, 3.4, '#111'); ell(c, x - 0.6, y - 1.3, 0.8, 0.9, '#ffffff'); });
+  // round beak just below the black stripe
+  c.beginPath(); c.arc(7.5, -42, 3.6, 0, Math.PI * 2); c.fillStyle = nonoYel(c, -46, -38); c.fill();
+  nonoFlipper(c, 2, -36, limbAngle(p));
   c.restore();
 }
 

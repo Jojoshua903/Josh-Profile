@@ -97,7 +97,7 @@ function readOne(gp) {
   const lx = ax(0), ly = ax(1), rx = ax(2), ry = ax(3), rOn = Math.hypot(rx, ry) > 0.55;
   return { // the D-pad is only for emotes in a fight (dpU/dpR/dpD/dpL); the left stick moves
     l: lx < -DZ, r: lx > DZ, u: ly < -DZ, d: ly > DZ, dpU: b(12), dpD: b(13), dpL: b(14), dpR: b(15),
-    jump: b(2) || b(3), atk: b(1), spc: b(0), shield: b(6) || b(7), zl: b(6), zr: b(7), grab: b(4) || b(5), plus: b(9), minus: b(8),
+    jump: b(2) || b(3), x: b(3), atk: b(1), spc: b(0), shield: b(6) || b(7), zl: b(6), zr: b(7), grab: b(4) || b(5), plus: b(9), minus: b(8),
     smash: rOn, sl: rOn && rx < -0.4, sr: rOn && rx > 0.4, su: rOn && ry < -0.4, sd: rOn && ry > 0.4
   };
 }
@@ -1103,7 +1103,7 @@ pollPad = function () {
     if (scr === 'select') { // stick picks the fighter (up / down jumps a row), D-pad changes the skin
       const both = sel.ready[0] && sel.ready[1];
       if (both && (e('atk') || e('plus'))) { openStages(); return; }
-      if (e('jump') || e('u') && selTopRow(p)) { navEnter(); return; }
+      if (e('x')) { navEnter(); return; } // only X (△ on PlayStation, Y on Xbox) opens the buttons and info boxes
       if (e('l')) send(M.l); if (e('r')) send(M.r);
       if (e('u')) rosterRow(p, -1); if (e('d')) rosterRow(p, 1);
       if (e('dpU') || e('dpL')) send(M.u); if (e('dpD') || e('dpR')) send(M.d);

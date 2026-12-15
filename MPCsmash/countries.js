@@ -37,6 +37,11 @@ function drawFlag(c, id, x, y, w, h) {
       c.fillStyle = '#fff'; c.fillRect(x + w * .21, y, w * .08, h * .5); c.fillRect(x, y + h * .19, w * .5, h * .12); c.fillStyle = '#c8102e'; c.fillRect(x + w * .23, y, w * .04, h * .5); c.fillRect(x, y + h * .22, w * .5, h * .06);
       star(x + w * .25, y + h * .75, h * .12, '#fff', 7); [[.75, .2], [.62, .45], [.88, .4], [.75, .82], [.8, .58]].forEach(([a, b], i) => star(x + w * a, y + h * b, h * (i === 4 ? .04 : .07), '#fff', 7)); break;
     case 'cherry': H(['#ffffff']); ell(c, x + w / 2, y + h / 2, h * .3, h * .3, '#bc002d'); break;
+    case 'britain': H(['#012169']); // the Union Jack
+      line(c, x, y, x + w, y + h, '#ffffff', h * .2); line(c, x + w, y, x, y + h, '#ffffff', h * .2);
+      line(c, x, y, x + w, y + h, '#c8102e', h * .07); line(c, x + w, y, x, y + h, '#c8102e', h * .07);
+      c.fillStyle = '#ffffff'; c.fillRect(x + w / 2 - h * .17, y, h * .34, h); c.fillRect(x, y + h * .33, w, h * .34);
+      c.fillStyle = '#c8102e'; c.fillRect(x + w / 2 - h * .1, y, h * .2, h); c.fillRect(x, y + h * .4, w, h * .2); break;
     default: H(['#dddddd']);
   }
   c.restore(); c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1; c.strokeRect(x, y, w, h);
@@ -502,10 +507,74 @@ addCountry({
   ground: ['#e6d0a0', '#b9a070'], look: { plat: '#012169', platTop: '#ffffff' },
   body: { blocks: ['#c9a880', '#b99870', '#d6b890'], mortar: '#7d6448', top: 'sand' }
 });
+addCountry({
+  id: 'britain', name: 'Great Britain', sub: 'London by the Thames: Big Ben, the London Eye and Tower Bridge', seed: 1066, sky: ['#7f97b2', '#c4cfda', '#e8e2d6'], sun: [260, 130], song: 'brawl', layout: 1, fact: '🕰️ Big Ben', water: [455, 480], pole: [1010, 480],
+  far: (c, R) => {
+    skyline(c, R, -560, 1840, 455, 40, 140, '#97a3b2');
+    c.fillStyle = '#97a3b2'; c.fillRect(1030, 360, 60, 95); c.beginPath(); c.ellipse(1060, 362, 34, 38, 0, Math.PI, 0); c.fill(); line(c, 1060, 324, 1060, 300, '#97a3b2', 3); // St Paul's dome
+    poly(c, [[1700, 455], [1740, 120], [1790, 455]], '#a9b6c6'); // the Shard
+  },
+  land: (c, R) => {
+    water(c, 455, 480, '#7a8f9e', '#566b7a');
+    // the Houses of Parliament: a long gothic front with rows of pinnacles and tall windows
+    const pc = '#c9b48a';
+    box(c, -520, 395, 760, 62, pc);
+    for (let x = -510; x < 236; x += 18) { poly(c, [[x, 395], [x + 6, 395], [x + 3, 380]], shade(pc, -0.15)); c.fillStyle = 'rgba(60,50,36,.42)'; c.fillRect(x + 5, 405, 6, 40); }
+    c.fillStyle = shade(pc, -0.2); c.fillRect(-520, 393, 760, 3);
+    box(c, -500, 290, 64, 167, pc, 6); wins(c, -496, 300, 56, 140, 3, 6, '#5a4a36'); // the Victoria Tower
+    [-500, -444].forEach(x => poly(c, [[x, 290], [x + 8, 290], [x + 4, 270]], shade(pc, -0.15)));
+    box(c, -140, 340, 40, 56, pc); poly(c, [[-144, 340], [-96, 340], [-120, 300]], '#5a6366'); // the central tower
+    // the Elizabeth Tower with Big Ben
+    const bx = 300;
+    box(c, bx - 22, 232, 44, 225, pc, 6);
+    c.strokeStyle = 'rgba(80,64,40,.35)'; c.lineWidth = 1; for (let k = -2; k <= 2; k++) { c.beginPath(); c.moveTo(bx + k * 8, 262); c.lineTo(bx + k * 8, 455); c.stroke(); }
+    box(c, bx - 27, 206, 54, 56, '#b8a275', 6);
+    ell(c, bx, 234, 19, 19, '#d4af37'); ell(c, bx, 234, 16, 16, '#f4efe0');
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; ell(c, bx + Math.cos(a) * 13, 234 + Math.sin(a) * 13, 1, 1, '#2a2a2a'); }
+    line(c, bx, 234, bx, 223, '#1d1d1d', 1.8); line(c, bx, 234, bx + 8, 237, '#1d1d1d', 1.8);
+    box(c, bx - 20, 176, 40, 30, pc); for (let k = 0; k < 3; k++) arch(c, bx - 16 + k * 12, 182, 8, 20, '#4a3e2a'); // the belfry
+    poly(c, [[bx - 25, 178], [bx + 25, 178], [bx, 104]], '#4a5552'); [-24, 24].forEach(dx => poly(c, [[bx + dx - 4, 178], [bx + dx + 4, 178], [bx + dx, 160]], '#d4af37'));
+    line(c, bx, 104, bx, 88, '#d4af37', 2);
+    // the London Eye: the big white wheel with its capsules, leaning on two legs
+    const ex = 780, ey = 290, er = 150;
+    line(c, ex, ey, ex - 80, 470, '#e6e8ec', 6); line(c, ex, ey, ex - 40, 470, '#d6d8dc', 4);
+    c.strokeStyle = '#eef0f4'; c.lineWidth = 4; c.beginPath(); c.arc(ex, ey, er, 0, Math.PI * 2); c.stroke();
+    c.lineWidth = 1.5; c.beginPath(); c.arc(ex, ey, er - 9, 0, Math.PI * 2); c.stroke();
+    for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; line(c, ex, ey, ex + Math.cos(a) * er, ey + Math.sin(a) * er, 'rgba(230,234,240,.55)', 0.8); }
+    ell(c, ex, ey, 11, 11, '#d6d8dc'); ell(c, ex, ey, 5, 5, '#9aa0a8');
+    for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; ell(c, ex + Math.cos(a) * (er + 4), ey + Math.sin(a) * (er + 4), 6, 4.5, '#cfe3f0'); }
+    // Tower Bridge: two stone towers with blue walkways and the road in between
+    [1300, 1580].forEach(tx => {
+      box(c, tx - 32, 280, 64, 180, '#d8cdb4', 6); wins(c, tx - 28, 292, 56, 150, 3, 6, '#4a5a6a');
+      arch(c, tx - 16, 400, 32, 60, '#4a5a6a');
+      poly(c, [[tx - 34, 282], [tx + 34, 282], [tx, 236]], '#4a5a6a');
+      [-30, 30].forEach(dx => { box(c, tx + dx - 6, 256, 12, 28, '#d8cdb4'); poly(c, [[tx + dx - 8, 258], [tx + dx + 8, 258], [tx + dx, 236]], '#4a5a6a'); });
+      line(c, tx, 236, tx, 222, '#d4af37', 2);
+    });
+    box(c, 1332, 296, 216, 12, '#6a8aa8'); box(c, 1332, 318, 216, 12, '#6a8aa8');
+    c.strokeStyle = 'rgba(40,60,80,.5)'; c.lineWidth = 1; for (let x = 1336; x < 1548; x += 10) { c.beginPath(); c.moveTo(x, 308); c.lineTo(x + 5, 318); c.stroke(); }
+    box(c, 1250, 440, 380, 10, '#4a6a8a');
+    c.strokeStyle = '#6a8aa8'; c.lineWidth = 4; [[1268, 290, 1180, 440], [1612, 290, 1720, 440]].forEach(([x1, y1, x2, y2]) => { c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, y2 - 30, x2, y2); c.stroke(); });
+  },
+  front: (c, R) => [-420, 1480].forEach(x => { // red phone boxes on the embankment
+    c.fillStyle = '#c8102e'; c.beginPath(); c.roundRect(x - 14, 430, 28, 70, [6, 6, 0, 0]); c.fill();
+    c.fillStyle = 'rgba(220,240,255,.75)'; for (let j = 0; j < 3; j++) { c.fillRect(x - 10, 446 + j * 15, 8, 12); c.fillRect(x + 2, 446 + j * 15, 8, 12); }
+    c.fillStyle = '#1d1d1d'; c.fillRect(x - 11, 436, 22, 5);
+  }),
+  anim: (c, t) => { // a red double-decker bus driving along the embankment
+    const x = ((t * 1.5) % 2800) - 700, y = 476;
+    c.fillStyle = '#c8102e'; c.beginPath(); c.roundRect(x, y - 50, 96, 44, 6); c.fill();
+    c.fillStyle = 'rgba(220,240,255,.8)'; for (let k = 0; k < 5; k++) { c.fillRect(x + 6 + k * 18, y - 45, 13, 10); c.fillRect(x + 6 + k * 18, y - 28, 13, 10); }
+    c.fillStyle = '#f4efe0'; c.fillRect(x, y - 32, 96, 2);
+    ell(c, x + 20, y - 5, 7, 7, '#1d1d1d'); ell(c, x + 76, y - 5, 7, 7, '#1d1d1d'); ell(c, x + 20, y - 5, 3, 3, '#9aa0a8'); ell(c, x + 76, y - 5, 3, 3, '#9aa0a8');
+  },
+  ground: ['#8f8a80', '#5f5a52'], look: { plat: '#012169', platTop: '#c8102e' },
+  body: { blocks: ['#b9b2a4', '#a9a294', '#c6bfb1'], mortar: '#6f6a60', top: 'cobble' }
+});
 
 // ----- Cherry Heights is now Japan, and it is a country stage too -----
 { const s = STAGES.find(s => s.id === 'cherry'); if (s) { s.name = 'Japan'; s.sub = 'A temple among the cherry blossoms'; s.country = true; STAGE_FACT.cherry = ['🌸 Cherry blossoms', false]; } }
-const COUNTRY_ORDER = ['singapore', 'china', 'cherry', 'usa', 'southafrica', 'netherlands', 'malaysia', 'indonesia', 'canada', 'mexico', 'argentina', 'morocco', 'egypt', 'italy', 'france', 'sweden', 'australia'];
+const COUNTRY_ORDER = ['singapore', 'china', 'cherry', 'usa', 'southafrica', 'netherlands', 'malaysia', 'indonesia', 'canada', 'mexico', 'argentina', 'morocco', 'egypt', 'italy', 'france', 'britain', 'sweden', 'australia'];
 
 // ----- the stage screen: a Random card, the normal stages, then a "Country stages" folder card that opens the countries -----
 // SF.open: browsing the countries · SF.folder: the folder card (or, inside, the Back card) is the one picked
@@ -1226,7 +1295,25 @@ const ACHIEVEMENTS = [
   { id: 'koefort', icon: '🐄', name: 'Koefort Conqueror', desc: 'Win a match on Koefort', match: (g, w) => w && STAGE.id === 'koefort' },
   { id: 'eerweer', icon: '🏢', name: 'Eerweerbeer', desc: 'Win a match as Eerweer', match: (g, w) => w && w.def.id === 'eerweer' },
   { id: 'secret5', icon: '🔓', name: 'Secret Finder', desc: 'Unlock 5 secret fighters', prog: S => [secretCount(S), 5] },
-  { id: 'roster', icon: '📚', name: 'Full Roster', desc: 'Unlock every secret fighter', prog: S => [secretCount(S), secretTotal()] }
+  { id: 'roster', icon: '📚', name: 'Full Roster', desc: 'Unlock every secret fighter', prog: S => [secretCount(S), secretTotal()] },
+  // ----- more achievements -----
+  { id: 'm250', icon: '🏟️', name: 'Club Icon', desc: 'Finish 250 matches', prog: S => [S.matches || 0, 250] },
+  { id: 'k250', icon: '🌋', name: 'KO Legend', desc: 'Land 250 KOs in total', prog: S => [S.kos || 0, 250] },
+  { id: 'hard25', icon: '🦾', name: 'Bot Breaker', desc: 'Beat the Hard bot 25 times', prog: S => [S.hardWins || 0, 25] },
+  { id: 'variety25', icon: '🎪', name: 'Master of Disguise', desc: 'Win with 25 different fighters', prog: S => [Object.keys(achD(S).winsBy).length, 25] },
+  { id: 'explorer20', icon: '🧭', name: 'Map Maker', desc: 'Fight on 20 different stages', prog: S => [Object.keys(achD(S).stages).length, 20] },
+  { id: 'arcade1', icon: '🕹️', name: 'Arcade Champ', desc: 'Clear arcade mode', prog: S => [S.arcade ? Object.keys(S.arcade.clears || {}).length : 0, 1] },
+  { id: 'arcade5', icon: '🏆', name: 'Arcade Ace', desc: 'Get 5 arcade clears', prog: S => [S.arcade ? Object.keys(S.arcade.clears || {}).length : 0, 5] },
+  { id: 'crew', icon: '🧶', name: "Pierre's Crew", desc: 'Unlock Pierre, Stitch and Pitaya', prog: S => [['pierre', 'stitch', 'pitaya'].filter(k => S.unlocked && S.unlocked[k]).length, 3] },
+  { id: 'party', icon: '🎉', name: 'Party Time', desc: 'Fight a match with 6 fighters', match: g => g.fighters.length >= 6 },
+  { id: 'wrecking', icon: '🔨', name: 'Wrecking Ball', desc: 'Deal 400% damage in one match', match: g => g.fighters.some(f => !f.brain && f.dealt >= 400) },
+  { id: 'scratch', icon: '🛡️', name: 'Not a Scratch', desc: 'Win a match without losing a stock and on 0% damage', match: (g, w) => w && w.falls === 0 && w.dmg < 1 },
+  { id: 'lightning', icon: '🌩️', name: 'Lightning Fast', desc: 'Win a match in under 25 seconds', match: (g, w) => w && g.secs !== undefined && g.secs < 25 },
+  { id: 'survivor', icon: '🧟', name: 'Survivor', desc: 'Win a match while you are on 200% or more', match: (g, w) => w && w.dmg >= 200 },
+  { id: 'nono', icon: '🐧', name: "Leader's Pride", desc: 'Win a match as Nono', match: (g, w) => w && w.def.id === 'nono' },
+  { id: 'photo', icon: '📸', name: 'Holiday Snap', desc: 'Win a match as Pierre on a country stage', match: (g, w) => w && w.def.id === 'pierre' && !!STAGE.country },
+  { id: 'local', icon: '⛪', name: 'Maastricht Local', desc: 'Win a match on Vrijthof', match: (g, w) => w && STAGE.id === 'vrijthof' },
+  { id: 'clubhouse', icon: '🍽️', name: 'Canteen King', desc: 'Win a match in the MPC Clubhouse', match: (g, w) => w && STAGE.id === 'clubhouse' }
 ];
 
 // ----- checking -----
@@ -1418,7 +1505,7 @@ addEventListener('load', () => { const got = checkAchievements(null); if (got.le
   makeSaveCode = function () {
     const code = baseMake();
     try {
-      const d = readSaveCode(code); d.a = save.ach || {};
+      const d = readSaveCode(code); d.a = save.ach || {}; d.x = save.achData || {};
       const b = btoa(unescape(encodeURIComponent(JSON.stringify(d)))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
       return ('MPC' + checksum(b) + b).match(/.{1,5}/g).join(' ');
     } catch (e) { return code; }
@@ -1427,6 +1514,10 @@ addEventListener('load', () => { const got = checkAchievements(null); if (got.le
   mergeInto = function (target, d) {
     baseMerge(target, d);
     if (d && d.a) { target.ach = target.ach || {}; Object.keys(d.a).forEach(k => { if (!target.ach[k]) target.ach[k] = d.a[k]; }); }
+    if (d && d.x) { // the stages fought on and fighters won with travel along too
+      const D = target.achData || (target.achData = { winsBy: {}, stages: {} });
+      ['winsBy', 'stages'].forEach(k => { D[k] = D[k] || {}; Object.assign(D[k], d.x[k] || {}); });
+    }
     return target;
   };
 }
