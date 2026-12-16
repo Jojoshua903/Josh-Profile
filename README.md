@@ -33,6 +33,7 @@ Every game is self-contained. Open the file or folder in a browser and play.
 | Game | Play |
 | --- | --- |
 | Ashfall | [`Ashfall.html`](https://joshibrahim.nl/Ashfall.html) |
+| WidR Stack | [`BrainrotStack.html`](https://joshibrahim.nl/BrainrotStack.html) |
 | Break Dance | [`BREAK_DANCE.html`](https://joshibrahim.nl/BREAK_DANCE.html) |
 | Class Trial | [`ClassTrial.html`](https://joshibrahim.nl/ClassTrial.html) |
 | Codename Conference | [`Codename_Conference.html`](https://joshibrahim.nl/Codename_Conference.html) |
@@ -51,6 +52,8 @@ Every game is self-contained. Open the file or folder in a browser and play.
 | WhatsInDeApp Quiz | [`WhatsInDeApp_Quiz.html`](https://joshibrahim.nl/WhatsInDeApp_Quiz.html) |
 | WidAB | [`WidAB.html`](https://joshibrahim.nl/WidAB.html) |
 | WidCombat | [`WidCombat.html`](https://joshibrahim.nl/WidCombat.html) |
+
+WidR Stack can also be installed as an app on a phone. Open it, tap **INSTALL**, and it opens full screen from the home screen and works offline. It uses `brainrot-stack.webmanifest`, `brainrot-stack-sw.js` and the icons in `brainrot-stack/`. Tap **VERSUS** to play a friend online: one player makes a room, both enter the same 4-letter code, and both players get the same piece order. First to 2 round wins takes the match. Versus rooms use the site's Firebase Realtime Database (the same `widr/rooms` rooms as WIDR Turbo), so versus needs an internet connection; solo play and the installed app still work offline.
 
 ### Multi-file projects
 
