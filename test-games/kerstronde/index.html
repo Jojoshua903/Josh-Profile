@@ -153,8 +153,8 @@ header{position:fixed;top:0;left:0;right:0;z-index:30;padding:8px 14px 6px;displ
 .acts .save:hover{box-shadow:0 14px 30px -14px rgba(242,184,75,.8)}
 .acts .save:active{transform:scale(.98)}
 .acts .del{background:transparent;color:var(--red);border-color:var(--red)!important;flex:0 0 auto!important}
-.step{font-size:12px;color:var(--muted);margin:-4px 0 12px;display:flex;align-items:center;gap:6px}
-.step button{border:1px solid var(--hair);background:transparent;color:var(--muted);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
+.step{font-size:12px;color:var(--muted);margin:-4px 0 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step button{border:1px solid var(--hair);background:transparent;color:var(--muted);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;flex:none}
 .step button.on{background:var(--ink);color:#0a0d12;border-color:transparent}
 #wijkBtn{margin-top:4px;border:1px solid var(--hair);background:var(--surface);border-radius:10px;padding:3px 9px;font-size:12.5px;font-weight:600;color:var(--ink);max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;transition:background .2s,border-color .2s,transform .15s var(--ease)}
 #wijkBtn:hover{background:var(--surface2);border-color:rgba(255,255,255,.16)}
@@ -260,6 +260,8 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
 #qChips button.on{background:var(--green);border-color:transparent;color:#04120c}
 #qChips button.sug,.chips button.sug{border-color:rgba(242,184,75,.5);color:var(--gold)}
 #qChips button.sug.on,.chips button.sug.on{color:#04120c}
+#qChips button.unk,#amtChips button.unk{border-style:dashed;border-color:rgba(77,163,255,.55);color:var(--blue)}
+#qChips button.unk.on,#amtChips button.unk.on{background:var(--blue);border-style:solid;border-color:transparent;color:#061019}
 #qDone{display:none;width:100%;margin-top:12px;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:16px;background:var(--gold);color:#0a0d12;transition:transform .15s var(--ease),box-shadow .25s}
 #qDone.show{display:block}
 #qDone:hover{box-shadow:0 14px 30px -14px rgba(242,184,75,.8)}
@@ -462,7 +464,7 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
     <label style="flex:1.3">Nr.<input id="fNr" autocomplete="off" placeholder="12"></label>
   </div>
   <datalist id="streets"></datalist>
-  <div class="step" id="stepRow">Volgend huis: <button data-step="1">+1</button><button data-step="2">+2</button><span>(nummer vult zich vanzelf in)</span></div>
+  <div class="step" id="stepRow">Volgend huis: <button data-step="-2">-2</button><button data-step="-1">-1</button><button data-step="1">+1</button><button data-step="2">+2</button><span>(nummer vult zich vanzelf in)</span></div>
   <div class="st" id="stBtns">
     <button data-s="todo"><i style="background:var(--todo)"></i>Nog langs</button>
     <button data-s="later"><i style="background:var(--amber)"></i>Later terug</button>
@@ -549,6 +551,8 @@ const ST={todo:'Nog langs',later:'Later terug',geld:'Wel geld',online:'Online be
 const COL={todo:'#69758d',later:'#f7b32b',geld:'#31d98a',online:'#4da3ff',geen:'#ff5a6e'};
 const paid=s=>s==='geld'||s==='online';
 const eur=new Intl.NumberFormat('nl-NL',{style:'currency',currency:'EUR'});
+const isUnknown=h=>!!(h&&h.status==='online'&&h.unknown);
+const amtTxt=h=>isUnknown(h)?'Onbekend':eur.format(h&&h.amount||0);
 const $=id=>document.getElementById(id);
 
 const newWijk=(name,v)=>({id:'w'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name,houses:[],area:[],home:null,view:v||{lat:52.2,lng:5.3,zoom:7},step:1,lastStreet:'',lastNr:'',mt:Date.now()});
@@ -779,15 +783,15 @@ startWatch();
 /* ---------- add mode ---------- */
 let adding=false;
 function setAdding(v){adding=v;map.classList.toggle('adding',v);$('addBtn').classList.toggle('on',v);$('addBtn').textContent=v?'Klaar':'+ Huis';$('addHint').style.display=v?'block':'none';
-  const an=$('addNext');if(an)an.textContent=v&&D.lastStreet&&D.lastNr?' Straat en nummer gaan vanzelf verder: '+D.lastStreet+' '+nextNr(D.lastNr)+'.':''}
+  const an=$('addNext');if(an)an.textContent=v&&D.lastStreet&&D.lastNr?' Straat en nummer: '+D.lastStreet+' '+nextNr(D.lastNr)+'.':''}
 $('addBtn').onclick=()=>setAdding(!adding);
 $('addHere').onclick=()=>{if(!me){toast('Nog geen locatie, tik op de kaart');startWatch();return}openEditor(null,{lat:me.lat,lng:me.lng})};
 
 /* ---------- editor ---------- */
-let cur=null,curNew=null,fs='todo',amt='';
+let cur=null,curNew=null,fs='todo',amt='',fUnknown=false;
 const ymd=d=>{const z=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())};
-function nextNr(nr){const m=String(nr||'').match(/^(\d+)/);return m?String(parseInt(m[1])+D.step):''}
-function setStatus(s){fs=s;document.querySelectorAll('#stBtns button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('exLater').classList.toggle('show',s==='later');$('exGeld').classList.toggle('show',paid(s));if(s==='later'&&!$('fDate').value){const d=new Date();d.setDate(d.getDate()+1);$('fDate').value=ymd(d);renderDayChips()}}
+function nextNr(nr){const m=String(nr||'').match(/^(\d+)/);return m?String(Math.max(1,parseInt(m[1])+D.step)):''}
+function setStatus(s){fs=s;if(s!=='online')fUnknown=false;else if(!parseAmt($('fAmt').value))fUnknown=true;document.querySelectorAll('#stBtns button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));$('exLater').classList.toggle('show',s==='later');$('exGeld').classList.toggle('show',paid(s));if(paid(s))renderAmtChips();if(s==='later'&&!$('fDate').value){const d=new Date();d.setDate(d.getDate()+1);$('fDate').value=ymd(d);renderDayChips()}}
 document.querySelectorAll('#stBtns button').forEach(b=>b.onclick=()=>setStatus(b.dataset.s));
 function renderDayChips(){
   const el=$('dayChips');el.innerHTML='';const opts=[['Vanavond',0],['Morgen',1],['Overmorgen',2],['Za',(6-new Date().getDay()+7)%7||7]];
@@ -796,15 +800,17 @@ function renderDayChips(){
 $('fDate').onchange=renderDayChips;
 function renderAmtChips(){
   const el=$('amtChips');el.innerHTML='';
-  const curAmt=parseAmt($('fAmt').value);
+  const curAmt=fUnknown?0:parseAmt($('fAmt').value);
   const sug=histAmt({street:$('fStreet').value,nr:$('fNr').value});
   const list=[1,2,2.5,5,10,20];if(sug>0&&!list.includes(sug))list.unshift(sug);
   list.forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=eur.format(v).replace(',00','');
     if(v===sug){b.classList.add('sug');b.title='Zoals de vorige keer'}
     if(curAmt===v)b.classList.add('on');
-    b.onclick=()=>{$('fAmt').value=String(v).replace('.',',');renderAmtChips()};el.appendChild(b)})
+    b.onclick=()=>{fUnknown=false;$('fAmt').value=String(v).replace('.',',');renderAmtChips()};el.appendChild(b)});
+  if(fs==='online'){const b=document.createElement('button');b.type='button';b.textContent='Onbekend';b.title='Bedrag nog niet bekend';b.className='unk'+(fUnknown?' on':'');
+    b.onclick=()=>{fUnknown=true;$('fAmt').value='';renderAmtChips()};el.appendChild(b)}
 }
-$('fAmt').oninput=renderAmtChips;
+$('fAmt').oninput=()=>{fUnknown=false;renderAmtChips()};
 const parseAmt=v=>{const n=parseFloat(String(v||'').replace(/[€\s]/g,'').replace(',','.'));return isNaN(n)?0:Math.round(n*100)/100};
 /* onthoud wat een adres de vorige keer gaf, ook als de huizenlijst later leeg gaat */
 function addrKey(h){return String(h.street||'').trim().toLowerCase()+'|'+String(h.nr||'').trim().toLowerCase()}
@@ -819,7 +825,8 @@ function openEditor(hs,ll){
   $('fStreet').value=hs?hs.street:D.lastStreet;
   $('fNr').value=hs?hs.nr:(D.lastNr?nextNr(D.lastNr):'');
   $('fDate').value=hs&&hs.date||'';$('fTime').value=hs&&hs.time||'';
-  $('fAmt').value=hs&&hs.amount?String(hs.amount).replace('.',','):'';
+  $('fAmt').value=hs&&hs.amount&&!isUnknown(hs)?String(hs.amount).replace('.',','):'';
+  fUnknown=!!(hs&&isUnknown(hs));
   $('fNote').value=hs&&hs.note||'';
   $('shDel').style.display=hs?'block':'none';$('stepRow').style.display=hs?'none':'flex';
   $('streets').innerHTML=[...new Set(D.houses.map(h=>h.street).filter(Boolean))].map(s=>'<option value="'+esc(s)+'">').join('');
@@ -831,16 +838,18 @@ function closeEditor(){$('sheet').classList.remove('show');$('veil').style.displ
 $('shClose').onclick=closeEditor;$('veil').onclick=closeEditor;
 $('shSave').onclick=async()=>{
   const street=$('fStreet').value.trim(),nr=$('fNr').value.trim();
-  if(paid(fs)&&!parseAmt($('fAmt').value)){toast('Vul een bedrag in');$('fAmt').focus();return}
+  if(fs==='geld'&&!parseAmt($('fAmt').value)){toast('Vul een bedrag in');$('fAmt').focus();return}
+  if(fs==='online'&&!fUnknown&&!parseAmt($('fAmt').value)){toast('Vul een bedrag in of kies Onbekend');$('fAmt').focus();return}
   if(!cur&&street&&nr){
     const dup=D.houses.find(h=>addrKey(h)===addrKey({street,nr}));
     if(dup&&!(await ask(label(dup)+' staat al in deze wijk. Toch een tweede huis toevoegen?',{ok:'Toevoegen'})))return;
   }
-  const data={street,nr,status:fs,date:fs==='later'?$('fDate').value:'',time:fs==='later'?$('fTime').value:'',amount:paid(fs)?parseAmt($('fAmt').value):0,note:$('fNote').value.trim(),updated:Date.now()};
+  const amtUnknown=fs==='online'&&fUnknown;
+  const data={street,nr,status:fs,date:fs==='later'?$('fDate').value:'',time:fs==='later'?$('fTime').value:'',amount:paid(fs)&&!amtUnknown?parseAmt($('fAmt').value):0,unknown:amtUnknown,note:$('fNote').value.trim(),updated:Date.now()};
   if(data.amount>0)noteAmt(data);
   if(cur){Object.assign(cur,data)}
   else{D.houses.push(Object.assign({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),lat:curNew.lat,lng:curNew.lng,created:Date.now()},data));D.lastStreet=street;D.lastNr=nr}
-  const msg=fs==='geld'?'Genoteerd: '+eur.format(data.amount):fs==='online'?'Genoteerd: '+eur.format(data.amount)+' online':fs==='later'?'Later terug'+(data.date?' op '+fmtDate(data.date):''):fs==='geen'?'Genoteerd: geen geld':'Opgeslagen';
+  const msg=fs==='geld'?'Genoteerd: '+eur.format(data.amount):fs==='online'?(amtUnknown?'Genoteerd: online betaald (bedrag onbekend)':'Genoteerd: '+eur.format(data.amount)+' online'):fs==='later'?'Later terug'+(data.date?' op '+fmtDate(data.date):''):fs==='geen'?'Genoteerd: geen geld':'Opgeslagen';
   const outside=!cur&&curNew&&!inArea(curNew.lat,curNew.lng);
   save();closeEditor();refresh();toast(outside?'Opgeslagen, maar dit huis ligt buiten je wijkgrens':msg);
 };
@@ -851,12 +860,12 @@ $('shDel').onclick=async()=>{if(!cur)return;const h=cur;if(!(await ask(label(h)+
 ['fStreet','fNr'].forEach(id=>$(id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('shSave').click()}}));
 
 /* ---------- snelkeuze: geld geven en meteen een kleur ---------- */
-let qHouse=null,qToken=0;
+let qHouse=null,qToken=0,qCloseT=0;
 function openQuick(h){
   if(!h)return;
-  qHouse=h;qToken++;
+  clearTimeout(qCloseT);qHouse=h;qToken++;
   $('qTitle').textContent=label(h);
-  $('qAmt').value=paid(h.status)&&h.amount?String(h.amount).replace('.',','):'';
+  $('qAmt').value=paid(h.status)&&h.amount&&!isUnknown(h)?String(h.amount).replace('.',','):'';
   paintQuick();
   $('qveil').style.display='block';$('qsheet').classList.add('show');
   if(innerWidth<900)$('drawer').classList.remove('open');
@@ -871,10 +880,11 @@ function paintQuick(){
   $('qDone').classList.toggle('show',pay);
   $('qTodo').classList.toggle('on',h.status==='todo');
   $('qLater').classList.toggle('on',h.status==='later');
+  $('qAmt').value=pay&&!h.unknown&&h.amount?String(h.amount).replace('.',','):'';
   if(pay)renderQChips();
   renderQDays();
 }
-function closeQuick(){$('qsheet').classList.remove('show');$('qveil').style.display='none';qHouse=null}
+function closeQuick(){clearTimeout(qCloseT);$('qsheet').classList.remove('show');$('qveil').style.display='none';qHouse=null}
 /* andere dag kiezen zonder het formulier te openen */
 function renderQDays(){
   const el=$('qDays');if(!el)return;
@@ -889,21 +899,23 @@ function renderQDays(){
 }
 function setQuick(s){
   const h=qHouse;if(!h)return;
-  const before={status:h.status,amount:h.amount,date:h.date,time:h.time};
-  h.status=s;if(!paid(s))h.amount=0;if(s!=='later'){h.date='';h.time=''}
+  clearTimeout(qCloseT);
+  const before={status:h.status,amount:h.amount,date:h.date,time:h.time,unknown:!!h.unknown};
+  h.status=s;if(!paid(s)){h.amount=0;h.unknown=false}if(s!=='online')h.unknown=false;if(s==='online'&&!(h.amount>0))h.unknown=true;if(s!=='later'){h.date='';h.time=''}
   if(s==='later'&&!h.date){const t=new Date();t.setDate(t.getDate()+1);h.date=ymd(t)}
   h.updated=Date.now();
   save();refresh();paintQuick();
   const undo=()=>{Object.assign(h,before);h.updated=Date.now();save();refresh();paintQuick();toast('Ongedaan gemaakt')};
-  if(s==='geen'){toast('Geen geld — huis is rood',undo);const t=qToken;setTimeout(()=>{if(qHouse===h&&qToken===t)closeQuick()},550)}
+  if(s==='geen'){toast('Geen geld — huis is rood',undo);const t=qToken;qCloseT=setTimeout(()=>{if(qHouse===h&&qToken===t)closeQuick()},550)}
   else if(s==='geld'){noteAmt(h);toast('Wel geld — vul het bedrag in');setTimeout(()=>{try{$('qAmt').focus();$('qAmt').select()}catch(e){}},120)}
-  else if(s==='online'){noteAmt(h);toast('Online betaald — vul het bedrag in',undo);setTimeout(()=>{try{$('qAmt').focus();$('qAmt').select()}catch(e){}},120)}
+  else if(s==='online'){noteAmt(h);toast(h.unknown?'Online betaald — bedrag onbekend of vul het bedrag in':'Online betaald — vul het bedrag in',undo);setTimeout(()=>{try{$('qAmt').focus();$('qAmt').select()}catch(e){}},120)}
   else if(s==='later'){toast('Later terug \u00b7 '+fmtDate(h.date),undo)}
   else{toast(ST[s]||'Opgeslagen',undo)}
 }
 function qAmtChanged(){
   const h=qHouse;if(!h||!paid(h.status))return;
-  h.amount=parseAmt($('qAmt').value);h.updated=Date.now();
+  const v=parseAmt($('qAmt').value);
+  h.amount=v;h.unknown=h.status==='online'&&!(v>0);h.updated=Date.now();
   noteAmt(h);save();refresh();renderQChips();
 }
 function renderQChips(){
@@ -914,6 +926,10 @@ function renderQChips(){
     if(a===sug){b.classList.add('sug');b.title='Zoals de vorige keer'}
     if(v===a)b.classList.add('on');
     b.onclick=()=>{$('qAmt').value=String(a).replace('.',',');qAmtChanged()};el.appendChild(b)});
+  if(qHouse.status==='online'){const b=document.createElement('button');b.type='button';b.textContent='Onbekend';b.title='Bedrag nog niet bekend';b.className='unk'+(qHouse.unknown?' on':'');
+    b.onclick=()=>{const h=qHouse;if(!h)return;const before={amount:h.amount,unknown:!!h.unknown};
+      h.amount=0;h.unknown=true;h.updated=Date.now();save();refresh();paintQuick();
+      toast('Online betaald \u00b7 bedrag onbekend',()=>{h.amount=before.amount;h.unknown=before.unknown;h.updated=Date.now();save();refresh();paintQuick();toast('Ongedaan gemaakt')})};el.appendChild(b)}
 }
 $('qYes').onclick=()=>setQuick('geld');
 $('qNo').onclick=()=>setQuick('geen');
@@ -954,7 +970,7 @@ function refresh(){
   const H=D.houses,cnt={all:H.length,todo:0,later:0,geld:0,online:0,geen:0};H.forEach(h=>cnt[h.status]++);
   const total=H.reduce((s,h)=>s+(paid(h.status)?h.amount:0),0);const done=cnt.geld+cnt.online+cnt.geen;
   setMoney(total);$('tDone').textContent=done+'/'+H.length;
-  const gever=cnt.geld+cnt.online,visited=done;$('sumTxt').textContent=H.length?(visited?'gem. '+eur.format(gever?total/gever:0)+' per gever · ':'')+cnt.todo+' nog langs':'nog leeg';
+  const gever=H.filter(h=>paid(h.status)&&!isUnknown(h)).length;$('sumTxt').textContent=H.length?(gever?'gem. '+eur.format(total/gever)+' per gever · ':'')+cnt.todo+' nog langs':'nog leeg';
   const due=H.filter(isDue);$('dueBar').textContent=due.length?due.length+' huis'+(due.length>1?'en':'')+' vandaag (of eerder) terug: '+due.slice(0,3).map(label).join(', ')+(due.length>3?'…':''):(cnt.later?cnt.later+' later terug gepland':'');
   const fl=[['all','Alles'],['todo','Nog langs'],['later','Later terug'],['geld','Wel geld'],['online','Online'],['geen','Geen geld']];
   $('filters').innerHTML=fl.map(([k,t])=>'<button data-f="'+k+'" class="'+(filter===k?'on':'')+'">'+t+'<i>'+cnt[k]+'</i></button>').join('');
@@ -963,7 +979,7 @@ function refresh(){
   let html='';
   if(!H.length)html='<div class="empty"><b>Je wijk is nog leeg</b>Tik op de kaart bij een deur. Het huis komt er meteen te staan, hij zoekt het adres erbij en vraagt de status. Kies <strong>Wel geld</strong>, <strong>Geen geld</strong>, <strong>Online betaald</strong>, <strong>Nog langs</strong> of <strong>Later terug</strong>.<br><br>Tik bovenaan op <strong>'+esc(D.name)+'</strong> om een andere wijk te kiezen, een nieuwe te maken of de grens van je wijk te tekenen.<br><br>Met de huis-knop rechts op de kaart zet je je eigen adres als startpunt. Met de route-knop zet hij de huizen die je nog moet doen in een loopvolgorde en tekent hij de route.</div>';
   else if(!rows.length)html='<div class="empty">Niets in deze lijst.</div>';
-  rows.forEach(h=>{html+='<div class="row" data-id="'+h.id+'"><span class="dot" style="background:'+COL[h.status]+'"></span><div class="ad"><b>'+esc(label(h))+'</b>'+sub(h)+'</div>'+(paid(h.status)?'<span class="amt'+(h.status==='online'?' on':'')+'">'+eur.format(h.amount)+'</span>':'')+(h.status==='todo'||h.status==='later'?'<div class="quick"><button data-q="geld" title="Wel geld" style="background:var(--green)">€</button><button data-q="geen" title="Geen geld" style="background:var(--red)">✕</button></div>':'')+'<button class="go" data-go="1" title="Op kaart">→</button></div>'});
+  rows.forEach(h=>{html+='<div class="row" data-id="'+h.id+'"><span class="dot" style="background:'+COL[h.status]+'"></span><div class="ad"><b>'+esc(label(h))+'</b>'+sub(h)+'</div>'+(paid(h.status)?'<span class="amt'+(h.status==='online'?' on':'')+'">'+amtTxt(h)+'</span>':'')+(h.status==='todo'||h.status==='later'?'<div class="quick"><button data-q="geld" title="Wel geld" style="background:var(--green)">€</button><button data-q="geen" title="Geen geld" style="background:var(--red)">✕</button></div>':'')+'<button class="go" data-go="1" title="Op kaart">→</button></div>'});
   html+='<div class="tools"><button id="tInst">Installeer als app</button><button id="tExp">Backup opslaan</button><label>Backup terugzetten<input type="file" id="tImp" accept=".json,application/json" hidden></label><button id="tCash">Klopt de kas?</button><button id="tPrint">Printen</button><button id="tClr">Alles wissen</button></div>';
   $('list').innerHTML=html;
   $('list').querySelectorAll('.row').forEach(r=>{const h=H.find(x=>x.id===r.dataset.id);r.onclick=e=>{
@@ -973,8 +989,12 @@ function refresh(){
   $('tExp').onclick=exportData;$('tInst').onclick=()=>{if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){toast('Je gebruikt de app al');return}$('instGo').click()};$('tImp').onchange=importData;$('tPrint').onclick=()=>{let r=route;if(!r.order.length){try{const b=buildRoute();if(b.order.length)r=b}catch(e){}}fillPrint(r);window.print();setTimeout(()=>fillPrint(route),2000)};
   $('tCash').onclick=async()=>{
     const total=D.houses.reduce((s,h)=>s+(h.status==='geld'?h.amount:0),0);
-    const online=D.houses.reduce((s,h)=>s+(h.status==='online'?h.amount:0),0);
-    const v=await ask('Hoeveel contant heb je voor "'+D.name+'" geteld? De app telt '+eur.format(total)+' contant'+(online?' (en '+eur.format(online)+' online)':'')+'.',{input:String(total).replace('.',','),ok:'Vergelijk'});
+    const onlineH=D.houses.filter(h=>h.status==='online');
+    const online=onlineH.reduce((s,h)=>s+(isUnknown(h)?0:h.amount),0);
+    const onb=onlineH.filter(isUnknown).length;
+    let extra='';
+    if(onlineH.length){extra=' (online: '+eur.format(online);if(onb)extra+=', '+onb+' met onbekend bedrag';extra+=')'}
+    const v=await ask('Hoeveel contant heb je voor "'+D.name+'" geteld? De app telt '+eur.format(total)+' contant'+extra+'.',{input:String(total).replace('.',','),ok:'Vergelijk'});
     if(v===null)return;
     const got=parseAmt(v),diff=Math.round((got-total)*100)/100;
     const msg=Math.abs(diff)<0.005?'Precies gelijk. Niets zoek.':diff>0?'Je hebt '+eur.format(diff)+' meer geteld dan de app.':'Je mist '+eur.format(-diff)+' ten opzichte van de app.';
