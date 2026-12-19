@@ -2,12 +2,12 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0c1016">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Kerstronde">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
@@ -27,8 +27,10 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--paper);color:var(--ink);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
 ::selection{background:rgba(242,184,75,.28)}
-button{font:inherit;color:inherit;cursor:pointer}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
 input,textarea,select{font:inherit;color:inherit}
+button,.row,.wrow,.rrow,.handle,.mk{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#list,.filters,#sheet,#wsheet,#rsheet,#qsheet{overscroll-behavior:contain}
 h1,h2,h3,.row .ad b,.wrow b{letter-spacing:-.02em}
 
 /* ================= kop ================= */
@@ -338,43 +340,85 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
   .handle{cursor:default}.handle:before{display:none}
 }
 @media (max-width:899px){
-  :root{--hh:62px;--sb:env(safe-area-inset-bottom,0px);--dh:calc(126px + var(--sb))}
-  html,body{overscroll-behavior:none;height:100dvh}
-  header{padding:calc(8px + env(safe-area-inset-top,0px)) 12px 6px}
+  :root{--hh:62px;--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--dh:calc(126px + var(--sb))}
+  html,body{overscroll-behavior:none;height:100vh;height:100dvh}
+  header{padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + var(--sr)) 6px calc(12px + var(--sl))}
   .mast h1{font-size:22px}
   .tally{gap:12px}.tally b{font-size:18px}.tally span{font-size:9.5px}
+  .mrow{gap:8px}
+  #wijkBtn{padding:6px 11px;min-height:36px;font-size:13.5px}
+  .mrow #wijkBtn{max-width:48vw}
+  .sync{padding:6px 10px;min-height:36px;font-size:12.5px}
   #map{top:var(--hh)}
-  .ctrls{top:calc(var(--hh) + 10px);right:10px}
+  .ctrls{top:calc(var(--hh) + 10px);right:calc(10px + var(--sr))}
   .cbtn{width:44px;height:44px}
-  #loc{position:fixed;right:12px;top:auto;bottom:calc(var(--dh) + 14px);width:58px;height:58px;border-radius:29px}
+  #loc{position:fixed;right:calc(12px + var(--sr));top:auto;bottom:calc(var(--dh) + 14px);width:58px;height:58px;border-radius:29px}
   #loc svg{width:26px;height:26px}
-  #addBtn{top:auto;left:12px;bottom:calc(var(--dh) + 14px);height:58px;padding:0 22px;border-radius:29px;font-size:17px}
-  #addHint{top:auto;left:12px;right:84px;max-width:none;bottom:calc(var(--dh) + 82px);font-size:14px}
-  #addHint button{padding:10px 14px;font-size:14px}
-  #homeHint{top:auto;left:12px;right:84px;max-width:none;bottom:calc(var(--dh) + 82px);font-size:14px}
-  #homeHint button{padding:10px 14px;font-size:14px}
-  #rsheet{max-height:90dvh;padding:14px 14px calc(64px + var(--sb));-webkit-overflow-scrolling:touch}
-  #drawBar{top:calc(var(--hh) + 10px);right:66px}
-  #drawBar button{padding:11px 14px;font-size:14px}
-  #toast{top:calc(var(--hh) + 10px)}
+  #addBtn{top:auto;left:calc(12px + var(--sl));bottom:calc(var(--dh) + 14px);height:58px;padding:0 22px;border-radius:29px;font-size:17px}
+  #addHint{top:auto;left:calc(12px + var(--sl));right:calc(84px + var(--sr));max-width:none;bottom:calc(var(--dh) + 82px);font-size:14px}
+  #addHint button{padding:10px 14px;font-size:14px;min-height:42px}
+  #homeHint{top:auto;left:calc(12px + var(--sl));right:calc(84px + var(--sr));max-width:none;bottom:calc(var(--dh) + 82px);font-size:14px}
+  #homeHint button{padding:10px 14px;font-size:14px;min-height:42px}
+  #instBar button{padding:11px 14px;min-height:44px}
+  #instBar button.x{width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center}
+  #sheet{max-height:calc(90dvh - var(--kb,0px));padding:14px calc(14px + var(--sr)) 0 calc(14px + var(--sl));bottom:var(--kb,0px);-webkit-overflow-scrolling:touch}
+  #wsheet{max-height:calc(90dvh - var(--kb,0px));padding:14px calc(14px + var(--sr)) calc(64px + var(--sb)) calc(14px + var(--sl));bottom:var(--kb,0px);-webkit-overflow-scrolling:touch}
+  #qsheet{max-height:calc(84dvh - var(--kb,0px));padding:14px calc(14px + var(--sr)) calc(16px + var(--sb)) calc(14px + var(--sl));bottom:var(--kb,0px);-webkit-overflow-scrolling:touch}
+  #rsheet{max-height:90dvh;padding:14px calc(14px + var(--sr)) calc(64px + var(--sb)) calc(14px + var(--sl));-webkit-overflow-scrolling:touch}
+  #drawBar{top:calc(var(--hh) + 10px);right:calc(66px + var(--sr));left:calc(12px + var(--sl))}
+  #drawBar button{padding:11px 14px;font-size:14px;min-height:40px}
+  #toast{top:calc(var(--hh) + 10px);max-width:calc(100vw - 24px - var(--sl) - var(--sr))}
+  #toast .undo{min-height:36px;padding:7px 11px;font-size:13px}
   #drawer{height:var(--dh);overflow:hidden;touch-action:pan-y}
   #drawer.open{height:calc(100dvh - var(--hh) - 16px)}
   #drawer.drag{transition:none}
-  .handle{padding:6px 14px 8px;touch-action:none}
+  .handle{padding:6px calc(14px + var(--sr)) 8px calc(14px + var(--sl));touch-action:none}
   .handle:before{width:48px;height:5px;margin-bottom:10px}
-  .filters button{padding:8px 13px;font-size:14px}
-  #list{padding-bottom:calc(70px + var(--sb));-webkit-overflow-scrolling:touch}
-  .row{padding:12px 0;gap:10px}
-  .row .go,.quick button{width:42px;height:42px;font-size:16px}
+  .filters{padding:6px calc(14px + var(--sr)) 8px calc(14px + var(--sl));gap:8px;-webkit-overflow-scrolling:touch}
+  .filters button{min-height:40px;padding:8px 15px;font-size:14.5px}
+  #list{padding:0 calc(14px + var(--sr)) calc(70px + var(--sb)) calc(14px + var(--sl));-webkit-overflow-scrolling:touch}
+  .row{padding:13px 0;gap:10px}
+  .row .ad b{font-size:17px}
+  .row .ad span{font-size:13px}
+  .row .go,.quick button{width:44px;height:44px;font-size:17px}
   .quick{gap:6px}
-  #sheet,#wsheet{max-height:90dvh;padding:14px 14px 0;-webkit-overflow-scrolling:touch}
-  #wsheet{padding-bottom:calc(64px + var(--sb))}
-  #sheet .acts{position:sticky;bottom:0;background:var(--paper);margin:0 -14px;padding:10px 14px calc(56px + var(--sb));border-top:1px solid var(--hair)}
-  .acts button{padding:15px}
-  .st button{padding:14px 8px;font-size:15.5px}
-  .chips button{padding:10px 13px;font-size:15px}
+  .tools button,.tools label{min-height:42px;padding:10px 13px;font-size:13.5px}
+  #sheet .acts{position:sticky;bottom:0;background:var(--paper);margin:0 calc(-14px - var(--sr)) 0 calc(-14px - var(--sl));padding:10px calc(14px + var(--sr)) calc(56px + var(--sb)) calc(14px + var(--sl));border-top:1px solid var(--hair)}
+  .acts button{padding:15px;min-height:52px;font-size:16px}
+  .st button{padding:14px 8px;font-size:15.5px;min-height:52px}
+  .step{font-size:13px;gap:8px}
+  .step button{min-width:44px;min-height:40px;padding:6px 10px;font-size:14px;border-radius:8px}
+  .chips button{min-height:42px;padding:10px 14px;font-size:15px}
+  .wacts button{min-height:48px;padding:13px 8px;font-size:14.5px}
+  .wrow{padding:13px 12px;min-height:56px}
+  .qbtns button{padding:20px 8px;font-size:17px}
+  #qChips button{min-height:42px;padding:10px 14px;font-size:15px}
+  #qAmt{padding:13px}
+  #qDone{padding:16px;font-size:17px}
+  .qmore button{min-height:48px;padding:14px 8px;font-size:15px}
+  .qfoot button{min-height:48px;padding:13px 8px;font-size:14.5px}
+  #sheet h3 button,#wsheet h3 button,#rsheet h3 button,#qsheet h3 button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;margin:-8px -8px -8px 0;border-radius:50%}
+  #modal .b button{min-height:46px;padding:12px 16px}
   .mk{min-width:34px;height:34px;border-radius:17px;font-size:13.5px}
   .mk.small{min-width:16px;height:16px}
+}
+@media (max-width:899px) and (max-height:540px){
+  :root{--dh:calc(104px + env(safe-area-inset-bottom,0px))}
+  .mast h1{font-size:19px}
+  .tally b{font-size:16px}
+  #wijkBtn,.sync{min-height:32px;padding:4px 9px}
+  .ctrls{flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:6px;top:calc(var(--hh) + 8px);max-width:calc(100vw - 16px)}
+  .cbtn{width:40px;height:40px;border-radius:12px}
+  .cbtn svg{width:20px;height:20px}
+  #addBtn{height:48px;padding:0 16px;font-size:15px;bottom:calc(var(--dh) + 10px)}
+  #loc{width:48px;height:48px;border-radius:24px;bottom:calc(var(--dh) + 10px)}
+  #loc svg{width:22px;height:22px}
+  #addHint,#homeHint{bottom:calc(var(--dh) + 66px)}
+  .handle{padding-top:4px;padding-bottom:6px}
+  .handle:before{margin-bottom:6px}
+  .sumrow h2{font-size:16px}
+  .filters{padding-top:4px;padding-bottom:6px}
+  .filters button{min-height:36px;padding:6px 13px}
 }
 @media (max-width:370px){.mast h1{font-size:19px}.tally span{letter-spacing:.3px}#addBtn{padding:0 16px}.rrow{gap:7px;padding:9px}.rrow .rdone{width:28px}.rrow .rgo{width:30px}}
 
@@ -1206,6 +1250,13 @@ $('handle').onclick=null;
 const hdr=document.querySelector('header');
 const setHH=()=>{document.documentElement.style.setProperty('--hh',hdr.offsetHeight+'px');render()};
 new ResizeObserver(setHH).observe(hdr);setHH();
+/* houd invoer boven het toetsenbord */
+if(window.visualViewport){
+  const vv=window.visualViewport;
+  const syncKb=()=>{const kb=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);document.documentElement.style.setProperty('--kb',kb>90?Math.round(kb)+'px':'0px')};
+  vv.addEventListener('resize',syncKb);vv.addEventListener('scroll',syncKb);syncKb();
+}
+document.addEventListener('focusin',e=>{const t=e.target;if(!t||!t.matches||!t.matches('input,textarea,select'))return;if(!t.closest('#sheet,#qsheet,#modal'))return;setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(err){}},320)});
 /* scherm aan houden tijdens de ronde */
 let wake=null;async function keepAwake(){try{if('wakeLock' in navigator&&!wake&&document.visibilityState==='visible'){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
 document.addEventListener('pointerdown',keepAwake,{once:true});
