@@ -21707,11 +21707,11 @@ Object.assign(MOVEDESC, {
     for (let i = 0; i < 3; i++) { const x = ((t * (.35 + i * .15) + i * 140) % (W + 120)) - 60; for (let r = 0; r < 18; r++) F(x + r * 2 - 18, r * 12, 6, 12, "#ffffff", .018); }
     F(0, 0, W, 5, "#000000", .25); F(0, H - 5, W, 5, "#000000", .25); F(0, 0, 5, H, "#000000", .2); F(W - 5, 0, 5, H, "#000000", .2);
   }
-  function topBar(title, sub, col, right) {
+  function topBar(title, sub, col, right, ox = 0) {
     F(0, 0, W, 20, "#070414", .92); F(0, 20, W, 1, col);
-    slant(6, 3, txtW(title, 13) + 22, 14, col, 5);
-    txt(title, 14, 14, 13, "#ffffff", "left", null);
-    if (sub) txt(sub, 14 + txtW(title, 13) + 20, 14, 6, "#b9b0d8", "left", null);
+    slant(6 + ox, 3, txtW(title, 13) + 22, 14, col, 5);
+    txt(title, 14 + ox, 14, 13, "#ffffff", "left", null);
+    if (sub) txt(sub, 14 + ox + txtW(title, 13) + 20, 14, 6, "#b9b0d8", "left", null);
     if (right) txt(right, W - 8, 13, 6, "#8a80ad", "right", null);
   }
   function txtW(s, size) { ctx.font = "bold " + size + "px monospace"; return Math.ceil(ctx.measureText(s).width * .92); }
@@ -21754,17 +21754,9 @@ Object.assign(MOVEDESC, {
     // naam
     txt(narrow ? (c.short || c.name) : c.name, cx, y + 94, narrow ? 10 : 13, "#ffffff", "center", null, w - 10);
     F(cx - 14, y + 96, 28, 1, col); 
-    if (!narrow) txt(c.title || "", cx, y + 103, 6, "#9a90c0", "center", null, w - 10);
-    const dn = SUPER.down && SUPER.down[p.id], up = upOf(p.id), cw = w - 12, cxx = x + 6;
-    if (narrow) {
-      txt(c.spcName || "", cx, y + 104, 5, "#9ad9a0", "center", null, w - 8);
-      txt(up ? up.name : "", cx, y + 111, 5, "#f0c060", "center", null, w - 8);
-      txt(dn ? dn.n : "", cx, y + 118, 5, dn ? dn.c[0] : "#888", "center", null, w - 8);
-      dots(x + 6, y + 126, p, col, w - 12);
-    } else {
-      chip(cxx, y + 107, cw, "SPC", TAGS.spc[1], c.spcName || "-"); chip(cxx, y + 116, cw, "UP", TAGS.up[1], up ? up.name : "-"); chip(cxx, y + 125, cw, "DWN", dn ? dn.c[0] : "#555", dn ? dn.n : "-");
-      dots(x + 6, y + h - 8, p, col, w - 12);
-    }
+    if (!narrow) txt(c.title || "", cx, y + 104, 6, "#9a90c0", "center", null, w - 10);
+    dots(x + 6, y + h - 9, p, col, w - 12);
+    if (narrow) txt(c.title || "", cx, y + 104, 5, "#9a90c0", "center", null, w - 8);
   }
   const lastSkinOf = id => { const l = (SAVE.lastSkin || {})[id]; return l && skinsFor(id).includes(l) ? l : "classic"; };
 
@@ -21792,14 +21784,14 @@ Object.assign(MOVEDESC, {
       for (let s = 0; s < 2; s++) {
         const w = 184, x = s ? W - 8 - w + Math.round((1 - e) * 70) : 8 - Math.round((1 - e) * 70);
         const label = s === 0 ? "SPELER 1" : MODES.cpu ? "CPU" : "SPELER 2";
-        panel(x, 25, w, 144, s, MODES.pick[s], label, SLOT_COL[s], { flip: s === 1 });
+        panel(x, 36, w, 122, s, MODES.pick[s], label, SLOT_COL[s], { flip: s === 1 });
       }
-      F(W / 2 - 1, 40, 2, 100, "#ffffff", .06); txt("VS", W / 2, 95, 11, "#ffffff", "center", null);
+      F(W / 2 - 1, 44, 2, 98, "#ffffff", .06); txt("VS", W / 2, 98, 11, "#ffffff", "center", null);
     } else {
       for (let s = 0; s < 4; s++) {
         const w = 90, x = 3 + s * 96 + Math.round((1 - e) * (s < 2 ? -60 : 60)), i = window.__padOf ? __padOf(s) : -1;
         const label = human(s) ? "SPELER " + (s + 1) + (i >= 0 ? " C" + (i + 1) : "") : "CPU " + (s + 1);
-        panel(x, 25, w, 144, s, MODES.pick[s], label, f === 1 ? TEAM_COL[teamOf(s)] : SLOT_COL[s], { flip: s % 2 === 1 });
+        panel(x, 36, w, 122, s, MODES.pick[s], label, f === 1 ? TEAM_COL[teamOf(s)] : SLOT_COL[s], { flip: s % 2 === 1 });
       }
     }
     footer(() => {
@@ -21813,28 +21805,9 @@ Object.assign(MOVEDESC, {
   }
 
   function drawArcade(e) {
-    const col = SLOT_COL[0], p = MODES.pick[0], id = p.id, c = CHARS[id], dn = SUPER.down && SUPER.down[id], up = upOf(id), MD = (window.MOVEDESC && MOVEDESC[id]) || [];
+    const col = SLOT_COL[0], p = MODES.pick[0];
     backdrop(); topBar("ARCADE LADDER", "versla 5 tegenstanders op rij", col, "A D = character  ·  W S = skin");
-    panel(10 - Math.round((1 - e) * 80), 25, 172, 144, 0, p, "SPELER 1", col, {});
-    const rows = [
-      ["ATK", "F", c.atkName || "-", MD[0] || "", TAGS.atk[1], c.attack ? c.attack.dmg + " schade" : ""],
-      ["SPC", "G", c.spcName || "-", MD[1] || "", TAGS.spc[1]],
-      ["UP", "W+G", up ? up.name : "-", MD[2] || "", TAGS.up[1]],
-      ["DWN", "S+G", dn ? dn.n : "-", dn ? dn.desc : "", dn ? dn.c[0] : "#888"],
-    ];
-    rows.forEach(([lab, key, name, desc, rc, extra], i) => {
-      const rx = 190 + Math.round((1 - ease(Math.min(1, Math.max(0, (S.age - i * 3) / 12)))) * 120), ry = 25 + i * 37, rw = W - 8 - 190;
-      F(rx, ry, rw, 34, "#0e0922", .94); F(rx, ry, 3, 34, rc); F(rx + 3, ry, 34, 34, rc, .16);
-      txt(lab, rx + 20, ry + 16, 8, rc, "center", null); txt(key, rx + 20, ry + 26, 5, "#b9b0d8", "center", null);
-      txt(name, rx + 42, ry + 12, 9, "#ffffff", "left", null, rw - 48 - (extra ? 40 : 0)); if (extra) txt(extra, rx + rw - 5, ry + 10, 6, rc, "right", null);
-      let dd = (desc || "").replace(new RegExp("^" + name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[:,]\\s*", "i"), ""); dd = dd.charAt(0).toUpperCase() + dd.slice(1);
-      ctx.font = "bold 6px monospace"; ctx.textAlign = "left"; ctx.fillStyle = "#a9a0cd";
-      const words = dd.split(" "), lines = []; let cur = "";
-      for (const w of words) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > (rw - 48) * 1.06 && cur) { lines.push(cur); cur = w; } else cur = t; }
-      if (cur) lines.push(cur);
-      if (lines.length > 2) { let l2 = lines[1]; while (l2.length > 4 && ctx.measureText(l2 + "…").width > (rw - 48) * 1.06) l2 = l2.slice(0, -1); lines[1] = l2.replace(/[ ,;]+$/, "") + "…"; }
-      lines.slice(0, 2).forEach((l, j) => ctx.fillText(l, rx + 42, ry + 21 + j * 8));
-    });
+    panel(W / 2 - 100, 40 - Math.round((1 - e) * 30), 200, 122, 0, p, "SPELER 1", col, {});
     footer(() => { keyRow([["A D", "CHARACTER"], ["W S", "SKIN"], ["Q", "ALLE CHARACTERS"]], 178); keyRow([["ENTER", "START LADDER"], ["I", "MOVELIJST"], ["ESC", "TERUG"]], 196); });
   }
 
@@ -21855,11 +21828,11 @@ Object.assign(MOVEDESC, {
     if (G.top > 0) txt("▲", W / 2, Y0 - 5, 7, "#b9b0d8", "center", null);
     if (G.top + ROWS < rowsN) txt("▼", W / 2, Y0 + ROWS * CH + 5, 7, "#b9b0d8", "center", null);
     // detail
-    const id = l[G.idx], c = CHARS[id], up = upOf(id), dn = SUPER.down && SUPER.down[id];
+    const id = l[G.idx], c = CHARS[id];
     F(0, 177, W, H - 177, "#070414", .94); F(0, 177, W, 1, col);
     drawHead(id, 8, 181, 2, lastSkinOf(id));
     txt(c.name, 50, 192, 12, "#ffffff", "left", null, 110); txt(c.title || "", 50, 201, 6, "#9a90c0", "left", null, 110);
-    chip(168, 181, 208, "SPC", TAGS.spc[1], c.spcName || "-"); chip(168, 191, 208, "UP", TAGS.up[1], up ? up.name : "-"); chip(168, 201, 208, "DWN", dn ? dn.c[0] : "#555", dn ? dn.n : "-");
+    txt((G.idx + 1) + " / " + n, W - 8, 195, 8, "#b9b0d8", "right", null);
   }
 
   const r0 = MODES.render;
@@ -21959,6 +21932,31 @@ Object.assign(MOVEDESC, {
   // MEGA staat niet meer in het keuzescherm: X doet daar niets en de stand is uit
   const um3 = MODES.update;
   MODES.update = function () { if (game.state === "select" || game.state === "mapsel") { if (SAVE.vsMega) { SAVE.vsMega = false; persist(); } pressed.delete("KeyX"); } return um3.apply(this, arguments); };
+
+  // ================= DONKER THEMA voor profielen, opties en survival =================
+  const PD = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, "fillStyle");
+  const RMAP = { "#fff8ea": "#0e0922", "#fffdf5": "#120c2a", "#fff3c9": "#1c1438", "#ffe9b0": "#2a2150", "#d8cbb2": "#2a2150", "#e9dcff": "#1b1336", "#f4f0ff": "#120c2a", "#3b2a1a": "#1b1336", "#f8e8d0": "#120c2a", "#d9cfbd": "#161033", [OUTLINE.toLowerCase()]: "#3a3070" };
+  const TMAP = { [OUTLINE.toLowerCase()]: "#ffffff", "#7a6a55": "#9a90c0", "#3f8f2a": "#7cf0a0", "#b8860b": "#ffd24d", "#c0392b": "#ff7a7a", "#6b5a45": "#9a90c0", "#5e5242": "#8a80ad", "#8a7a62": "#8a80ad", "#9a8a70": "#8a80ad" };
+  const mapC = (M, v) => typeof v === "string" && M[v.toLowerCase()] || v;
+  function themed(fn, ctxo) {
+    // let op: hiRes (stralen/KO-effecten) verwijdert eigen eigenschappen van ctx, dus we passen het prototype aan (alleen voor het scherm-ctx)
+    const P = CanvasRenderingContext2D.prototype, fsD = Object.getOwnPropertyDescriptor(P, "fillStyle"), fr0 = P.fillRect, ft0 = P.fillText;
+    let raw = "#000"; const t0 = txt, h0 = ctxo.header, hh = ctxo.hint, c0 = ctxo.card, ph = PROG.hint2;
+    Object.defineProperty(P, "fillStyle", { configurable: true, get() { return this === ctx ? raw : fsD.get.call(this); }, set(v) { if (this === ctx) raw = v; fsD.set.call(this, v); } });
+    P.fillRect = function (...a) { if (this === ctx) fsD.set.call(this, mapC(RMAP, raw)); return fr0.apply(this, a); };
+    P.fillText = function (...a) { if (this === ctx) fsD.set.call(this, mapC(TMAP, raw)); return ft0.apply(this, a); };
+    txt = (s, x, y, sz, c, al, sh, mw) => t0(s, x, y, sz, c, al, null, mw);
+    ctxo.header = function (title, sub) { const ox = game.state === "challenges" ? 30 : 0; backdrop(); topBar(title, "", SLOT_COL[0], "", ox); if (sub) txt(sub, W - 8, 13, 5, "#8a80ad", "right", null, W - txtW(title, 13) - 60 - ox); };
+    const hint = function (s) { F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08); txt(s, W / 2, 211, 6, "#b9b0d8", "center", null, W - 12); };
+    ctxo.hint = hint; PROG.hint2 = hint;
+    ctxo.card = function (cx, y, p, label, col, flip) { panel(cx - 52, y - 2, 104, 122, 0, p, label, col, { flip }); };
+    try { fn(); } finally {
+      Object.defineProperty(P, "fillStyle", fsD); P.fillRect = fr0; P.fillText = ft0; txt = t0; ctxo.header = h0; ctxo.hint = hh; ctxo.card = c0; PROG.hint2 = ph; fsD.set.call(ctx, raw);
+    }
+  }
+  const THEMED = ["challenges", "options", "survsel", "surv", "survup", "survend"];
+  const r1 = MODES.render;
+  MODES.render = function () { if (THEMED.includes(game.state)) { return themed(() => r1.call(this), this); } return r1.apply(this, arguments); };
 })();
 
 </script>
