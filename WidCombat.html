@@ -10,7 +10,7 @@
   body{display:flex;flex-direction:column;align-items:center;
     font-family:"Courier New",Courier,monospace;color:var(--ink);box-sizing:border-box;padding-bottom:52px;
     background-image:radial-gradient(#e9d3a8 1px,transparent 1px);background-size:8px 8px}
-  .bar{height:34px;flex:none;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;font-size:11px;font-weight:bold;white-space:nowrap}
+  .bar{display:none!important;height:34px;flex:none;display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:10px;font-size:11px;font-weight:bold;white-space:nowrap}
   .bar span.k{background:var(--card);border:2px solid var(--ink);padding:3px 7px}
   .bar b{color:#e63946}.bar .p2 b{color:#2a6fdb}
   .bar input{width:150px;font:11px "Courier New",monospace;border:2px solid var(--ink);background:var(--card);padding:3px 5px;color:var(--ink)}
@@ -19419,7 +19419,8 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
     SAVE.keys = MAP.map(m => ({ ...m })); persist();
   };
 
-  const open = () => { O.row = 0; O.col = 0; O.wait = 0; O.msg = ""; game.state = "options"; sfx("select"); };
+  window.__openKeys = () => { O.row = 0; O.col = 0; O.wait = 0; O.msg = ""; game.state = "options"; sfx("select"); };
+  const open = () => { game.state = "sysopt"; window.__sysRow = 0; sfx("select"); };
 
   // ---------- hoofdmenu: knop OPTIES onder de zes grote knoppen ----------
   const um0 = MODES.updMenu;
@@ -19457,7 +19458,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
       }
       return;
     }
-    if (BACK()) { game.state = "menu"; sfx("select"); return; }
+    if (BACK()) { game.state = "sysopt"; sfx("select"); return; }
     if (tap("KeyW", "ArrowUp")) { O.row = (O.row + ROWS - 1) % ROWS; sfx("select"); }
     if (tap("KeyS", "ArrowDown")) { O.row = (O.row + 1) % ROWS; sfx("select"); }
     if (O.row < ACT.length && tap("KeyA", "ArrowLeft", "KeyD", "ArrowRight")) { O.col = 1 - O.col; sfx("select"); }
@@ -19777,6 +19778,37 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   };
 
   K.slash = { init(e) {}, drw(e) { const p = 1 - e.age / e.life, dx = Math.cos(e.a * Math.PI / 180) * e.len * p, dy = Math.sin(e.a * Math.PI / 180) * e.len * p; line(e.x - dx, e.y - dy, e.x + dx, e.y + dy, 4, e.c, .7); line(e.x - dx, e.y - dy, e.x + dx, e.y + dy, 2, "#ffffff", 1); } };
+  // ---- korte vertoningen voor down specials: embleem boven het hoofd + twee lagen (sjabloon x vorm) ----
+  const TAU = Math.PI * 2;
+  const ANIM = {
+    orbit(e, o, cx, cy, p, sh, i) { const n = 6, a = e.age * .28 + i * TAU / n, rad = 8 + 24 * (1 - p * .7); shp(sh, cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * .6, e.c, e.c2, e.age + i * 3, 5); },
+    burst(e, o, cx, cy, p, sh, i) { const n = 8, a = i * TAU / n + .3, d = 5 + p * 38; shp(sh, cx + Math.cos(a) * d, cy + Math.sin(a) * d * .8, e.c, e.c2, e.age + i * 3, 5, Math.cos(a) * 2, Math.sin(a) * 2); },
+    spiral(e, o, cx, cy, p, sh, i) { const n = 8, a = e.age * .3 + i * TAU / n, h = ((p * 1.4 + i / n) % 1) * 44; shp(sh, cx + Math.cos(a) * (10 + h * .15), cy + 14 - h, e.c, e.c2, e.age + i * 5, 4); },
+    rise(e, o, cx, cy, p, sh, i) { const n = 7, h = ((e.age * .02 + i / n) % 1) * 46, x = cx + (i - 3) * 4.5 + Math.sin(e.age * .2 + i) * 2; shp(sh, x, cy + 16 - h, e.c, e.c2, e.age + i * 5, 4, 0, -1); },
+    ring(e, o, cx, cy, p, sh, i) { const n = 10, a = i * TAU / n, d = 4 + p * 40, y = o.y - 2 + Math.sin(a) * d * .22; shp(sh, cx + Math.cos(a) * d, y, e.c, e.c2, e.age + i * 3, 4); },
+    fall(e, o, cx, cy, p, sh, i) { const n = 6, k = ((e.age * .03 + i / n) % 1); shp(sh, cx + (i - 2.5) * 8, cy - 46 + k * 52, e.c, e.c2, e.age + i * 4, 5, 0, 3); },
+    gather(e, o, cx, cy, p, sh, i) { const n = 8, a = i * TAU / n + e.age * .05, d = 46 * (1 - p) + 4; shp(sh, cx + Math.cos(a) * d, cy + Math.sin(a) * d * .7, e.c, e.c2, e.age + i * 3, 4, -Math.cos(a), -Math.sin(a)); },
+    stream(e, o, cx, cy, p, sh, i) { const n = 7, k = ((e.age * .05 + i / n) % 1); shp(sh, cx + o.face * (8 + k * 56), cy + Math.sin(e.age * .3 + i) * 3, e.c, e.c2, e.age + i * 3, 4, o.face * 3, 0); },
+    trail(e, o, cx, cy, p, sh, i) { const n = 6; ctx.globalAlpha *= 1 - i / n; shp(sh, cx - o.face * (5 + i * 7), cy + 3 + Math.sin(e.age * .3 + i) * 2, e.c, e.c2, e.age + i * 2, 5, o.face * 2, 0); },
+    pulse(e, o, cx, cy, p, sh, i) { if (i > 2) return; const r = 6 + ((p * 1.6 + i / 3) % 1) * 34; ctx.strokeStyle = i % 2 ? e.c2 : e.c; ctx.lineWidth = 2; ctx.globalAlpha *= .75 * (1 - r / 44); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); },
+    wings(e, o, cx, cy, p, sh, i) { const n = 5, f = Math.sin(e.age * .35) * .35; for (const sd of [-1, 1]) { const a = -.6 + i * .32 + f; shp(sh, cx + sd * (6 + Math.cos(a) * (8 + i * 4)), cy - 2 - Math.sin(a) * (8 + i * 4), e.c, e.c2, e.age + i * 3, 4, sd, -1); } },
+    bolt(e, o, cx, cy, p, sh, i) { if (i > 0) return; ctx.strokeStyle = e.c; ctx.lineWidth = 2; ctx.beginPath(); let x = cx, y = cy - 60; ctx.moveTo(x, y); for (let k = 1; k <= 6; k++) { x = cx + ((k * 37 + (e.age >> 1) * 13) % 13) - 6 + (6 - k) * 0; y = cy - 60 + k * 10; ctx.lineTo(k === 6 ? cx : x, k === 6 ? cy : y); } ctx.stroke(); ctx.strokeStyle = e.c2; ctx.lineWidth = 1; ctx.stroke(); shp(sh, cx, cy - 4, e.c, e.c2, e.age, 6); },
+    cross(e, o, cx, cy, p, sh, i) { if (i > 1) return; const L = 8 + p * 26, a = i ? .8 : -.8; ctx.strokeStyle = i ? e.c2 : e.c; ctx.lineWidth = 2; ctx.globalAlpha *= 1 - p * .6; ctx.beginPath(); ctx.moveTo(cx - Math.cos(a) * L, cy - Math.sin(a) * L); ctx.lineTo(cx + Math.cos(a) * L, cy + Math.sin(a) * L); ctx.stroke(); if (i) shp(sh, cx, cy, e.c, e.c2, e.age, 6); },
+    dome(e, o, cx, cy, p, sh, i) { const r = 22; if (i === 0) { ctx.strokeStyle = e.c; ctx.lineWidth = 2; ctx.globalAlpha *= .6; ctx.beginPath(); ctx.arc(cx, cy + 6, r, Math.PI, TAU); ctx.stroke(); ctx.globalAlpha *= .3; ctx.fillStyle = e.c2; ctx.fill(); return; } const a = Math.PI + ((e.age * .05 + i * .31) % 1) * Math.PI; shp(sh, cx + Math.cos(a) * r, cy + 6 + Math.sin(a) * r, e.c, e.c2, e.age + i * 3, 3); },
+    stomp(e, o, cx, cy, p, sh, i) { const n = 6, a = (i - 2.5) * .5, k = Math.min(1, p * 2.2), y = o.y - 1; ctx.strokeStyle = e.c; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + Math.sin(a) * 30 * k + (i - 2.5) * 2, y - Math.cos(a) * 4 * k - (i % 2) * 2); ctx.stroke(); const h = Math.abs(Math.sin((p * 2 + i * .13) * Math.PI)) * 14 * (1 - p); shp(sh, cx + (i - 2.5) * 9 * k, y - 3 - h, e.c, e.c2, e.age + i * 3, 3); },
+    confetti(e, o, cx, cy, p, sh, i) { const a = i * 2.4, d = 4 + p * 30 + (i % 3) * 4; ctx.fillStyle = i % 2 ? e.c : e.c2; ctx.fillRect(Math.round(cx + Math.cos(a) * d), Math.round(cy + Math.sin(a) * d * .8 + p * 10), 2, 2); },
+  };
+  K.anim = {
+    init(e) { e.life ??= 46; e.A ??= [["burst", "star"]]; sfx(e.snd || "select"); },
+    drw(e) {
+      const o = e.o; if (!o.alive) return; const p = e.age / e.life, cx = o.x, cy = o.y - o.c.height / 2, fade = p > .75 ? Math.max(0, (1 - p) / .25) : 1;
+      for (const [tpl, sh] of e.A) { const f = ANIM[tpl], n = tpl === "bolt" || tpl === "dome" || tpl === "cross" ? 6 : tpl === "pulse" ? 3 : tpl === "confetti" ? 14 : 8; for (let i = 0; i < n; i++) { ctx.globalAlpha = fade; ctx.save(); f(e, o, cx, cy, p, sh, i); ctx.restore(); } }
+      // embleem boven het hoofd: knalt groot op en wiebelt
+      const k = Math.min(1, e.age / 8), sc = 1 + (1 - k) * 1.2, hy = o.y - o.c.height - 14 - Math.sin(e.age * .2) * 2 - Math.min(10, e.age * .5);
+      ctx.globalAlpha = fade; shp(e.A[0][1], cx, hy, e.c, e.c2, e.age, 5 * sc);
+      ctx.globalAlpha = 1;
+    },
+  };
   K.puff = { init(e) {}, drw(e) { const p = e.age / e.life, r = e.R * (.35 + .65 * Math.min(1, p * 2)); ctx.globalAlpha = Math.max(0, 1 - p) * .55; ctx.fillStyle = e.c2; ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, 7); ctx.fill(); ctx.globalAlpha = Math.max(0, 1 - p); ctx.strokeStyle = e.c; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(e.x, e.y, r, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } };
 
   // golf over de vloer: je kunt er overheen springen
@@ -19838,10 +19870,10 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   K.pillar = {
     init(e) {
       const o = e.o, m = STAGE.main; e.warn ??= 26; e.w ??= 11; e.h ??= 64; e.gap ??= 6; e.shape ??= "rock"; e.pl = [];
-      const add = (x, t0) => { const y = floorY(x, -40); if (y !== null) e.pl.push({ x, y, t0 }); };
+      const add = (x, t0, fy) => { const y = floorY(x, fy ?? -40); if (y !== null) e.pl.push({ x, y, t0 }); };
       if (e.at === "row") { const n = e.n ?? 6; for (let i = 0; i < n; i++) add(m.x1 + 10 + (m.x2 - m.x1 - 20) * i / Math.max(1, n - 1), (e.rowOrder === "rand" ? (Math.random() * 20 | 0) : i * e.gap)); }
       else if (e.at === "front" || e.at === "both") { const n = e.n ?? 8, st = e.step ?? 22; for (let i = 0; i < n; i++) { add(o.x + o.face * (26 + i * st), i * e.gap); if (e.at === "both") add(o.x - o.face * (26 + i * st), i * e.gap); } }
-      else for (const t of foes(o)) { add(t.x, 0); if (e.near) add(t.x + 22, 6), add(t.x - 22, 6); }
+      else for (const t of foes(o)) { const fy = t.y - 14; add(t.x, 0, fy); if (e.near) add(t.x + 22, 6, fy), add(t.x - 22, 6, fy); }
       e.life = e.warn + 30 + e.pl.reduce((a, p) => Math.max(a, p.t0), 0);
     },
     upd(e) { e.pl.forEach((p, i) => { const a = e.age - p.t0 - e.warn; if (a === 0) { sfx("rumble"); game.shake = Math.max(game.shake, 3); } if (a >= 0 && a < 16) { const hh = this.hh(e, a); for (const t of foes(e.o)) if (Math.abs(t.x - p.x) < e.w + 5 && t.y > p.y - hh - 4 && t.y <= p.y + 6) hurt({ ...e, hit: e.hit }, t, 999 + i, Math.sign(t.x - p.x) || e.o.face, t.x, t.y - 14); } }); },
@@ -19945,8 +19977,8 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   // status op vijanden (of op de werper): trager, omgedraaide besturing, zweven, slapen, ...
   K.status = { init(e) { const o = e.o; const tg = e.who === "self" ? [o] : e.who === "all" ? game.fighters.filter(t => t.alive) : foes(o); for (const t of tg) setSt(t, e.st, e.dur, e.mag); e.life = 1; sfx(e.snd || "select"); } };
   // buffs op de werper
-  K.buff = { init(e) { setBuff(e.o, e.st, e.dur); e.life = 1; spark(e.o.x, e.o.y - 14, 12, e.c); sfx("go"); } };
-  K.heal = { init(e) { const o = e.o; o.dmg = Math.max(0, o.dmg - e.h); e.life = 1; spark(o.x, o.y - 18, 12, "#7cf0a0"); } };
+  K.buff = { init(e) { setBuff(e.o, e.st, e.dur); e.life = 1; if (!e.quiet) spark(e.o.x, e.o.y - 14, 12, e.c); sfx("go"); } };
+  K.heal = { init(e) { const o = e.o; o.dmg = Math.max(0, o.dmg - e.h); e.life = 1; if (!e.quiet) spark(o.x, o.y - 18, 12, "#7cf0a0"); } };
   K.drain = { init(e) { let got = 0; for (const t of foes(e.o)) { got += t._sm || 0; t._sm = 0; t._sfull = 0; t.cd = Math.max(t.cd, e.cd ?? 120); spark(t.x, t.y - 14, 8, e.c); } e.o._sm = Math.min(MAXM, (e.o._sm || 0) + got * (e.take ?? .5)); e.life = 1; sfx("slurp"); } };
   K.leap = { init(e) { const o = e.o; o.vy = e.vy ?? -8; o.vx = o.face * (e.vx ?? 1.2); o.ground = false; o.y -= 1; o.fast = false; e.life = 1; sfx("jump"); } };
   K.dive = { init(e) { const o = e.o; o.vy = e.vy ?? 9; o.vx = 0; o.fast = true; e.life = 1; } };
@@ -20002,10 +20034,10 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   const dOf = f => SU.down[key(f)] || SU.down[f.id];
   function fireDown(f) {
     const d = dOf(f); if (!d) return false;
-    f._dcd = d.cd ?? 420; f._dmax = f._dcd; f._scast = d.lock ?? 14; f.vx *= .3; f.atk = null;
+    f._dcd = d.cd ?? 120; f._dmax = f._dcd; f._scast = d.lock ?? 14; f.vx *= .3; f.atk = null;
     if (d.inv) setBuff(f, "inv", d.inv);
-    FXL.push(mk(f, "text", { s: d.n, size: 6, c: d.c[0], life: 36 }, 0));
-    for (const [dl, k, p] of d.a) FXL.push(mk(f, k, { c: d.c[0], c2: d.c[1], ...(k === "puff" ? { x: f.x, y: f.y - 14 } : null), ...p }, dl));
+    
+    for (const [dl, k, p] of d.a) { if (k === "puff") continue; FXL.push(mk(f, k, { c: d.c[0], c2: d.c[1], quiet: 1, ...p }, dl)); }
     sfx("select"); return true;
   }
   SU.fireDown = fireDown;
@@ -20102,7 +20134,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
 
   // ---------- begin van een gevecht, en elke frame ----------
   const gs0 = game.start;
-  game.start = function () { const r = gs0.apply(this, arguments); FXL.length = BANS.length = 0; SU.tint = null; SU.fz = 0; for (const f of this.fighters) { f._sm = 0; f._sfull = 0; f._ss = f._sb = null; f._sdash = f._sgrab = null; f._scast = 0; f._dcd = 90; f._dmax = 420; } return r; };
+  game.start = function () { const r = gs0.apply(this, arguments); FXL.length = BANS.length = 0; SU.tint = null; SU.fz = 0; for (const f of this.fighters) { f._sm = 0; f._sfull = 0; f._ss = f._sb = null; f._sdash = f._sgrab = null; f._scast = 0; f._dcd = 45; f._dmax = 120; } return r; };
 
   const gu0 = game.update;
   game.update = function () {
@@ -20175,7 +20207,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
       const bx = x + 9 + 7 * (f.maxStocks || 3), bw = Math.max(16, x + 78 - bx);
       if (mOn) { R(bx - 1, y + 18, bw + 2, 6, OUTLINE); R(bx, y + 19, bw, 4, "#d8cbb2");
       R(bx, y + 19, Math.round(bw * m), 4, full ? ((game.t >> 2) % 2 ? "#ffffff" : c) : c); if (!full) R(bx, y + 19, Math.round(bw * m), 1, "rgba(255,255,255,.5)"); }
-      if (dOf(f) && f.alive) { const r = f._dcd > 0 ? 1 - f._dcd / (f._dmax || 420) : 1; R(bx, y + 25, bw, 2, "rgba(0,0,0,.5)"); R(bx, y + 25, Math.round(bw * r), 2, r >= 1 ? "#7cf0a0" : "#8a8aa0"); }
+      if (dOf(f) && f.alive) { const r = f._dcd > 0 ? 1 - f._dcd / (f._dmax || 120) : 1; R(bx, y + 25, bw, 2, "rgba(0,0,0,.5)"); R(bx, y + 25, Math.round(bw * r), 2, r >= 1 ? "#7cf0a0" : "#8a8aa0"); }
       if (mOn && full && f.alive && f.stocks > 0 && !f.cpu) txt("SUPER! [" + keyName(f.slot) + "]", x + 40, y - 3, 7, (game.t >> 3) % 2 ? "#ffe066" : "#ffffff", "center");
     });
   };
@@ -20450,7 +20482,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   const arc = (shape, n, sp, d = 5, o = {}) => Array.from({ length: n }, (_, i) => [i * 3, "shot", { shape, a: n > 1 ? -10 + 40 * i / (n - 1) : 10, sp, d, b: 3.4, s: .05, r: 5, life: 80, g: .06, ...o }]);
   const rain = (shape, n, d = 6, o = {}) => Array.from({ length: n }, (_, i) => [8 + i * 7, "shot", { shape, pos: "skyfoe", spr: 24, sp: 4.5, a: -90, d, b: 3.6, s: .05, r: 5, life: 90, ...o }]);
   const patch = (kind, wd, dur, d = 0) => [0, "patch", { kind, at: "front", wd, dur, d }];
-  const ring = (R, d = 5, b = 4.6, o = {}) => [0, "ring", { R, grow: 2.6, th: 5, d, b, s: .05, ...o }];
+  const ring = (R, d = 5, b = 4.6, o = {}) => [0, "ring", { R, grow: 12, th: 11, d, b, s: .05, ...o }];
   const buff = (st, dur) => [0, "buff", { st, dur }];
   const heal = h => [0, "heal", { h }];
   const st = (s, dur, mag, who) => [0, "status", { st: s, dur, mag, who }];
@@ -20479,7 +20511,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   X("grumbleclaw", "KLAUW-KRAS", ["#c0392b", "#ffd166"], "Twee klauwen schieten schuin vooruit.", arc("claw", 2, 6.2, 7));
   X("caiza", "SPIEGELSCHILD", ["#c8a0ff", "#ffffff"], "Pakt de volgende klap terug met een flits.", [buff("counter", 70), puff(30)], { cd: 480 });
   X("jorn", "ZADELSPRONG", ["#f2b705", "#ffffff"], "Vooruit springen met haast erbij.", [leap(3.2, -7), buff("haste", 60)], { cd: 340 });
-  X("goonposter", "STOMPZINNIG", ["#7a8a99", "#ffffff"], "Gooit een flyer: raakt en laat de vijand duizelen.", [arc("paper", 1, 6, 5, { ss: ["giddy", 40] })]);
+  X("goonposter", "STOMPZINNIG", ["#7a8a99", "#ffffff"], "Gooit een flyer: raakt en laat de vijand duizelen.", arc("paper", 1, 6, 5, { ss: ["giddy", 40], a: 0 }));
   X("fionn", "VUURDOOP", ["#ff5a2a", "#ffd166"], "Vlam-patch voor zijn voeten.", [patch("dmg", 46, 200, 6)]);
   X("niffo", "KORTSLUITING", ["#ffe066", "#3a7bd5"], "Elektrische ring, korte stun-achtige duizeling.", [ring(34, 4, 4.8), st("giddy", 40, 0, "foes")], { cd: 420 });
   X("daniel", "NAALDENREGEN", ["#c8a0ff", "#ffffff"], "Pijltjes regenen op de vijand.", rain("arrow", 5, 4));
@@ -20505,7 +20537,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   X("zennith", "ZEN-MOMENT", ["#7cf0a0", "#c8a0ff"], "Mediteert: heelt 6% en krijgt armor.", [heal(6), buff("armor", 70)], { cd: 560 });
   X("meta", "META-MIJN", ["#00e5ff", "#ff7ac8"], "Onzichtbare mijn met schade.", [mine("disc", 28, 8)]);
   X("claire", "SCHONE LEI", ["#ffffff", "#bfefff"], "Veegt vijanden weg met een ring.", [ring(34, 5, 5.6)], { cd: 340 });
-  X("jake", "JAKE-JAGER", ["#3aa655", "#ffd166"], "Gooit een mes dat terugkeert.", arc("dagger", 1, 6.5, 6, { ret: 1 }));
+  X("jake", "JAKE-JAGER", ["#3aa655", "#ffd166"], "Gooit een mes dat terugkeert.", arc("dagger", 1, 6.5, 6, { ret: 26, a: 0, life: 120 }));
   X("johan", "JOHAN-JUS", ["#ff7ac8", "#ffffff"], "Druppels regenen vanuit de lucht.", rain("drop", 4, 5));
   X("yassin", "SANDSTORM", ["#d8a14a", "#ffffff"], "Zandpatch: vertraagt vijanden.", [patch("slow", 58, 240)]);
   X("joep", "JOEP-JOEPIE", ["#3a7bd5", "#ffffff"], "Boost-sprong schuin omhoog.", [leap(1.8, -9.5), buff("jump", 90)], { cd: 340 });
@@ -20550,7 +20582,7 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   Y("dean", "FUNDERINGSSLAG", ["#6b6b80", "#ffd166"], "Een betonnen pilaar rijst onder de dichtstbijzijnde vijand uit.", [K_("pillar", { at: "foe", shape: "rock", warn: 22, h: 48, d: 7, b: 4.6 })], { cd: 420 });
   Y("claire", "BEZEMSLAG", ["#ffffff", "#bfefff"], "Veegt een lage muur over de grond: alles wat laag staat gaat mee.", [K_("wall", { from: "f", sp: 3.4, w: 8, h: 26, d: 5, b: 4.4 })], { cd: 400 });
   Y("claudio", "KORTE BUI", ["#ffe066", "#3a7bd5"], "Een flits slaat in bij de dichtstbijzijnde vijand.", [K_("strike", { warn: 26, w: 10, d: 8, b: 4.6 })], { cd: 460 });
-  Y("evil_adam", "ZWARTE DRAAIKOLK", ["#8b1a1a", "#ff5a2a"], "Trekt vijanden in een kleine kolk om hem heen.", [K_("vortex", { at: "self", R: 70, F: .26, dur: 40 })], { cd: 500 });
+  Y("evil_adam", "ZWARTE DRAAIKOLK", ["#8b1a1a", "#ff5a2a"], "Trekt vijanden in een kleine kolk om hem heen.", [K_("vortex", { at: "self", R: 84, F: 1.1, dur: 40, end: { d: 6, b: 4.5, R: 34 } })], { cd: 500 });
   Y("henk", "HENK-HOOS", ["#c97f5a", "#ffd166"], "Een mini-windhoos rolt vooruit en tilt vijanden op.", [K_("tornado", { from: "f", sp: 1.4, w: 12, hh: 60, dur: 70, d: 3 })], { cd: 520 });
   Y("fionn", "HURLEY-HARD", ["#3aa655", "#ffffff"], "Slaat een steen vooruit die drie keer stuitert.", [K_("shot", { shape: "rock", a: 5, sp: 6, g: .3, bounce: 3, d: 6, b: 3.6, s: .05, r: 5, life: 110 })]);
   Y("kimchi", "KIMCHI-KNAL", ["#e63946", "#ffd166"], "Gooit een pot die uiteenspat in vlammende stukjes.", [K_("shot", { shape: "cup", a: 45, sp: 4.4, g: .22, ex: 20, split: { n: 5, shape: "fire", d: 4 }, d: 6, life: 90 })], { cd: 460 });
@@ -20586,6 +20618,10 @@ function megaS() { return MEGA.on ? MEGA.size : 1; } // alleen de sneeuwbal van 
   Y("marlin", "VIS OP DROOG", ["#3a7bd5", "#6ad1ff"], "Een vis die twee keer stuitert en dan ontploft.", [K_("shot", { shape: "fish", a: 15, sp: 4.5, g: .3, bounce: 2, ex: 22, d: 6, life: 110 })]);
   Y("lyra", "STUITERLIED", ["#ff7ac8", "#ffe066"], "Twee stuiterende noten.", arc("note", 2, 4.4, 5, { a: 0, g: .2, bounce: 2 }));
   D.bytemech = D.byte; D.kayoyara2 = D.kayoyara;
+  // ---- animaties (sjabloon x vorm) en korte cooldowns ----
+  const AN = {"nathan": [["burst", "ball"], ["orbit", "star"]], "josh": [["dome", "orb"], ["orbit", "bolt"]], "milo": [["trail", "bolt"], ["burst", "star"]], "lars": [["dome", "bomb"], ["pulse", "fire"]], "reshman": [["stream", "drop"], ["ring", "ice"]], "deniz": [["rise", "heart"], ["spiral", "pear"]], "otis": [["fall", "bomb"], ["stomp", "rock"]], "adam": [["pulse", "ball"], ["burst", "star"]], "byte": [["bolt", "pixel"], ["spiral", "digit"]], "dih": [["stomp", "drop"], ["rise", "wisp"]], "oela": [["orbit", "wisp"], ["spiral", "heart"]], "giuseppe": [["fall", "sausage"], ["ring", "pear"]], "raaf": [["wings", "feather"], ["fall", "feather"]], "renas": [["pulse", "note"], ["ring", "ice"]], "prei": [["stream", "leek"], ["burst", "leek"]], "casper": [["rise", "ghost"], ["orbit", "wisp"]], "toon": [["rise", "pearl"], ["orbit", "pearl"]], "grumbleclaw": [["cross", "claw"], ["burst", "claw"]], "caiza": [["dome", "crystal"], ["pulse", "star"]], "jorn": [["trail", "plane"], ["burst", "star"]], "goonposter": [["fall", "paper"], ["bolt", "pixel"]], "fionn": [["stream", "ball"], ["stomp", "rock"]], "niffo": [["pulse", "bolt"], ["ring", "drop"]], "daniel": [["fall", "arrow"], ["cross", "arrow"]], "jenna": [["trail", "heart"], ["spiral", "star"]], "lawrence": [["stream", "paper"], ["fall", "paper"]], "enno": [["stomp", "brick"], ["rise", "rock"]], "ati": [["pulse", "fire"], ["burst", "star"]], "thomas": [["dome", "rock"], ["fall", "snow"]], "dean": [["stomp", "rock"], ["cross", "brick"]], "jeanmarco": [["rise", "pear"], ["fall", "pear"]], "ruben": [["trail", "disc"], ["burst", "star"]], "maciej": [["fall", "bomb"], ["burst", "fire"]], "sichen": [["stream", "fire"], ["spiral", "flame"]], "julie": [["rise", "heart"], ["wings", "pear"]], "maat": [["stream", "ball"], ["orbit", "coin"]], "haastregt": [["trail", "drop"], ["pulse", "ice"]], "robin": [["fall", "arrow"], ["rise", "drop"]], "alexander": [["stomp", "coin"], ["dome", "card"]], "kimchi": [["burst", "fire"], ["spiral", "pear"]], "dynant": [["pulse", "drop"], ["ring", "drop"]], "anker": [["fall", "wrench"], ["stomp", "rock"]], "luna": [["orbit", "wisp"], ["rise", "star"]], "zennith": [["dome", "orb"], ["spiral", "wisp"]], "meta": [["bolt", "digit"], ["gather", "pixel"]], "claire": [["stream", "wisp"], ["ring", "ice"]], "jake": [["cross", "dagger"], ["burst", "dagger"]], "johan": [["fall", "drop"], ["ring", "drop"]], "yassin": [["stomp", "wisp"], ["ring", "rock"]], "joep": [["rise", "tile"], ["pulse", "star"]], "jaques": [["stream", "card"], ["orbit", "card"]], "brennan": [["burst", "pearl"], ["wings", "wisp"]], "jax": [["stream", "bolt"], ["cross", "bolt"]], "a4": [["pulse", "paper"], ["gather", "paper"]], "macon": [["stream", "car"], ["stomp", "rock"]], "appelsap": [["fall", "gift"], ["ring", "drop"]], "ovenrover": [["rise", "flame"], ["pulse", "fire"]], "marloes": [["stream", "frame"], ["orbit", "frame"]], "claudio": [["bolt", "star"], ["ring", "bolt"]], "marlin": [["stream", "fish"], ["fall", "drop"]], "ash": [["gather", "wisp"], ["rise", "snow"]], "niek": [["rise", "tile"], ["cross", "wrench"]], "janpool": [["gather", "digit"], ["burst", "digit"]], "evil_adam": [["gather", "flame"], ["spiral", "ghost"]], "carol": [["fall", "snow"], ["pulse", "card"]], "lunowl": [["wings", "feather"], ["orbit", "star"]], "sadie": [["fall", "drop"], ["pulse", "note"]], "michael": [["fall", "coin"], ["burst", "coin"]], "isa": [["stream", "ice"], ["fall", "snow"]], "lyra": [["orbit", "note"], ["spiral", "note"]], "anna": [["rise", "vine"], ["spiral", "heart"]], "ratjetoe": [["trail", "pixel"], ["cross", "claw"]], "kayoyara": [["trail", "claw"], ["burst", "heart"]], "luur": [["pulse", "star"], ["orbit", "wisp"]], "cas": [["dome", "wisp"], ["rise", "ghost"]], "stormmoeder": [["bolt", "orb"], ["ring", "snow"]], "henk": [["stream", "wisp"], ["spiral", "orb"]], "deniche": [["stream", "star"], ["trail", "heart"]], "welpjes": [["fall", "snow"], ["burst", "heart"]], "appster": [["stream", "pixel"], ["gather", "disc"]], "adamjr": [["burst", "ball"], ["pulse", "star"]], "jinjou": [["dome", "crystal"], ["rise", "coin"]], "widr64": [["fall", "pixel"], ["ring", "star"]]};
+  const seen = new Set();
+  for (const id of Object.keys(D)) { const x = D[id]; if (seen.has(x)) continue; seen.add(x); if (AN[id]) x.an = AN[id]; x.cd = Math.max(90, Math.min(170, Math.round((x.cd ?? 420) * .28))); }
   // zeker weten: geen ontbrekende ids
   // Ratjetoe: eigen special (was dezelfde "vent" als Goonposter): Labflacon
   if (typeof CHARS !== "undefined" && CHARS.ratjetoe) {
@@ -20930,7 +20966,7 @@ Object.assign(MOVEDESC, {
       ["AANVAL", KEYS.atk, c.atkName || "-", (MD[0] || "") + (c.attack ? "  [" + c.attack.dmg + " schade]" : ""), "#3a7bd5"],
       ["SPECIAL", KEYS.spc, c.spcName || "-", MD[1] || SPD[c.special && c.special.type] || "", "#3fa34d"],
       ["UP SPECIAL", KEYS.up, up ? up.name : "-", MD[2] || (up ? (UPD[up.type] || "") : ""), "#e0a020"],
-      ["DOWN SPECIAL", KEYS.dn, dn ? dn.n : "-", dn ? dn.desc + "  (cooldown " + Math.round((dn.cd ?? 420) / 60) + " sec)" : "geen down special", dn ? dn.c[0] : "#8a8aa0"],
+      ["DOWN SPECIAL", KEYS.dn, dn ? dn.n : "-", dn ? dn.desc + "  (cooldown " + ((dn.cd ?? 120) / 60).toFixed(1).replace(".", ",") + " sec)" : "geen down special", dn ? dn.c[0] : "#8a8aa0"],
       ["SUPER", KEYS.sup, d ? d.n : "-", d ? "“" + d.say + "”  " + superDesc(d) : "geen super", col],
     ];
     const rx0 = lx + lw + 6, rw = x + w - 8 - rx0, rh = Math.floor((h - 40 - 4 * 3) / 5);
@@ -21805,6 +21841,7 @@ Object.assign(MOVEDESC, {
   }
 
   function drawArcade(e) {
+    if (MODES.mode === "classic" && window.CLASSIC) return CLASSIC.drawSel(e, { panel, footer, keyRow });
     const col = SLOT_COL[0], p = MODES.pick[0];
     backdrop(); topBar("ARCADE LADDER", "versla 5 tegenstanders op rij", col, "A D = character  ·  W S = skin");
     panel(W / 2 - 100, 40 - Math.round((1 - e) * 30), 200, 122, 0, p, "SPELER 1", col, {});
@@ -21877,7 +21914,8 @@ Object.assign(MOVEDESC, {
       tile(W / 2 + (i % 3 - 1) * 124 - 59, 84 + (i / 3 | 0) * 34, 118, 30, MCOL[i], i === this.menuIdx, m, MSUB[i], String(i + 1), dy);
     });
     tile(9, 150 + Math.round((1 - e) * 30), 118, 17, "#2a6fdb", this.menuIdx === 6, "⚙ OPTIES", null, "O", 0);
-    tile(131, 150 + Math.round((1 - e) * 30), 244, 17, "#6a2bd9", this.menuIdx === 7, "★ " + SAGA.label(), null, "S", 0);
+    tile(131, 150 + Math.round((1 - e) * 30), 120, 17, "#6a2bd9", this.menuIdx === 7, "★ " + SAGA.label(), null, "S", 0);
+    tile(255, 150 + Math.round((1 - e) * 30), 120, 17, "#d9482b", this.menuIdx === 8, "⚔ " + (window.CLASSIC ? CLASSIC.label() : "CLASSIC"), null, "C", 0);
     // vrienden-lint
     const all = ROSTER.length, L = playable(), n = L.length, st = 20, off = (game.t * .35) % (n * st);
     F(0, 172, W, 27, "#070414", .85); F(0, 172, W, 1, "#ffffff", .08); F(0, 198, W, 1, "#ffffff", .05);
@@ -21944,10 +21982,13 @@ Object.assign(MOVEDESC, {
     let raw = "#000"; const t0 = txt, h0 = ctxo.header, hh = ctxo.hint, c0 = ctxo.card, ph = PROG.hint2;
     Object.defineProperty(P, "fillStyle", { configurable: true, get() { return this === ctx ? raw : fsD.get.call(this); }, set(v) { if (this === ctx) raw = v; fsD.set.call(this, v); } });
     P.fillRect = function (...a) { if (this === ctx) fsD.set.call(this, mapC(RMAP, raw)); return fr0.apply(this, a); };
-    P.fillText = function (...a) { if (this === ctx) fsD.set.call(this, mapC(TMAP, raw)); return ft0.apply(this, a); };
+    const sv = game.state === "survsel", ly = y => y === 182 ? 178 : y === 195 ? 189 : y;
+    P.fillText = function (...a) {
+      if (this === ctx) { if (sv && a[2] === 196) return; if (sv) a[2] = ly(a[2]); fsD.set.call(this, mapC(TMAP, raw)); }
+      return ft0.apply(this, a); };
     txt = (s, x, y, sz, c, al, sh, mw) => t0(s, x, y, sz, c, al, null, mw);
     ctxo.header = function (title, sub) { const ox = game.state === "challenges" ? 30 : 0; backdrop(); topBar(title, "", SLOT_COL[0], "", ox); if (sub) txt(sub, W - 8, 13, 5, "#8a80ad", "right", null, W - txtW(title, 13) - 60 - ox); };
-    const hint = function (s) { F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08); txt(s, W / 2, 211, 6, "#b9b0d8", "center", null, W - 12); };
+    const hint = function (s) { if (game.state === "survsel" && !/stoppen/.test(s)) s += " · Q = alle chars"; F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08); txt(s, W / 2, 211, 6, "#b9b0d8", "center", null, W - 12); };
     ctxo.hint = hint; PROG.hint2 = hint;
     ctxo.card = function (cx, y, p, label, col, flip) { panel(cx - 52, y - 2, 104, 122, 0, p, label, col, { flip }); };
     try { fn(); } finally {
@@ -21957,6 +21998,1002 @@ Object.assign(MOVEDESC, {
   const THEMED = ["challenges", "options", "survsel", "surv", "survup", "survend"];
   const r1 = MODES.render;
   MODES.render = function () { if (THEMED.includes(game.state)) { return themed(() => r1.call(this), this); } return r1.apply(this, arguments); };
+
+  // ---------- nieuw optiemenu (vervangt de balk boven het spel) ----------
+  // savecode: werkt ook als de browser het klembord of invoervenstertjes blokkeert (bv. in een ingesloten pagina)
+  const say = t => MODES.toast(t);
+  const fileOut = () => { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([saveCode()], { type: "text/plain" })); a.download = "widcombat-savecode.txt"; document.body.appendChild(a); a.click(); a.remove(); say("Savecode opgeslagen als bestand"); } catch (_) { say("Bestand opslaan lukt niet"); } };
+  const fileIn = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".txt,text/plain"; i.onchange = () => { const f = i.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => loadCode(String(rd.result)); rd.readAsText(f); }; i.click(); };
+  const copyCode = () => {
+    const c = saveCode();
+    const legacy = () => { try { const ta = document.createElement("textarea"); ta.value = c; ta.style.cssText = "position:fixed;left:-999px;top:0"; document.body.appendChild(ta); ta.select(); const ok = document.execCommand("copy"); ta.remove(); return ok; } catch (_) { return false; } };
+    const fail = () => { if (legacy()) return say("Savecode gekopieerd!"); try { prompt("Kopieer je savecode:", c); } catch (_) { fileOut(); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(c).then(() => say("Savecode gekopieerd!"), fail); else fail();
+  };
+  const pasteCode = () => {
+    const ask = () => { let c = null; try { c = prompt("Plak je savecode (of druk Ctrl+V in dit scherm):"); } catch (_) {} held.clear(); if (c) loadCode(c); else say("Druk Ctrl+V om je savecode te plakken"); };
+    if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(t => { if (t && t.trim()) loadCode(t); else ask(); }, ask); else ask();
+  };
+  const SYS = () => [
+    ["GELUID", MUTED ? "UIT" : "AAN", () => toggleMute()],
+    ["MUZIEK", MUSIC.on ? "AAN" : "UIT", () => { if (!AC) audioInit(); else MUSIC.toggle(); }],
+    ["VOLLEDIG SCHERM", document.fullscreenElement ? "AAN" : "UIT", () => { const b = document.getElementById("fs"); if (b) b.click(); }],
+    ["SCHERM SCHUDDEN", SAVE.noShake ? "UIT" : "AAN", () => { SAVE.noShake = !SAVE.noShake; persist(); }],
+    ["SUPER-METER", SAVE.superOff ? "UIT" : "AAN", () => SUPER.toggle()],
+    ["SPREEKBELLEN", SAVE.noBubbles ? "UIT" : "AAN", () => { SAVE.noBubbles = !SAVE.noBubbles; persist(); }],
+    ["SAVECODE KOPIEREN", "▶", () => copyCode()],
+    ["SAVECODE PLAKKEN / LADEN", "▶", () => pasteCode()],
+    ["SAVECODE OPSLAAN ALS BESTAND", "▶", () => fileOut()],
+    ["SAVECODE LADEN UIT BESTAND", "▶", () => fileIn()],
+    ["TOETSEN AANPASSEN", "▶", () => window.__openKeys()],
+  ];
+  addEventListener("paste", e => { if (game.state !== "sysopt" || e.target.tagName === "INPUT") return; const t = (e.clipboardData && e.clipboardData.getData("text")) || ""; if (t.trim()) loadCode(t); });
+  const su0 = MODES.update;
+  MODES.update = function () {
+    if (game.state !== "sysopt") return su0.apply(this, arguments);
+    const n = SYS().length, r = window.__sysRow || 0;
+    if (BACK()) { game.state = "menu"; sfx("select"); return; }
+    if (tap("KeyW", "ArrowUp")) { window.__sysRow = (r + n - 1) % n; sfx("select"); }
+    if (tap("KeyS", "ArrowDown")) { window.__sysRow = (r + 1) % n; sfx("select"); }
+    if (OK() || (r < 6 && tap("KeyA", "ArrowLeft", "KeyD", "ArrowRight"))) { SYS()[r][2](); if (r < 6) sfx("select"); }
+  };
+  const sr1 = MODES.render;
+  MODES.render = function () {
+    if (game.state !== "sysopt") return sr1.apply(this, arguments);
+    backdrop(); topBar("OPTIES", "", SLOT_COL[0], storageOK ? "voortgang wordt opgeslagen" : "browser slaat niet op: gebruik de savecode");
+    const rows = SYS(), r = window.__sysRow || 0, RW = 220, RH = 13, x = (W - RW) / 2, y0 = 26;
+    rows.forEach(([lab, val], i) => {
+      const y = y0 + i * RH + (i >= 6 ? 3 : 0) + (i >= 10 ? 3 : 0), sel = i === r, on = val === "AAN";
+      F(x, y, RW, RH - 2, sel ? "#2a1f4d" : "#15102b"); if (sel) { F(x, y, 3, RH - 2, SLOT_COL[0]); F(x, y, RW, 1, "#ffffff", .1); }
+      txt(lab, x + 10, y + 8, 7, sel ? "#ffffff" : "#b9b0d8", "left", null, 140);
+      txt(val, x + RW - 8, y + 8, 7, val === "▶" ? (sel ? "#ffd24d" : "#8a80ad") : on ? "#7cf0a0" : "#ff8a8a", "right", null);
+    });
+    F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08);
+    txt("W/S kiezen · ENTER of A/D = wijzigen · Ctrl+V = savecode plakken · ESC = terug", W / 2, 211, 6, "#b9b0d8", "center", null, W - 12);
+  };
+  window.SELUI = { ra, F, slant, ease, backdrop, topBar, txtW, keyRow, keycap };
+})();
+
+</script>
+<script>
+// PROFIEL: een volledig nieuw profielenscherm in de stijl van de nieuwe menu's.
+// Tabs: OVERZICHT (spelerskaart + stats) · FIGHTERS (rang per character, sorteren, favoriet) ·
+// UITDAGINGEN (skins per character) · ACHIEVEMENTS (filter + scrollen) · RECORDEN (ranglijsten).
+// Het oude scherm blijft intact: alleen de winkel (tab 3 van PROG) gebruikt het nog.
+(() => {
+  const { F, ra, slant, ease, backdrop, topBar, txtW, keyRow } = window.SELUI;
+  const TABS = ["OVERZICHT", "FIGHTERS", "UITDAGINGEN", "ACHIEVEMENTS", "RECORDEN", "STIJL"];
+  const ACC = ["#3aa655", "#2a6fdb", "#ff8a3d", "#e0b33a", "#b56bff", "#ff4dd2"];
+  const SORTS = ["STANDAARD", "XP", "WINSTEN", "GESPEELD", "NAAM"];
+  const FLT = ["ALLES", "BEHAALD", "OPEN", "LORE", "ALGEMEEN"];
+  const TITLES = ["Nieuweling", "Straatvechter", "Arcade-regelaar", "Podiumheld", "Ladderbaas", "Legende van het Weiland", "Wat in de Combat-meester"];
+  const P = { tab: 0, age: 0, sel: 0, top: 0, sort: 0, sel2: 0, top2: 0, flt: 0, sel3: 0, top3: 0, ss: 0, edit: false, buf: "", ord: null };
+  const hc = { l: 0, r: 0, u: 0, d: 0 };
+  const DIRS = { l: ["KeyA", "ArrowLeft"], r: ["KeyD", "ArrowRight"], u: ["KeyW", "ArrowUp"], d: ["KeyS", "ArrowDown"] };
+  const nav = () => { const o = {}; for (const k in DIRS) { const on = DIRS[k].some(c => held.has(c)); hc[k] = on ? hc[k] + 1 : 0; o[k] = tap(...DIRS[k]) || (hc[k] > 18 && hc[k] % 4 === 0); } return o; };
+
+  // ---------- gegevens ----------
+  const prog = id => (SAVE.prog || {})[id] || { xp: 0, games: 0, wins: 0, kos: 0, perfect: 0, streak: 0, best: 0 };
+  const ids = () => ROSTER.filter(id => CHARS[id]);
+  const totals = () => {
+    const t = { games: 0, wins: 0, kos: 0, perfect: 0, best: 0, xp: 0, played: 0 };
+    for (const id of ids()) { const p = prog(id); t.games += p.games || 0; t.wins += p.wins || 0; t.kos += p.kos || 0; t.perfect += p.perfect || 0; t.best = Math.max(t.best, p.best || 0); t.xp += p.xp || 0; if (p.games) t.played++; }
+    return t;
+  };
+  const survOf = id => Math.max((SAVE.survBest || {})[id] || 0, ((SAVE.survRuns || {})[id] || {}).kos || 0);
+  const achDone = () => ACH.filter(a => ACHV.has(a.k)).length;
+  const sagaDone = () => ((SAVE.saga || {}).done || []).length;
+  const cum = l => 50 * l * (l - 1);
+  const levelOf = () => {
+    const t = totals(), xp = t.xp + achDone() * 40 + (SAVE.runs || 0) * 60 + sagaDone() * 30;
+    let l = 1; while (cum(l + 1) <= xp) l++;
+    return { l, xp, f: (xp - cum(l)) / (cum(l + 1) - cum(l)), next: cum(l + 1), title: TITLES[Math.min(TITLES.length - 1, Math.floor((l - 1) / 3))] };
+  };
+  const favId = () => {
+    if (SAVE.fav && CHARS[SAVE.fav] && isUnlocked(SAVE.fav)) return SAVE.fav;
+    let best = null, bg = -1; for (const id of ids()) { if (!isUnlocked(id)) continue; const g = prog(id).games; if (g > bg) { bg = g; best = id; } }
+    return best || "nathan";
+  };
+  const skinOf = id => { const l = (SAVE.lastSkin || {})[id]; return l && skinsFor(id).includes(l) ? l : "classic"; };
+  const pname = () => SAVE.pname || "SPELER";
+  const chals = id => {
+    const c = CHARS[id], own = skinsFor(id), out = [];
+    if (c.altName) out.push({ ok: own.includes("alt"), t: c.altName, d: c.chText || "Speel de uitdaging", sk: "alt" });
+    out.push({ ok: own.includes("goud"), t: "Goud", d: "Voltooi de arcade ladder", sk: "goud" });
+    const u = typeof UNIQ !== "undefined" && UNIQ[id] ? UNIQ[id][0] : "Unique";
+    out.push({ ok: own.includes("uniek"), t: u, d: "Haal 50 KO's in survival", sk: "uniek", n: Math.min(50, survOf(id)), m: 50 });
+    const T = TRIO_OF[id];
+    if (T) { const n = T.members.filter(m => (SAVE.wins || {})[m]).length, nm = m => isUnlocked(m) ? CHARS[m].name[0] + CHARS[m].name.slice(1).toLowerCase() : "???";
+      out.push({ ok: own.includes("trio"), t: MEMBER_SKIN[id] ? MEMBER_SKIN[id].name : "Trio", d: "Win met " + T.members.map(nm).join(" / "), sk: "trio", n, m: T.members.length }); }
+    return out;
+  };
+  const chalCount = id => { const l = chals(id); return [l.filter(x => x.ok).length, l.length]; };
+  const order = () => {
+    const l = ids(), un = l.filter(isUnlocked), lo = l.filter(id => !isUnlocked(id));
+    const by = f => un.slice().sort((a, b) => f(b) - f(a) || ROSTER.indexOf(a) - ROSTER.indexOf(b));
+    const s = P.sort;
+    const u = s === 1 ? by(id => prog(id).xp) : s === 2 ? by(id => prog(id).wins) : s === 3 ? by(id => prog(id).games) : s === 4 ? un.slice().sort((a, b) => CHARS[a].name.localeCompare(CHARS[b].name)) : un;
+    return [...u, ...lo];
+  };
+
+  // ---------- tekenhulp ----------
+  const bar = (x, y, w, h, f, col) => { F(x, y, w, h, "#241b45"); const n = Math.round(w * Math.max(0, Math.min(1, f))); if (n) { F(x, y, n, h, col); F(x, y, n, 1, "#ffffff", .3); } };
+  const box = (x, y, w, h, col, a = .94) => { F(x, y, w, h, "#0e0922", a); F(x, y, w, 1, col); F(x, y + h - 1, w, 1, col, .35); F(x, y, 1, h, col, .3); F(x + w - 1, y, 1, h, col, .3); };
+  const rankChip = (x, y, id) => { const r = RANKS[PROG.rankIdx(prog(id).xp)], w = txtW(r.name, 6) + 12; slant(x, y, w, 9, r.col, 3); txt(r.name, x + 5, y + 7, 6, "#ffffff", "left", null); return w; };
+  const coins = () => { const s = String(SAVE.coins || 0), w = txtW(s, 8); txt(s, W - 8, 13, 8, "#ffe066", "right", null); PROG.coinIcon(W - 8 - w - 12, 5); };
+  const tile = (x, y, w, h, v, lab, col) => { F(x, y, w, h, "#15102b"); F(x, y, 2, h, col); F(x, y, w, 1, "#ffffff", .06); txt(String(v), x + 7, y + 15, 12, "#ffffff", "left", null, w - 10); txt(lab, x + 7, y + h - 5, 5, "#8a80ad", "left", null, w - 10); };
+  const clipHead = (id, x, y, s, skin) => drawHead(id, x, y, s, skin);
+  const sec = (x, y, w, label, col) => { slant(x, y, Math.min(w, txtW(label, 6) + 14), 9, col, 3); txt(label, x + 5, y + 7, 6, "#ffffff", "left", null); F(x + Math.min(w, txtW(label, 6) + 14) + 3, y + 4, w - Math.min(w, txtW(label, 6) + 14) - 3, 1, col, .35); };
+  const scrollbar = (x, y, h, top, vis, n) => { if (n <= vis) return; F(x, y, 2, h, "#241b45"); const bh = Math.max(8, Math.round(h * vis / n)); F(x, y + Math.round((h - bh) * top / (n - vis)), 2, bh, "#b9b0d8"); };
+  const keep = (sel, top, vis) => sel < top ? sel : sel >= top + vis ? sel - vis + 1 : top;
+
+  // ---------- tab 0: overzicht ----------
+  function drawOverview(col) {
+    const L = levelOf(), t = totals(), fav = favId(), c = CHARS[fav]; if (window.SHOPUI) { const cc = SHOPUI.cardCol(), tt = SHOPUI.titleText(); if (cc) col = cc; if (tt) L.title = tt; else if (window.CLASSIC && CLASSIC.title(fav)) L.title = CLASSIC.title(fav); }
+    // spelerskaart
+    const x = 8, y = 40, w = 128, h = 156;
+    box(x, y, w, h, col);
+    F(x + 2, y + 12, w - 4, 66, col, .1); for (let r = 0; r < 14; r++) F(x + w / 2 - 6 - r * 2, y + 62 + r, 12 + r * 4, 1, col, .035 + r * .004);
+    F(x + w / 2 - 34, y + 76, 68, 1, col, .7); F(x + w / 2 - 26, y + 77, 52, 1, col, .35);
+    drawCardChar({ id: fav, skin: skinOf(fav) }, x + w / 2, y - 2, false, 11);
+    slant(x, y, 56, 11, col, 5); txt("SPELERSKAART", x + 4, y + 8, 6, "#ffffff", "left", null);
+    txt("★ " + (c.short || c.name), x + w - 5, y + 8, 6, "#ffe066", "right", null, 64);
+    // naam (te bewerken met N)
+    const nm = P.edit ? P.buf + ((game.t >> 4) % 2 ? "_" : " ") : pname();
+    F(x + 6, y + 86, w - 12, 15, P.edit ? "#2a1f4d" : "#15102b"); F(x + 6, y + 86, 2, 15, P.edit ? "#ffe066" : col);
+    txt(nm, x + 12, y + 97, 10, "#ffffff", "left", null, w - 22);
+    txt(P.edit ? "ENTER ok · ESC stop" : "N = naam wijzigen", x + w / 2, y + 108, 5, P.edit ? "#ffe066" : "#8a80ad", "center", null);
+    // level
+    txt("LVL " + L.l, x + 8, y + 122, 11, "#ffe066", "left", null);
+    txt(L.title, x + w - 8, y + 121, 6, "#c8d0ff", "right", null, w - 56);
+    bar(x + 8, y + 127, w - 16, 5, L.f, col);
+    txt(L.xp + " / " + L.next + " pt", x + w / 2, y + 140, 5, "#8a80ad", "center", null);
+    txt("★ favoriet: F bij FIGHTERS", x + w / 2, y + 150, 5, "#6f6699", "center", null);
+    // stat-tegels
+    const gx = 144, gw = 77, gh = 30, gap = 4, un = ids().filter(isUnlocked).length;
+    const pct = t.games ? Math.round(t.wins / t.games * 100) + "%" : "-";
+    const T = [
+      [t.wins, "WINSTEN", "#e63946"], [pct, "WIN-PERCENTAGE", "#3aa655"], [t.kos, "KO'S", "#ff8a3d"],
+      [t.best, "BESTE REEKS", "#e0b33a"], [t.perfect, "PERFECTE WINSTEN", "#5fa8ff"], [SAVE.runs || 0, "LADDERS UIT", "#b56bff"],
+      [un + "/" + ids().length, "VRIENDEN", "#ff4dd2"], [achDone() + "/" + ACH.length, "ACHIEVEMENTS", "#e0b33a"], [sagaDone(), "SAGA-GEVECHTEN", "#4fc4bc"],
+    ];
+    T.forEach(([v, l, cc], i) => tile(gx + (i % 3) * (gw + gap), 40 + (i / 3 | 0) * (gh + gap), gw, gh, v, l, cc));
+    // rang-verdeling
+    const ry = 148; sec(gx, ry, 232, "RANG-VERDELING", col);
+    const cnt = RANKS.map(() => 0); for (const id of ids()) if (isUnlocked(id)) cnt[PROG.rankIdx(prog(id).xp)]++;
+    const tot = Math.max(1, cnt.reduce((a, b) => a + b, 0)); let bx = gx;
+    F(gx, ry + 13, 232, 8, "#241b45");
+    cnt.forEach((n, i) => { const bw = Math.round(232 * n / tot); if (!bw) return; F(bx, ry + 13, bw, 8, RANKS[i].col); F(bx, ry + 13, bw, 1, "#ffffff", .3); bx += bw; });
+    let lx = gx; RANKS.forEach((r, i) => { if (!cnt[i]) return; F(lx, ry + 25, 5, 5, r.col); const s = r.name + " " + cnt[i]; txt(s, lx + 8, ry + 30, 5, "#b9b0d8", "left", null); lx += 8 + txtW(s, 5) + 8; });
+    // meest gespeeld
+    const top = ids().filter(id => isUnlocked(id) && prog(id).games).sort((a, b) => prog(b).games - prog(a).games).slice(0, 3);
+    if (!top.length) txt("Speel de arcade ladder om rangen en records op te bouwen.", gx + 116, ry + 44, 6, "#8a80ad", "center", null, 230);
+    else { txt("MEEST GESPEELD", gx, ry + 41, 5, "#8a80ad", "left", null); top.forEach((id, i) => { const hx = gx + 62 + i * 56; drawHead(id, hx, ry + 33, 1, skinOf(id)); txt(prog(id).games + "×", hx + 18, ry + 44, 6, "#ffffff", "left", null); }); }
+  }
+
+  // ---------- tab 1: fighters ----------
+  const COLS = 9, CW = 23, CH = 24, ROWS = 6, GX = 8, GY = 40;
+  function drawFighters(col) {
+    const l = P.ord || (P.ord = order()), n = l.length, rowsN = Math.ceil(n / COLS);
+    P.top = keep(P.sel / COLS | 0, P.top, ROWS);
+    for (let r = 0; r < ROWS; r++) for (let k = 0; k < COLS; k++) {
+      const i = (P.top + r) * COLS + k; if (i >= n) continue;
+      const id = l[i], x = GX + k * CW, y = GY + r * CH, sel = i === P.sel, un = isUnlocked(id), p = prog(id), rk = RANKS[PROG.rankIdx(p.xp)];
+      F(x, y, CW - 2, CH - 2, sel ? "#2a1f4d" : "#15102b"); if (sel) { F(x, y, CW - 2, 1, col); F(x, y + CH - 3, CW - 2, 1, col); F(x, y, 1, CH - 2, col); F(x + CW - 3, y, 1, CH - 2, col); }
+      if (!un) { txt("?", x + (CW - 2) / 2, y + 14, 9, "#4a4270", "center", null); continue; }
+      if (!p.games) ctx.globalAlpha = .5; drawHead(id, x + 3, y + 1, 1, skinOf(id)); ctx.globalAlpha = 1;
+      F(x + 2, y + CH - 6, CW - 6, 2, "#241b45"); F(x + 2, y + CH - 6, Math.round((CW - 6) * PROG.frac(p.xp)), 2, rk.col);
+      if (SAVE.fav === id) txt("★", x + CW - 5, y + 7, 6, "#ffe066", "right", null);
+      else if (PROG.rankIdx(p.xp) > 0) F(x + CW - 7, y + 2, 4, 4, rk.col);
+    }
+    scrollbar(GX + COLS * CW + 1, GY, ROWS * CH - 2, P.top, ROWS, rowsN);
+    txt(SORTS[P.sort], GX, GY + ROWS * CH + 6, 5, "#8a80ad", "left", null); txt("sorteren: R", GX + 207, GY + ROWS * CH + 6, 5, "#6f6699", "right", null);
+    // detail
+    const id = l[P.sel], dx = 224, dw = 152, dy = 40, dh = 156;
+    box(dx, dy, dw, dh, col);
+    if (!isUnlocked(id)) {
+      txt("?", dx + dw / 2, dy + 56, 30, "#2a2250", "center", null); txt("???", dx + dw / 2, dy + 90, 12, "#6f6699", "center", null);
+      const c = CHARS[id]; const hint = c.shop ? "Te koop in de winkel" : c.story ? "Speel vrij in de story mode" : "Speel vrij in de arcade ladder";
+      txt(hint, dx + dw / 2, dy + 106, 6, "#9a90c0", "center", null, dw - 10);
+      const T = TRIO_OF[id]; if (T) txt("Hoort bij het " + T.label + "-trio", dx + dw / 2, dy + 118, 5, "#8a80ad", "center", null, dw - 10);
+      return;
+    }
+    const c = CHARS[id], p = prog(id), ri = PROG.rankIdx(p.xp), rk = RANKS[ri], nx = RANKS[ri + 1];
+    F(dx + 2, dy + 12, dw - 4, 66, rk.col, .1); F(dx + dw / 2 - 34, dy + 76, 68, 1, rk.col, .7);
+    drawCardChar({ id, skin: skinOf(id) }, dx + dw / 2, dy - 2, false, 5);
+    slant(dx, dy, 62, 11, rk.col, 5); txt(rk.name, dx + 5, dy + 8, 7, "#ffffff", "left", null);
+    if (SAVE.fav === id) txt("★ FAVORIET", dx + dw - 5, dy + 8, 6, "#ffe066", "right", null);
+    txt(c.name, dx + dw / 2, dy + 91, 11, "#ffffff", "center", null, dw - 8); F(dx + dw / 2 - 14, dy + 93, 28, 1, rk.col);
+    txt(c.title || "", dx + dw / 2, dy + 100, 5, "#9a90c0", "center", null, dw - 8);
+    bar(dx + 8, dy + 106, dw - 16, 4, PROG.frac(p.xp), rk.col);
+    txt(nx ? p.xp + " / " + nx.xp + " XP  →  " + nx.name : p.xp + " XP · max!", dx + dw / 2, dy + 118, 5, "#b9b0d8", "center", null, dw - 8);
+    const pc = p.games ? Math.round(p.wins / p.games * 100) + "%" : "-", [cd, ct] = chalCount(id);
+    const S = [["GEVECHTEN", p.games], ["WINSTEN", p.wins + " (" + pc + ")"], ["KO'S", p.kos], ["PERFECT", p.perfect], ["BESTE REEKS", p.best], ["SURVIVAL", survOf(id) || "-"]];
+    S.forEach(([a, b], i) => { const sx = dx + 8 + (i % 2) * 72, sy = dy + 128 + (i >> 1) * 9; txt(a, sx, sy, 5, "#8a80ad", "left", null); txt(String(b), sx + 68 - (i % 2 ? 4 : 0), sy, 5, "#ffffff", "right", null, 36); });
+    txt("SKINS " + cd + "/" + ct, dx + 8, dy + 153, 5, cd === ct ? "#7cf0a0" : "#b9b0d8", "left", null); txt("ENTER = uitdagingen", dx + dw - 6, dy + 153, 5, "#6f6699", "right", null);
+  }
+
+  // ---------- tab 2: uitdagingen ----------
+  function drawChallenges(col) {
+    const l = ids(), n = l.length, VIS = 12, RH = 12, lx = 8, lw = 148;
+    P.top2 = keep(P.sel2, P.top2, VIS);
+    let all = 0, got = 0; for (const id of l) if (isUnlocked(id)) { const [a, b] = chalCount(id); got += a; all += b; }
+    sec(lx, 38, lw, "SKINS " + got + "/" + all, col);
+    for (let k = 0; k < VIS; k++) {
+      const i = P.top2 + k; if (i >= n) break; const id = l[i], y = 50 + k * RH, sel = i === P.sel2, un = isUnlocked(id);
+      F(lx, y, lw - 4, RH - 1, sel ? "#2a1f4d" : "#15102b"); if (sel) { F(lx, y, 2, RH - 1, col); }
+      if (!un) { txt("???", lx + 7, y + 8, 6, "#4a4270", "left", null); continue; }
+      txt(CHARS[id].name, lx + 7, y + 8, 6, sel ? "#ffffff" : "#b9b0d8", "left", null, 88);
+      const [a, b] = chalCount(id); for (let q = 0; q < b; q++) F(lx + lw - 8 - (b - q) * 6, y + 3, 4, 5, q < a ? "#7cf0a0" : "#3a3158");
+    }
+    scrollbar(lx + lw - 2, 50, VIS * RH - 1, P.top2, VIS, n);
+    // detail
+    const id = l[P.sel2], dx = 164, dw = 212, dy = 38, dh = 158; box(dx, dy, dw, dh, col);
+    if (!isUnlocked(id)) {
+      const c = CHARS[id]; txt("???", dx + 12, dy + 22, 14, "#6f6699", "left", null);
+      txt(c.shop ? "Te koop in de winkel" : c.story ? "Speel vrij in de story mode" : "Speel vrij in de arcade ladder", dx + 12, dy + 38, 6, "#9a90c0", "left", null, dw - 20);
+      const T = TRIO_OF[id]; if (T) txt("Hoort bij het " + T.label + "-trio (" + T.theme + ")", dx + 12, dy + 50, 5, "#8a80ad", "left", null, dw - 20);
+      return;
+    }
+    const c = CHARS[id], ch = chals(id), [a, b] = chalCount(id);
+    F(dx + 6, dy + 6, 24, 24, "#15102b"); drawHead(id, dx + 10, dy + 9, 1, skinOf(id));
+    txt(c.name, dx + 36, dy + 17, 11, "#ffffff", "left", null, dw - 100); txt(a + "/" + b + " skins vrij", dx + 36, dy + 27, 6, a === b ? "#7cf0a0" : "#9a90c0", "left", null);
+    rankChip(dx + dw - 70, dy + 8, id);
+    bar(dx + 36, dy + 31, dw - 46, 2, a / b, col);
+    ch.forEach((q, i) => {
+      const y = dy + 39 + i * 27;
+      F(dx + 6, y, dw - 12, 24, q.ok ? "#14281a" : "#15102b"); F(dx + 6, y, 2, 24, q.ok ? "#7cf0a0" : "#3a3158");
+      F(dx + 12, y + 5, 11, 11, q.ok ? "#3aa655" : "#241b45"); if (q.ok) txt("✓", dx + 17.5, y + 14, 8, "#ffffff", "center", null);
+      txt(q.t, dx + 29, y + 10, 7, q.ok ? "#ffffff" : "#d6d0ee", "left", null, dw - 100);
+      txt(q.d, dx + 29, y + 19, 5, "#8a80ad", "left", null, dw - 44);
+      if (q.m) { const w2 = 52, x2 = dx + dw - 12 - w2; bar(x2, y + 7, w2, 4, q.ok ? 1 : q.n / q.m, q.ok ? "#7cf0a0" : col); txt(q.ok ? "KLAAR" : q.n + "/" + q.m, x2 + w2, y + 18, 5, q.ok ? "#7cf0a0" : "#b9b0d8", "right", null); }
+      else txt(q.ok ? "KLAAR" : "OPEN", dx + dw - 12, y + 11, 5, q.ok ? "#7cf0a0" : "#6f6699", "right", null);
+    });
+    txt("KO's tellen alleen als jij (geen CPU) ze maakt", dx + dw / 2, dy + dh - 4, 5, "#6f6699", "center", null, dw - 8);
+  }
+
+  // ---------- tab 3: achievements ----------
+  const achList = () => ACH.filter(a => { const ok = ACHV.has(a.k); return P.flt === 1 ? ok : P.flt === 2 ? !ok : P.flt === 3 ? !!a.me : P.flt === 4 ? !a.me : true; });
+  function drawAch(col) {
+    const l = achList(), n = l.length, VIS = 8, RH = 18, done = achDone();
+    let x = 8; FLT.forEach((f, i) => { const w = txtW(f, 6) + 12, on = i === P.flt; F(x, 38, w, 10, on ? col : "#15102b"); if (on) F(x, 38, w, 1, "#ffffff", .3); txt(f, x + w / 2, 46, 6, on ? "#ffffff" : "#8a80ad", "center", null); x += w + 3; });
+    const earned = ACH.filter(a => ACHV.has(a.k)).reduce((s, a) => s + a.c, 0), avail = ACH.reduce((s, a) => s + a.c, 0);
+    txt(done + "/" + ACH.length + " · " + earned + "/" + avail + " munten", W - 8, 46, 6, "#ffe066", "right", null);
+    bar(8, 51, W - 16, 2, done / ACH.length, col);
+    if (!n) { txt("Hier is niets te zien.", W / 2, 110, 8, "#6f6699", "center", null); return; }
+    P.sel3 = Math.min(P.sel3, n - 1); P.top3 = keep(P.sel3, P.top3, VIS);
+    for (let k = 0; k < VIS; k++) {
+      const i = P.top3 + k; if (i >= n) break; const a = l[i], ok = ACHV.has(a.k), lore = !!a.me, y = 56 + k * RH, sel = i === P.sel3;
+      F(8, y, W - 20, RH - 2, sel ? "#2a1f4d" : ok ? "#13261a" : "#15102b"); F(8, y, 2, RH - 2, ok ? (lore ? "#b56bff" : "#e0b33a") : "#3a3158");
+      if (sel) { F(8, y, W - 20, 1, col, .8); }
+      // icoon
+      if (lore) { F(14, y + 1, 16, 14, "#0e0922"); if (isUnlocked(a.me)) { if (!ok) ctx.globalAlpha = .5; drawHead(a.me, 14, y, 1, "classic"); ctx.globalAlpha = 1; } else txt("?", 22, y + 12, 9, "#4a4270", "center", null); }
+      else { const cx = 16, cy = y + 3, cc = ok ? "#e0b33a" : "#4a4270"; F(cx, cy, 12, 8, cc); F(cx + 4, cy + 8, 4, 3, cc); F(cx + 2, cy + 11, 8, 2, cc); if (ok) F(cx + 2, cy + 1, 2, 5, "#fff3b0"); }
+      txt(a.n, 36, y + 8, 7, ok ? "#ffffff" : "#d6d0ee", "left", null, 190);
+      txt(a.d, 36, y + 15, 5, "#8a80ad", "left", null, W - 100);
+      if (ok) txt("✓", W - 24, y + 11, 9, "#7cf0a0", "right", null);
+      else { txt(String(a.c), W - 24, y + 11, 8, "#ffe066", "right", null); PROG.coinIcon(W - 24 - txtW(String(a.c), 8) - 11, y + 3); }
+      if (lore) txt("LORE", W - 70, y + 11, 4, "#b56bff", "right", null);
+    }
+    scrollbar(W - 10, 56, VIS * RH - 2, P.top3, VIS, n);
+  }
+
+  // ---------- tab 4: records ----------
+  function board(x, y, w, title, col, rows, unit) {
+    box(x, y, w, 76, col); sec(x + 3, y + 3, w - 6, title, col);
+    if (!rows.length) { txt("nog niets", x + w / 2, y + 44, 6, "#6f6699", "center", null); return; }
+    const mx = Math.max(1, rows[0][1]);
+    rows.forEach(([id, v], i) => {
+      const yy = y + 15 + i * 12;
+      txt(String(i + 1), x + 8, yy + 8, 6, i === 0 ? "#ffe066" : "#8a80ad", "left", null);
+      ctx.save(); ctx.beginPath(); ctx.rect(x + 14, yy - 1, 16, 11); ctx.clip(); drawHead(id, x + 14, yy - 4, 1, skinOf(id)); ctx.restore();
+      txt(CHARS[id].short || CHARS[id].name, x + 34, yy + 8, 6, "#ffffff", "left", null, 52);
+      const bx = x + 88, bw = w - 88 - 36; bar(bx, yy + 3, bw, 4, v / mx, i === 0 ? "#ffe066" : col);
+      txt(v + (unit || ""), x + w - 6, yy + 8, 6, "#ffffff", "right", null);
+    });
+  }
+  function drawRecords(col) {
+    const l = ids().filter(isUnlocked), top = (f, min = 1) => l.map(id => [id, f(id)]).filter(r => r[1] >= min).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    board(8, 38, 186, "HOOGSTE XP", "#e0b33a", top(id => prog(id).xp), " xp");
+    board(198, 38, 178, "MEESTE WINSTEN", "#e63946", top(id => prog(id).wins));
+    board(8, 118, 186, "MEESTE KO'S", "#ff8a3d", top(id => prog(id).kos));
+    board(198, 118, 178, "SURVIVAL-RECORD", "#b56bff", top(survOf), " KO");
+  }
+
+  // ---------- tab 5: stijl (aan- en uitzetten wat je in de winkel hebt) ----------
+  function drawStyle(col) {
+    const S = window.SHOPUI, cats = Object.keys(S.CAT), cat = cats[P.ss];
+    const have = S.ITEMS.filter(i => S.owned(i.k)).length;
+    sec(8, 38, 176, "JOUW STIJL " + have + "/" + S.ITEMS.length, col);
+    cats.forEach((c, i) => {
+      const y = 50 + i * 24, sel = i === P.ss, cc = S.CAT[c][1], it = S.cosItem(c), n = S.ITEMS.filter(q => q.cat === c), got = n.filter(q => S.owned(q.k)).length;
+      F(8, y, 176, 22, sel ? "#2a1f4d" : "#15102b"); F(8, y, 3, 22, cc); if (sel) F(8, y, 176, 1, "#ffffff", .12);
+      txt(S.CAT[c][0], 16, y + 9, 5, cc, "left", null); txt(got + "/" + n.length, 180, y + 9, 5, "#8a80ad", "right", null);
+      txt(it ? it.n : "— geen —", 16, y + 18, 7, it ? "#ffffff" : "#6f6699", "left", null, 140);
+      if (it) F(172, y + 14, 6, 4, "#7cf0a0");
+    });
+    const opts = [null, ...S.ITEMS.filter(i => i.cat === cat && S.owned(i.k))], cur = S.cosItem(cat), px = 192, pw = 184, cc = S.CAT[cat][1];
+    box(px, 38, pw, 158, cc);
+    if (cur) S.art(cur, px + 5, 43, pw - 10, 82); else { F(px + 5, 43, pw - 10, 82, "#15102b"); txt("uit", px + pw / 2, 88, 12, "#3a3158", "center", null); }
+    slant(px + 5, 43, txtW(S.CAT[cat][0], 5) + 14, 8, cc, 3); txt(S.CAT[cat][0], px + 10, 49, 5, "#ffffff", "left", null);
+    txt(cur ? cur.n : "Niets aan", px + pw / 2, 140, 9, "#ffffff", "center", null, pw - 10); F(px + pw / 2 - 14, 142, 28, 1, cc);
+    txt(cur ? cur.d : "Kies met A/D wat je wilt dragen.", px + pw / 2, 151, 5, "#9a90c0", "center", null, pw - 12);
+    const idx = Math.max(0, opts.findIndex(o => o ? S.eq(o) : !cur));
+    for (let i = 0; i < opts.length && i < 14; i++) F(px + pw / 2 - opts.length * 4 + i * 8, 164, 5, 5, i === idx ? cc : "#3a3158");
+    txt(opts.length > 1 ? "A / D = wisselen" : "Nog niets in bezit — koop het in de winkel", px + pw / 2, 183, 5, opts.length > 1 ? "#b9b0d8" : "#ffe066", "center", null, pw - 8);
+  }
+
+  // ---------- update ----------
+  const openProfile = () => { P.tab = 0; P.age = 0; P.edit = false; P.ord = null; P.sel = Math.max(0, order().indexOf(favId())); P.top = 0; };
+  addEventListener("keydown", e => {
+    if (!P.edit || game.state !== "profiel") return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (e.key === "Enter") { SAVE.pname = P.buf.trim() || "SPELER"; persist(); P.edit = false; sfx("go"); }
+    else if (e.key === "Escape") { P.edit = false; sfx("select"); }
+    else if (e.key === "Backspace") P.buf = P.buf.slice(0, -1);
+    else if (e.key.length === 1 && /[A-Za-z0-9 ._\-!?]/.test(e.key) && P.buf.length < 12) P.buf += e.key.toUpperCase();
+  }, true);
+
+  const u0 = MODES.update;
+  MODES.update = function () {
+    if (game.state === "challenges" && PROG.tab !== 3) { game.state = "profiel"; openProfile(); }
+    if (game.state !== "profiel") return u0.apply(this, arguments);
+    P.age++;
+    if (P.edit) return;
+    const d = nav(), setTab = t => { P.tab = (t + TABS.length) % TABS.length; P.age = 0; sfx("select"); };
+    if (tap("Escape", "Backspace")) { game.state = "menu"; sfx("select"); return; }
+    if (tap("KeyQ", "PageUp")) return setTab(P.tab - 1);
+    if (tap("KeyE", "PageDown")) return setTab(P.tab + 1);
+    const l = ids();
+    if (P.tab === 0) {
+      if (tap("KeyN")) { P.edit = true; P.buf = SAVE.pname || ""; sfx("select"); }
+      else if (d.l) setTab(P.tab - 1); else if (d.r) setTab(P.tab + 1);
+    } else if (P.tab === 1) {
+      const o = P.ord || (P.ord = order()), n = o.length;
+      if (d.l && P.sel % COLS > 0) { P.sel--; sfx("select"); } else if (d.r && P.sel % COLS < COLS - 1 && P.sel + 1 < n) { P.sel++; sfx("select"); }
+      if (d.u && P.sel >= COLS) { P.sel -= COLS; sfx("select"); } else if (d.d && P.sel + COLS < n) { P.sel += COLS; sfx("select"); } else if (d.d && (P.sel / COLS | 0) < ((n - 1) / COLS | 0)) { P.sel = n - 1; sfx("select"); }
+      if (tap("KeyR")) { const cur = o[P.sel]; P.sort = (P.sort + 1) % SORTS.length; P.ord = order(); P.sel = Math.max(0, P.ord.indexOf(cur)); P.top = 0; sfx("select"); }
+      if (tap("KeyF")) { const id = o[P.sel]; if (isUnlocked(id)) { SAVE.fav = SAVE.fav === id ? null : id; persist(); sfx("go"); } }
+      if (OK()) { P.sel2 = l.indexOf(o[P.sel]); P.tab = 2; P.age = 0; sfx("select"); }
+    } else if (P.tab === 2) {
+      const n = l.length;
+      if (d.u) { P.sel2 = (P.sel2 + n - 1) % n; sfx("select"); } else if (d.d) { P.sel2 = (P.sel2 + 1) % n; sfx("select"); }
+      if (d.l) { P.sel2 = Math.max(0, P.sel2 - 12); sfx("select"); } else if (d.r) { P.sel2 = Math.min(n - 1, P.sel2 + 12); sfx("select"); }
+    } else if (P.tab === 3) {
+      const n = achList().length;
+      if (d.l) { P.flt = (P.flt + 4) % 5; P.sel3 = 0; P.top3 = 0; sfx("select"); } else if (d.r) { P.flt = (P.flt + 1) % 5; P.sel3 = 0; P.top3 = 0; sfx("select"); }
+      if (n && d.u) { P.sel3 = (P.sel3 + n - 1) % n; sfx("select"); } else if (n && d.d) { P.sel3 = (P.sel3 + 1) % n; sfx("select"); }
+    } else if (P.tab === 5) {
+      const cats = Object.keys(SHOPUI.CAT), cat = cats[P.ss], opts = [null, ...SHOPUI.ITEMS.filter(i => i.cat === cat && SHOPUI.owned(i.k))], cur = Math.max(0, opts.findIndex(o => o ? SHOPUI.eq(o) : !SHOPUI.cosItem(cat)));
+      if (d.u) { P.ss = (P.ss + cats.length - 1) % cats.length; sfx("select"); } else if (d.d) { P.ss = (P.ss + 1) % cats.length; sfx("select"); }
+      const go = k => { SHOPUI.setEq(opts[(cur + k + opts.length) % opts.length], cat); sfx("select"); };
+      if (d.r || OK()) go(1); else if (d.l) go(-1);
+      if (tap("KeyX")) { for (const c of cats) SHOPUI.setEq(null, c); sfx("go"); }
+    } else if (d.l) setTab(P.tab - 1); else if (d.r) setTab(P.tab + 1);
+  };
+
+  // ---------- render ----------
+  const r0 = MODES.render;
+  MODES.render = function () {
+    if (game.state !== "profiel") return r0.apply(this, arguments);
+    const col = ACC[P.tab];
+    backdrop(); topBar("PROFIEL", TABS[P.tab], col, "", 0); coins();
+    // tabs
+    let x = 7; const tw = 60;
+    TABS.forEach((t, i) => { const on = i === P.tab; if (on) slant(x, 23, tw, 11, col, 5); else F(x, 23, tw - 2, 11, "#15102b"); txt(t, x + (tw - 2) / 2, 31, 6, on ? "#ffffff" : "#8a80ad", "center", null, tw - 6); x += tw + 2; });
+    txt("Q", 4, 31, 6, "#ffe066", "left", null); txt("E", W - 4, 31, 6, "#ffe066", "right", null);
+    const e = ease(Math.min(1, P.age / 10));
+    ctx.save(); ctx.translate(Math.round((1 - e) * 16), 0);
+    if (P.tab === 0) drawOverview(col); else if (P.tab === 1) drawFighters(col); else if (P.tab === 2) drawChallenges(col); else if (P.tab === 3) drawAch(col); else if (P.tab === 4) drawRecords(col); else drawStyle(col);
+    ctx.restore();
+    F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08);
+    const K = [["Q E", "tab"]];
+    if (P.tab === 0) K.push(["N", "naam"]); else if (P.tab === 1) K.push(["WASD", "kies"], ["R", "sorteer"], ["F", "favoriet"], ["ENTER", "uitdagingen"]); else if (P.tab === 2) K.push(["W S", "character"], ["A D", "sprong"]); else if (P.tab === 3) K.push(["W S", "scroll"], ["A D", "filter"]); else if (P.tab === 5) K.push(["W S", "soort"], ["A D", "kies"], ["X", "alles uit"]);
+    K.push(["ESC", "terug"]); keyRow(K, 203);
+  };
+  Object.assign(window.SELUI, { bar, box, sec, scrollbar, keep, coins, nav });
+})();
+
+</script>
+<script>
+// WINKEL: nieuw scherm + veel meer om te kopen.
+// UITGELICHT (deal van de dag, Alexander, mysterie-kistje) · EFFECTEN (entrance/kill/death per character, zoals eerst)
+// · BOOSTS (verbruiksartikelen) · STIJL (schermfilters, vonken, weer, HUD-kaders, titels, profielkaarten).
+(() => {
+  const { F, slant, ease, backdrop, topBar, txtW, keyRow, bar, box, sec, scrollbar, keep, coins, nav } = window.SELUI;
+  const TABS = ["UITGELICHT", "EFFECTEN", "BOOSTS", "STIJL"], ACC = ["#ffd24d", "#ff8a3d", "#3aa655", "#ff4dd2"];
+  const CAT = { filter: ["FILTER", "#5fa8ff"], sparks: ["VONKEN", "#ff8a3d"], weather: ["WEER", "#4fc4bc"], hud: ["HUD-KADER", "#e0b33a"], title: ["TITEL", "#b56bff"], card: ["PROFIELKAART", "#ff4dd2"] };
+  const IT = (cat, id, n, d, p, x = {}) => ({ k: cat[0] + ":" + id, cat, id, n, d, p, ...x });
+  const ITEMS = [
+    IT("filter", "noir", "NOIR", "Het hele spel in zwart-wit.", 90, { css: "grayscale(1) contrast(1.15)" }),
+    IT("filter", "sepia", "OUDE FILM", "Warme sepia, als een oude film.", 90, { css: "sepia(.9) contrast(1.05)" }),
+    IT("filter", "neon", "NEON", "Knallende kleuren en extra contrast.", 120, { css: "saturate(1.7) contrast(1.18) brightness(1.04)" }),
+    IT("filter", "retro", "RETRO-GROEN", "Een groen terminal-scherm.", 150, { css: "grayscale(1) sepia(1) hue-rotate(58deg) saturate(3.2) contrast(1.1)" }),
+    IT("sparks", "goud", "GOUDEN VONKEN", "Elke treffer spat goud.", 70, { cols: ["#ffd24d", "#fff3b0"] }),
+    IT("sparks", "vuur", "VUURVONKEN", "Treffers vliegen in vuur en vlam.", 70, { cols: ["#ff8a3d", "#ffe066", "#ff5a2a"] }),
+    IT("sparks", "ijs", "IJSVONKEN", "Koude, glinsterende treffers.", 70, { cols: ["#bfefff", "#ffffff", "#6ad1ff"] }),
+    IT("sparks", "regenboog", "REGENBOOG", "Elke treffer een andere kleur.", 120, { cols: null }),
+    IT("weather", "regen", "REGEN", "Het regent tijdens elk gevecht.", 100),
+    IT("weather", "sneeuw", "SNEEUW", "Zachte sneeuwvlokken over het podium.", 100),
+    IT("weather", "confetti", "CONFETTI", "Elke vechtpartij is een feestje.", 130),
+    IT("weather", "vuurvlieg", "VUURVLIEGJES", "Gloeiende vuurvliegjes in het donker.", 130),
+    IT("hud", "goud", "GOUDEN KADER", "Een gouden rand om jouw schade-vakje.", 90),
+    IT("hud", "neon", "NEON-KADER", "Een kleurende rand die steeds wisselt.", 120),
+    IT("hud", "vlam", "VLAMMEN-KADER", "Vlammen boven jouw schade-vakje.", 150),
+    IT("hud", "kroon", "KROON", "Een gouden kroon op jouw vakje.", 200),
+    IT("title", "peer", "Koning van de Peer", "Een titel voor op je spelerskaart.", 80, { txt: "Koning van de Peer" }),
+    IT("title", "verlies", "Professioneel Verliezer", "Eerlijk is eerlijk.", 50, { txt: "Professioneel Verliezer" }),
+    IT("title", "stoep", "Stoep-filosoof", "Staat vaak te denken. Op de stoep.", 70, { txt: "Stoep-filosoof" }),
+    IT("title", "taunt", "Meester-Taunter", "Voor wie niet kan stoppen met dansen.", 90, { txt: "Meester-Taunter" }),
+    IT("title", "onverslaan", "De Onverslaanbare", "Zolang je niet verliest...", 200, { txt: "De Onverslaanbare" }),
+    IT("title", "kampioen", "Wat in de Combat-kampioen", "De allerhoogste titel.", 300, { txt: "Wat in de Combat-kampioen" }),
+    IT("card", "goud", "GOUDEN KAART", "Je spelerskaart in goud.", 80, { col: "#e0b33a" }),
+    IT("card", "neon", "NEON-KAART", "Je spelerskaart in neonblauw.", 100, { col: "#00e5ff" }),
+    IT("card", "roze", "ROZE KAART", "Je spelerskaart in roze.", 100, { col: "#ff4dd2" }),
+    IT("card", "bloed", "BLOED-KAART", "Je spelerskaart in diep rood.", 100, { col: "#e63946" }),
+  ];
+  const BOOSTS = [
+    { k: "xp", n: "XP-BOOSTER", d: "Dubbele XP in je volgende ladder-gevechten.", p: 60, c: 3, col: "#b56bff", u: "gevechten" },
+    { k: "coin", n: "MUNT-MAGNEET", d: "+3 extra munten voor elk gewonnen gevecht.", p: 50, c: 5, col: "#ffd24d", u: "winsten" },
+    { k: "meter", n: "STARTMETER", d: "Begin elk gevecht met een halfvolle super-meter.", p: 40, c: 4, col: "#ff4dd2", u: "gevechten" },
+    { k: "life", n: "EXTRA LEVEN", d: "Eén leven extra in je arcade ladder-gevechten.", p: 70, c: 2, col: "#e63946", u: "gevechten" },
+  ];
+  const BOX_PRICE = 60;
+  const P = { tab: 0, age: 0, pt: 0, c0: 0, ci: 0, er: 1, bi: 0, si: 0, top1: 0, top3: 0, msg: "", msgT: 0, box: null };
+
+  // ---------- staat ----------
+  const owned = k => !!(SAVE.shop || {})[k];
+  const eq = it => (SAVE.cosm || {})[it.cat] === it.id;
+  const cosItem = cat => { const id = (SAVE.cosm || {})[cat]; return id ? ITEMS.find(i => i.cat === cat && i.id === id && owned(i.k)) : null; };
+  const boostN = k => ((SAVE.boost || {})[k]) || 0;
+  const day = () => { const d = new Date(); return d.getFullYear() * 372 + d.getMonth() * 31 + d.getDate(); };
+  const deal = () => ITEMS[(Math.imul(day(), 2654435761) >>> 0) % ITEMS.length];
+  const priceOf = it => it.k === deal().k ? Math.round(it.p * .7 / 5) * 5 : it.p;
+  const say = s => { P.msg = s; P.msgT = 160; };
+  const money = () => SAVE.coins || 0;
+  const pay = n => { SAVE.coins = money() - n; };
+  const hex = (h, a) => { const n = parseInt(h.slice(1), 16); return "rgba(" + (n >> 16) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")"; };
+
+  // ---------- cosmetica toepassen ----------
+  const applyFilter = () => { const cv = document.getElementById("c"), f = cosItem("filter"); if (cv) cv.style.filter = f ? f.css : ""; };
+  const sparkCol = (it, c) => it.cols ? it.cols[(Math.random() * it.cols.length) | 0] : "hsl(" + ((game.t * 9 + Math.random() * 120) % 360 | 0) + ",95%,62%)";
+  const sp0 = game.sparks;
+  game.sparks = function (x, y, n, col) { const it = cosItem("sparks"); return sp0.call(this, x, y, n, it ? sparkCol(it, col) : col); };
+  function hudFrame(kind, x, y) {
+    const t = game.t;
+    if (kind === "goud") { F(x - 4, y - 4, 88, 1, "#ffd24d"); F(x - 4, y + 27, 88, 1, "#ffd24d"); F(x - 4, y - 4, 1, 32, "#ffd24d"); F(x + 83, y - 4, 1, 32, "#ffd24d"); F(x - 5, y - 5, 3, 3, "#fff3b0"); F(x + 82, y - 5, 3, 3, "#fff3b0"); F(x - 5, y + 26, 3, 3, "#fff3b0"); F(x + 82, y + 26, 3, 3, "#fff3b0"); }
+    else if (kind === "neon") { const c = "hsl(" + ((t * 3) % 360 | 0) + ",95%,60%)"; F(x - 4, y - 4, 88, 1, c); F(x - 4, y + 27, 88, 1, c); F(x - 4, y - 4, 1, 32, c); F(x + 83, y - 4, 1, 32, c); F(x - 6, y - 6, 92, 36, c, .12); }
+    else if (kind === "vlam") { for (let i = 0; i < 20; i++) { const h = 2 + Math.floor(hrand(i * 7 + (t >> 2)) * 7), c = h > 6 ? "#ffe066" : h > 4 ? "#ff8a3d" : "#e63946"; F(x + i * 4, y - 2 - h, 3, h, c); } }
+    else if (kind === "kroon") { F(x - 4, y - 4, 88, 1, "#ffd24d"); F(x - 4, y + 27, 88, 1, "#ffd24d"); const cx = x + 30, cy = y - 10; F(cx, cy + 4, 20, 6, "#ffd24d"); F(cx, cy, 3, 5, "#ffd24d"); F(cx + 8.5, cy - 2, 3, 7, "#ffd24d"); F(cx + 17, cy, 3, 5, "#ffd24d"); F(cx + 9, cy - 3, 2, 2, "#e63946"); F(cx + 2, cy + 6, 2, 2, "#5fa8ff"); F(cx + 16, cy + 6, 2, 2, "#5fa8ff"); F(cx, cy + 9, 20, 1, "#b8860b"); }
+  }
+  const dh0 = drawHud;
+  drawHud = function () {
+    dh0.apply(this, arguments);
+    const it = cosItem("hud"); if (!it) return;
+    const n = game.fighters.length;
+    game.fighters.forEach((f, i) => { if (f.cpu) return; hudFrame(it.id, n > 2 ? Math.round(W / 2 - n * 46 + i * 92 + 4) : i ? 214 : 90, 186); });
+  };
+  function weather(kind, rx, ry, rw, rh, t) {
+    const N = kind === "confetti" ? 36 : kind === "vuurvlieg" ? 16 : 46, hr = hrand;
+    for (let i = 0; i < N; i++) {
+      const a = hr(i + 1), b = hr(i + 91), c = hr(i + 17);
+      if (kind === "regen") { const x = (a * rw + t * .8) % rw, y = (b * rh + t * (4.2 + c * 2)) % rh; ctx.globalAlpha = .55; F(rx + x, ry + y, 1, 5, "#9fd8ff"); }
+      else if (kind === "sneeuw") { const x = (a * rw + Math.sin(t * .03 + i) * 8 + rw) % rw, y = (b * rh + t * (.5 + c * .6)) % rh; ctx.globalAlpha = .85; F(rx + x, ry + y, c > .6 ? 2 : 1, c > .6 ? 2 : 1, "#ffffff"); }
+      else if (kind === "confetti") { const x = (a * rw + Math.sin(t * .04 + i * 2) * 10 + rw) % rw, y = (b * rh + t * (.9 + c)) % rh; ctx.globalAlpha = .9; F(rx + x, ry + y, 3, (t + i * 5) % 14 < 7 ? 2 : 1, "hsl(" + (i * 37 % 360) + ",90%,60%)"); }
+      else { const x = (a * rw + Math.sin(t * .02 + i * 3) * 18 + rw) % rw, y = (b * rh + Math.cos(t * .017 + i) * 12 + rh) % rh, g = .35 + .65 * Math.abs(Math.sin(t * .04 + i)); ctx.globalAlpha = g * .25; F(rx + x - 2, ry + y - 2, 5, 5, "#ffe066"); ctx.globalAlpha = g; F(rx + x, ry + y, 2, 2, "#fff6a8"); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  const rn0 = render;
+  render = function () {
+    rn0.apply(this, arguments);
+    const w = cosItem("weather"); if (!w || (game.state !== "play" && game.state !== "over")) return;
+    if (window.PAUSE && (PAUSE.P.on || PAUSE.ML.open)) return;
+    ctx.save(); ctx.setTransform(2, 0, 0, 2, 0, 0); weather(w.id, 0, 0, W, H, game.t); ctx.restore();
+  };
+  const setEq = (it, cat) => { SAVE.cosm = SAVE.cosm || {}; if (it) SAVE.cosm[it.cat] = it.id; else delete SAVE.cosm[cat]; persist(); applyFilter(); };
+  window.SHOPUI = { ITEMS, CAT, owned, eq, setEq, cosItem, art: (...a) => art(...a), cardCol: () => { const c = cosItem("card"); return c ? c.col : null; }, titleText: () => { const t = cosItem("title"); return t ? t.txt : null; } };
+  applyFilter();
+
+  // ---------- boosts in het spel ----------
+  const me0 = PROG.matchEnd;
+  PROG.matchEnd = function () {
+    const on = boostN("xp") > 0 && MODES.mode === "ladder", before = {};
+    if (on) for (const f of game.fighters) if (!f.cpu) { const id = f.baseId || f.id; before[id] = PROG.of(id).xp; }
+    me0.apply(this, arguments); if (!on) return;
+    let used = false;
+    for (const e of (game.xpInfo || [])) {
+      const g = e.p.xp - (before[e.id] ?? e.p.xp); if (g <= 0) continue;
+      const old = PROG.rankIdx(e.p.xp); e.p.xp += g; e.xp += g; const nw = PROG.rankIdx(e.p.xp);
+      if (nw > old) { e.up = RANKS[nw]; PROG.pay(e.id, true); } used = true;
+    }
+    if (used) { SAVE.boost.xp--; persist(); MODES.toast("XP-BOOSTER: dubbele XP!"); }
+  };
+  const gu0 = game.update;
+  game.update = function () {
+    const was = this.state, r = gu0.apply(this, arguments);
+    if (was === "play" && this.state === "over") { const w = this.winner; if (w && !w.cpu && boostN("coin") > 0) { SAVE.coins = money() + 3; SAVE.boost.coin--; persist(); MODES.toast("MUNT-MAGNEET: +3 munten"); } }
+    return r;
+  };
+  const gs0 = game.start;
+  game.start = function () {
+    const r = gs0.apply(this, arguments), hum = this.fighters.filter(f => !f.cpu);
+    if (boostN("meter") > 0 && !SAVE.superOff && hum.length) { hum.forEach(f => { f._sm = Math.max(f._sm || 0, 50); }); SAVE.boost.meter--; persist(); }
+    if (boostN("life") > 0 && MODES.mode === "ladder" && hum.length) { hum.forEach(f => { f.stocks++; f.maxStocks++; }); SAVE.boost.life--; persist(); MODES.toast("EXTRA LEVEN actief!"); }
+    return r;
+  };
+
+  // ---------- kopen ----------
+  const buyItem = it => {
+    if (owned(it.k)) { SAVE.cosm = SAVE.cosm || {}; if (eq(it)) { delete SAVE.cosm[it.cat]; say(it.n + " staat uit"); } else { SAVE.cosm[it.cat] = it.id; say(it.n + " staat aan"); } persist(); applyFilter(); sfx("select"); return; }
+    const pr = priceOf(it); if (money() < pr) { say("Te weinig munten (nog " + (pr - money()) + " nodig)."); sfx("hit"); return; }
+    pay(pr); SAVE.shop = SAVE.shop || {}; SAVE.shop[it.k] = 1; SAVE.cosm = SAVE.cosm || {}; SAVE.cosm[it.cat] = it.id; persist(); applyFilter(); sfx("go");
+    say(it.n + " gekocht en aangezet!");
+  };
+  const buyBoost = b => {
+    if (money() < b.p) { say("Te weinig munten (nog " + (b.p - money()) + " nodig)."); sfx("hit"); return; }
+    pay(b.p); SAVE.boost = SAVE.boost || {}; SAVE.boost[b.k] = boostN(b.k) + b.c; persist(); sfx("go"); say(b.n + ": +" + b.c + " " + b.u + " (voorraad " + boostN(b.k) + ")");
+  };
+  const buyAlexander = () => {
+    if (isUnlocked("alexander")) { say("Alexander werkt al voor jou."); return; }
+    if (money() < PRICE.alexander) { say("Te weinig munten. Alexander praat niet met armoedzaaiers."); sfx("hit"); return; }
+    pay(PRICE.alexander); SAVE.unlocked.push("alexander"); persist(); sfx("go"); MODES.toast("ALEXANDER gekocht! Hij is nu speelbaar.");
+  };
+  const openBox = () => {
+    if (money() < BOX_PRICE) { say("Te weinig munten (nog " + (BOX_PRICE - money()) + " nodig)."); sfx("hit"); return; }
+    pay(BOX_PRICE); const lock = ITEMS.filter(i => !owned(i.k)), r = Math.random(); let res;
+    if (r < .45 || (r < .8 && !lock.length)) { const c = 35 + Math.floor(Math.random() * 86); SAVE.coins = money() + c; res = { t: c + " munten", sub: "Cash!", col: "#ffd24d" }; }
+    else if (r < .8) { const it = lock[Math.floor(Math.random() * lock.length)]; SAVE.shop = SAVE.shop || {}; SAVE.shop[it.k] = 1; res = { t: it.n, sub: CAT[it.cat][0] + " · gratis uit het kistje", col: CAT[it.cat][1], item: it }; }
+    else { const b = BOOSTS[Math.floor(Math.random() * BOOSTS.length)]; SAVE.boost = SAVE.boost || {}; SAVE.boost[b.k] = boostN(b.k) + b.c; res = { t: b.n + " ×" + b.c, sub: "boost voor " + b.c + " " + b.u, col: b.col }; }
+    persist(); sfx("go"); P.box = { t: 0, res };
+  };
+  const curChar = () => { const l = playable(); P.ci = Math.max(0, Math.min(l.length - 1, P.ci)); return l[P.ci]; };
+  const effectKey = () => ["", "ent:", "ko:", "dth:"][P.er] + curChar();
+  const effectAct = () => {
+    const id = curChar(), k = effectKey(), nm = ["", "ENTRANCE", "KILL-EFFECT", "DEATH-EFFECT"][P.er], pr = [0, PRICE.ent, PRICE.ko, PRICE.dth][P.er], has = [0, ENT, KO_FX, DEATH][P.er][id];
+    if (!has) { say("Deze heeft hier nog geen effect."); sfx("hit"); return; }
+    if (k.startsWith("ko:") && PROG.rankIdx(PROG.of(id).xp) >= 4 && !SHOP.owns(k)) { SAVE.shop = SAVE.shop || {}; SAVE.shop[k] = 1; }
+    if (SHOP.owns(k)) { SAVE.shopOff = SAVE.shopOff || {}; SAVE.shopOff[k] = !SAVE.shopOff[k]; persist(); sfx("select"); say(nm + (SAVE.shopOff[k] ? " staat uit" : " staat aan")); return; }
+    if (money() < pr) { say("Te weinig munten (nog " + (pr - money()) + " nodig)."); sfx("hit"); return; }
+    pay(pr); SAVE.shop = SAVE.shop || {}; SAVE.shop[k] = 1; persist(); sfx("go"); say(nm + " voor " + CHARS[id].name + " gekocht!");
+  };
+
+  // ---------- tekenen: plaatjes ----------
+  function scene(x, y, w, h) { // klein kleurrijk tafereel om filters te tonen
+    F(x, y, w, h * .5, "#7ec8ff"); F(x, y + h * .5, w, h * .2, "#a8dcff"); F(x, y + h * .7, w, h * .3, "#6cc24a");
+    F(x + w * .7, y + h * .12, 12, 12, "#ffe066"); F(x + w * .15, y + h * .45, w * .5, h * .3, "#5aa83a"); F(x + w * .3, y + h * .55, 8, h * .3, "#8a5a2b"); F(x + w * .26, y + h * .35, 16, 12, "#3f8f2a");
+    F(x + w * .55, y + h * .6, 14, 10, "#e63946"); F(x + w * .55 + 4, y + h * .6 - 5, 6, 5, "#ffffff");
+  }
+  function art(it, x, y, w, h) {
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    const cx = x + w / 2, cy = y + h / 2, t = game.t;
+    if (it.cat === "filter") { ctx.filter = it.css; scene(x, y, w, h); ctx.filter = "none"; }
+    else if (it.cat === "sparks") { F(x, y, w, h, "#15102b"); const ph = (t % 50) / 50, nn = 14;
+      for (let i = 0; i < nn; i++) { const a = i / nn * 6.28 + (t >> 6), r = ph * Math.min(w, h) * .42, c = it.cols ? it.cols[i % it.cols.length] : "hsl(" + ((i * 26 + t * 3) % 360) + ",95%,62%)"; ctx.globalAlpha = 1 - ph; F(cx + Math.cos(a) * r - 1, cy + Math.sin(a) * r - 1, 3, 3, c); } ctx.globalAlpha = 1; F(cx - 3, cy - 3, 6, 6, "#ffffff", Math.max(0, .8 - ph * 2)); }
+    else if (it.cat === "weather") { F(x, y, w, h, it.id === "vuurvlieg" ? "#0b0a1c" : it.id === "sneeuw" ? "#34406a" : "#2a2f48"); F(x, y + h - 14, w, 14, it.id === "sneeuw" ? "#dfe8f5" : "#3a4060"); weather(it.id, x, y, w, h, t); }
+    else if (it.cat === "hud") { F(x, y, w, h, "#2a2f48"); const px = Math.round(cx - 40), py = Math.round(cy - 8); F(px - 2, py - 2, 84, 28, "#1b1b2a"); F(px, py, 80, 24, "#fff8ea"); F(px, py, 4, 24, "#e63946"); drawHead("nathan", px + 8, py + 2, 1, "classic"); txt("12%", px + 58, py + 17, 15, "#ffd0b0", "center"); hudFrame(it.id, px, py); }
+    else if (it.cat === "title") { F(x, y, w, h, "#15102b"); const s = it.txt, tw = Math.min(w - 12, txtW(s, 9) + 22); slant(Math.round(cx - tw / 2), Math.round(cy - 8), tw, 16, "#b56bff", 5); txt(s, cx, cy + 3, 9, "#ffffff", "center", null, tw - 12); }
+    else if (it.cat === "card") { F(x, y, w, h, "#15102b"); const bw = Math.min(w - 16, 86), bh = Math.min(h - 12, 50), bx = Math.round(cx - bw / 2), by = Math.round(cy - bh / 2); F(bx, by, bw, bh, "#0e0922"); F(bx, by, bw, 2, it.col); F(bx, by + bh - 1, bw, 1, it.col, .4); F(bx, by, 1, bh, it.col, .4); F(bx + bw - 1, by, 1, bh, it.col, .4); slant(bx, by, 30, 7, it.col, 3); drawHead("milo", bx + 4, by + 10, 1, "classic"); F(bx + 26, by + 14, bw - 32, 4, "#241b45"); F(bx + 26, by + 14, (bw - 32) * .6, 4, it.col); F(bx + 26, by + 24, bw - 32, 3, "#241b45"); }
+    ctx.restore();
+  }
+  function chest(cx, cy, shake, open, glow) {
+    const sx = Math.round(Math.sin(P.pt * 1.3) * shake);
+    if (glow) { ctx.globalAlpha = glow; F(cx - 30 + sx, cy - 36, 60, 50, "#ffd24d"); ctx.globalAlpha = 1; }
+    F(cx - 22 + sx, cy - 8, 44, 24, "#6b3f1d"); F(cx - 22 + sx, cy - 8, 44, 2, "#8a5a2b"); F(cx - 22 + sx, cy + 4, 44, 3, "#e0b33a"); F(cx - 3 + sx, cy - 2, 6, 8, "#ffd24d"); F(cx - 1 + sx, cy + 1, 2, 3, "#6b3f1d");
+    if (!open) { F(cx - 23 + sx, cy - 20, 46, 12, "#8a5a2b"); F(cx - 23 + sx, cy - 20, 46, 2, "#b07a45"); F(cx - 23 + sx, cy - 12, 46, 3, "#e0b33a"); }
+    else { F(cx - 23 + sx, cy - 28, 46, 6, "#8a5a2b"); F(cx - 23 + sx, cy - 28, 46, 2, "#b07a45"); F(cx - 20, cy - 22, 40, 14, "#fff3b0", .8); }
+  }
+  const coinTxt = (x, y, price, can, al = "right") => { const s = String(price), w = txtW(s, 8); const rx = al === "right" ? x : x + w; txt(s, rx, y + 8, 8, can ? "#ffffff" : "#ff7a7a", "right", null); PROG.coinIcon(rx - w - 12, y); };
+
+  // ---------- tabs ----------
+  function drawFeatured(col) {
+    const cw = 116, ch = 156, xs = [8, 134, 260], y = 40, d = deal(), dOwned = owned(d.k), dp = priceOf(d);
+    [0, 1, 2].forEach(i => {
+      const x = xs[i], sel = P.c0 === i, cc = [CAT[d.cat][1], "#ffd24d", "#ff8a3d"][i];
+      box(x, y, cw, ch, sel ? "#ffffff" : cc); F(x + 1, y + 1, cw - 2, 10, cc, .25);
+      if (sel) { F(x, y, cw, 1, cc); F(x - 1, y - 1, cw + 2, 1, cc, .5); }
+      if (i === 0) {
+        txt("DEAL VAN DE DAG", x + cw / 2, y + 9, 6, "#ffffff", "center", null); art(d, x + 4, y + 14, cw - 8, 62);
+        slant(x + 4, y + 14, 36, 9, "#e63946", 3); txt("-30%", x + 9, y + 21, 6, "#ffffff", "left", null);
+        txt(d.n, x + cw / 2, y + 90, 8, "#ffffff", "center", null, cw - 8); txt(CAT[d.cat][0], x + cw / 2, y + 99, 5, CAT[d.cat][1], "center", null);
+        txt(d.d, x + cw / 2, y + 112, 5, "#9a90c0", "center", null, cw - 10);
+        if (dOwned) txt("✓ VANDAAG GEKOCHT", x + cw / 2, y + ch - 12, 6, "#7cf0a0", "center", null);
+        else { txt(String(d.p), x + cw / 2 - 26, y + ch - 12, 6, "#6f6699", "right", null); F(x + cw / 2 - 26 - txtW(String(d.p), 6), y + ch - 15, txtW(String(d.p), 6), 1, "#6f6699"); coinTxt(x + cw / 2 + 10, y + ch - 20, dp, money() >= dp); }
+      } else if (i === 1) {
+        txt("DE MAFFIABAAS", x + cw / 2, y + 9, 6, "#ffffff", "center", null);
+        F(x + 4, y + 14, cw - 8, 62, "#2a2f48"); F(x + 4, y + 64, cw - 8, 12, "#3a4060"); ctx.save(); ctx.beginPath(); ctx.rect(x + 4, y + 14, cw - 8, 62); ctx.clip();
+        drawSprite("alexander", "classic", (game.t >> 5) % 2 ? "idle2" : "idle1", x + cw / 2, y + 74, 1); if (game.t % 22 === 0) KOFX.push({ shape: "coin", col: "#e0b33a", x: x + cw / 2 + (Math.random() - .5) * 50, y: y + 18, vx: 0, vy: .5, g: .05, life: 40 });
+        PROG.drawKoFx(); ctx.restore();
+        txt("ALEXANDER", x + cw / 2, y + 90, 9, "#ffe066", "center", null); txt("speelbare vechter", x + cw / 2, y + 99, 5, "#ffd24d", "center", null);
+        txt("Een eigen moveset, een auto en een koffer vol geld.", x + cw / 2, y + 112, 5, "#9a90c0", "center", null, cw - 10);
+        if (isUnlocked("alexander")) txt("✓ IN BEZIT", x + cw / 2, y + ch - 12, 6, "#7cf0a0", "center", null); else coinTxt(x + cw / 2 + 18, y + ch - 20, PRICE.alexander, money() >= PRICE.alexander);
+      } else {
+        txt("MYSTERIE-KISTJE", x + cw / 2, y + 9, 6, "#ffffff", "center", null);
+        F(x + 4, y + 14, cw - 8, 62, "#15102b"); chest(x + cw / 2, y + 52, sel ? 1 : 0, false, sel ? .12 + .08 * Math.sin(game.t * .1) : 0);
+        txt("MYSTERIE-KISTJE", x + cw / 2, y + 90, 8, "#ffffff", "center", null, cw - 8); txt("een verrassing", x + cw / 2, y + 99, 5, "#ff8a3d", "center", null);
+        txt("Munten, een stijl-item of een boost. Wat zit erin?", x + cw / 2, y + 112, 5, "#9a90c0", "center", null, cw - 10);
+        coinTxt(x + cw / 2 + 12, y + ch - 20, BOX_PRICE, money() >= BOX_PRICE);
+      }
+      if (sel && (game.t >> 4) % 2) txt("ENTER = " + (i === 0 && dOwned ? "-" : i === 1 && isUnlocked("alexander") ? "-" : "kopen"), x + cw / 2, y + ch - 5, 5, "#ffe066", "center", null);
+    });
+  }
+  function drawEffects(col) {
+    const l = playable(), n = l.length, VIS = 12, RH = 12, lx = 8, lw = 120; curChar(); P.top1 = keep(P.ci, P.top1, VIS);
+    sec(lx, 38, lw, "CHARACTER", col);
+    for (let k = 0; k < VIS; k++) {
+      const i = P.top1 + k; if (i >= n) break; const id = l[i], y = 50 + k * RH, sel = i === P.ci;
+      F(lx, y, lw - 4, RH - 1, sel ? "#2a1f4d" : "#15102b"); if (sel) F(lx, y, 2, RH - 1, col);
+      txt(CHARS[id].name, lx + 6, y + 8, 6, sel ? "#ffffff" : "#b9b0d8", "left", null, 70);
+      ["ent:", "ko:", "dth:"].forEach((p, q) => { const k2 = p + id, has = SHOP.owns(k2) || (q === 1 && PROG.rankIdx(PROG.of(id).xp) >= 4); F(lx + lw - 20 + q * 5, y + 3, 4, 5, has ? "#7cf0a0" : "#3a3158"); });
+    }
+    scrollbar(lx + lw - 2, 50, VIS * RH - 1, P.top1, VIS, n);
+    // voorbeeld
+    const id = curChar(), px = 134, pw = 242, py = 38, ph = 78; SHOP.row = P.er; SHOP.ci = P.ci; SHOP.pt = P.pt;
+    box(px, py, pw, ph, col); F(px + 1, py + 1, pw - 2, ph - 2, "#2a2f48"); F(px + 1, py + 60, pw - 2, ph - 61, "#3a4060");
+    ctx.save(); ctx.beginPath(); ctx.rect(px + 1, py + 1, pw - 2, ph - 2); ctx.clip(); SHOP.preview(id, px + pw / 2, py + 68); ctx.restore();
+    slant(px, py, 80, 9, col, 4); txt(CHARS[id].name, px + 4, py + 7, 6, "#ffffff", "left", null, 72);
+    // kaarten
+    const rows = SHOP.rows(); const NM = ["", "ENTRANCE", "KILL-EFFECT", "DEATH-EFFECT"], PR = [0, PRICE.ent, PRICE.ko, PRICE.dth];
+    for (let q = 1; q <= 3; q++) {
+      const y = 120 + (q - 1) * 26, sel = P.er === q, k = rows[q][0], own = SHOP.owns(k) || (q === 2 && PROG.rankIdx(PROG.of(id).xp) >= 4), off = (SAVE.shopOff || {})[k];
+      F(px, y, pw, 24, sel ? "#2a1f4d" : "#15102b"); F(px, y, 2, 24, sel ? col : "#3a3158"); if (sel) F(px, y, pw, 1, "#ffffff", .1);
+      txt(NM[q], px + 8, y + 10, 7, sel ? "#ffffff" : "#d6d0ee", "left", null); txt(rows[q][2], px + 8, y + 19, 5, "#8a80ad", "left", null, pw - 90);
+      if (own) { txt(off ? "UIT" : "AAN", px + pw - 8, y + 12, 7, off ? "#ff7a7a" : "#7cf0a0", "right", null); if (q === 2 && !SHOP.owns(k)) txt("PLATINA", px + pw - 8, y + 20, 5, "#8a80ad", "right", null); }
+      else coinTxt(px + pw - 8, y + 4, PR[q], money() >= PR[q]);
+    }
+  }
+  function drawBoosts(col) {
+    BOOSTS.forEach((b, i) => {
+      const x = 8, y = 40 + i * 39, w = 368, h = 36, sel = P.bi === i;
+      F(x, y, w, h, sel ? "#2a1f4d" : "#15102b"); F(x, y, 3, h, b.col); if (sel) F(x, y, w, 1, "#ffffff", .12);
+      F(x + 10, y + 5, 26, 26, hex(b.col, .18)); F(x + 10, y + 5, 26, 1, b.col);
+      // icoon
+      const cx = x + 23, cy = y + 18;
+      if (b.k === "xp") { F(cx - 7, cy + 2, 14, 3, b.col); F(cx - 2, cy - 8, 4, 10, b.col); F(cx - 6, cy - 4, 4, 4, b.col); F(cx + 2, cy - 4, 4, 4, b.col); }
+      else if (b.k === "coin") { PROG.coinIcon(cx - 5, cy - 5); F(cx + 5, cy - 9, 2, 5, b.col); F(cx + 3, cy - 7, 6, 2, b.col); }
+      else if (b.k === "meter") { F(cx - 8, cy - 5, 16, 10, "#241b45"); F(cx - 8, cy - 5, 9, 10, b.col); F(cx - 8, cy - 5, 16, 1, "#ffffff", .3); }
+      else { F(cx - 7, cy - 6, 5, 5, b.col); F(cx + 2, cy - 6, 5, 5, b.col); F(cx - 8, cy - 3, 16, 6, b.col); F(cx - 5, cy + 3, 10, 4, b.col); F(cx - 2, cy + 6, 4, 2, b.col); }
+      txt(b.n, x + 44, y + 14, 8, "#ffffff", "left", null); txt(b.d, x + 44, y + 24, 6, "#9a90c0", "left", null, 230);
+      txt("+" + b.c + " " + b.u + " per aankoop", x + 44, y + 32, 5, b.col, "left", null);
+      txt("voorraad", x + w - 76, y + 11, 5, "#8a80ad", "center", null); txt(String(boostN(b.k)), x + w - 76, y + 27, 14, boostN(b.k) ? "#ffe066" : "#4a4270", "center", null);
+      coinTxt(x + w - 8, y + 10, b.p, money() >= b.p);
+      if (sel && (game.t >> 4) % 2) txt("ENTER = kopen", x + w - 8, y + 31, 5, "#ffe066", "right", null);
+    });
+    txt("Boosts worden verbruikt in gevechten waar jij (geen CPU) meespeelt.", W / 2, 198, 5, "#6f6699", "center", null);
+  }
+  function drawStyle(col) {
+    const n = ITEMS.length, VIS = 11, RH = 13, lx = 8, lw = 168; P.si = Math.min(P.si, n - 1); P.top3 = keep(P.si, P.top3, VIS);
+    const have = ITEMS.filter(i => owned(i.k)).length; sec(lx, 38, lw, "STIJL " + have + "/" + n, col);
+    for (let k = 0; k < VIS; k++) {
+      const i = P.top3 + k; if (i >= n) break; const it = ITEMS[i], y = 50 + k * RH, sel = i === P.si, c = CAT[it.cat][1], own = owned(it.k), dl = it.k === deal().k;
+      F(lx, y, lw - 4, RH - 1, sel ? "#2a1f4d" : "#15102b"); F(lx, y, 2, RH - 1, c); if (sel) F(lx, y, lw - 4, 1, "#ffffff", .1);
+      txt(it.n, lx + 6, y + 9, 6, sel ? "#ffffff" : own ? "#d6d0ee" : "#9a90c0", "left", null, 80);
+      txt(CAT[it.cat][0], lx + 92, y + 9, 4, c, "left", null, 40);
+      if (own) txt(eq(it) ? "AAN" : "✓", lx + lw - 8, y + 9, 6, eq(it) ? "#7cf0a0" : "#8a80ad", "right", null);
+      else { txt(String(priceOf(it)), lx + lw - 8, y + 9, 6, dl ? "#ff7a7a" : money() >= priceOf(it) ? "#ffffff" : "#7a6f9f", "right", null); }
+    }
+    scrollbar(lx + lw - 2, 50, VIS * RH - 1, P.top3, VIS, n);
+    // voorbeeld rechts
+    const it = ITEMS[P.si], px = 184, pw = 192, py = 38, c = CAT[it.cat][1], own = owned(it.k), pr = priceOf(it);
+    box(px, py, pw, 158, c); art(it, px + 5, py + 5, pw - 10, 82);
+    slant(px + 5, py + 5, txtW(CAT[it.cat][0], 5) + 14, 8, c, 3); txt(CAT[it.cat][0], px + 10, py + 11, 5, "#ffffff", "left", null);
+    if (it.k === deal().k) { slant(px + pw - 45, py + 5, 40, 8, "#e63946", 3); txt("DEAL -30%", px + pw - 41, py + 11, 5, "#ffffff", "left", null); }
+    txt(it.n, px + pw / 2, py + 102, 9, "#ffffff", "center", null, pw - 10); F(px + pw / 2 - 14, py + 104, 28, 1, c);
+    txt(it.d, px + pw / 2, py + 113, 5, "#9a90c0", "center", null, pw - 12);
+    if (own) txt(eq(it) ? "✓ AAN · ENTER = uitzetten" : "✓ IN BEZIT · ENTER = aanzetten", px + pw / 2, py + 144, 6, eq(it) ? "#7cf0a0" : "#b9b0d8", "center", null, pw - 8);
+    else { coinTxt(px + pw / 2 + 4, py + 128, pr, money() >= pr, "center"); if (pr !== it.p) txt("was " + it.p, px + pw / 2, py + 148, 5, "#6f6699", "center", null); else txt("ENTER = kopen", px + pw / 2, py + 148, 5, "#ffe066", "center", null); }
+  }
+  function drawBox() {
+    const b = P.box, t = b.t; F(0, 0, W, H, "#070414", .86);
+    const cx = W / 2, cy = 96, open = t >= 90, shake = t < 90 ? 1 + t / 22 : 0;
+    chest(cx, cy, shake, open, open ? Math.max(0, .5 - (t - 90) / 70) : 0);
+    if (t >= 90) { const q = Math.min(1, (t - 90) / 30); ctx.globalAlpha = q; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.28 + t * .02, r = 12 + (t - 90) * .9 % 60; F(cx + Math.cos(a) * r, cy - 14 + Math.sin(a) * r * .6, 2, 2, i % 2 ? "#ffd24d" : "#ffffff"); } ctx.globalAlpha = 1;
+      const rise = Math.min(1, (t - 95) / 25), ry = cy - 30 - ease(Math.max(0, rise)) * 36; ctx.globalAlpha = Math.max(0, rise);
+      txt(b.res.t, cx, ry, 14, b.res.col, "center"); txt(b.res.sub, cx, ry + 12, 6, "#c8d0ff", "center", null); ctx.globalAlpha = 1;
+      if (t > 140) txt("ENTER = verder", cx, 190, 6, (game.t >> 4) % 2 ? "#ffe066" : "#b9b0d8", "center", null); }
+    else txt("...", cx, 140, 14, "#ffe066", "center", null);
+  }
+
+  // ---------- update / render ----------
+  const open = () => { P.tab = P.tab || 0; P.age = 0; P.pt = 0; P.box = null; KOFX.length = 0; };
+  const u0 = MODES.update;
+  MODES.update = function () {
+    if (game.state === "challenges" && PROG.tab === 3) { game.state = "winkel"; P.tab = 0; open(); }
+    if (game.state !== "winkel") return u0.apply(this, arguments);
+    P.age++; P.pt++; if (P.msgT > 0) P.msgT--; PROG.tickKoFx();
+    if (P.box) { P.box.t++; if (P.box.t > 140 && (OK() || BACK())) { P.box = null; sfx("select"); } return; }
+    const d = nav(), setTab = t => { P.tab = (t + 4) % 4; P.age = 0; P.pt = 0; KOFX.length = 0; sfx("select"); };
+    if (BACK()) { game.state = "menu"; KOFX.length = 0; sfx("select"); return; }
+    if (tap("KeyQ", "PageUp")) return setTab(P.tab - 1);
+    if (tap("KeyE", "PageDown")) return setTab(P.tab + 1);
+    if (P.tab === 0) {
+      if (d.l) { P.c0 = (P.c0 + 2) % 3; sfx("select"); } else if (d.r) { P.c0 = (P.c0 + 1) % 3; sfx("select"); }
+      if (OK()) { if (P.c0 === 0) { const it = deal(); if (owned(it.k)) say("Die heb je al!"); else buyItem(it); } else if (P.c0 === 1) buyAlexander(); else openBox(); }
+    } else if (P.tab === 1) {
+      const n = playable().length;
+      if (d.u) { P.ci = (P.ci + n - 1) % n; P.pt = 0; KOFX.length = 0; sfx("select"); } else if (d.d) { P.ci = (P.ci + 1) % n; P.pt = 0; KOFX.length = 0; sfx("select"); }
+      if (d.l) { P.er = P.er === 1 ? 3 : P.er - 1; P.pt = 0; KOFX.length = 0; sfx("select"); } else if (d.r) { P.er = P.er === 3 ? 1 : P.er + 1; P.pt = 0; KOFX.length = 0; sfx("select"); }
+      if (OK()) effectAct();
+    } else if (P.tab === 2) {
+      if (d.u) { P.bi = (P.bi + 3) % 4; sfx("select"); } else if (d.d) { P.bi = (P.bi + 1) % 4; sfx("select"); }
+      if (OK()) buyBoost(BOOSTS[P.bi]);
+    } else {
+      const n = ITEMS.length;
+      if (d.u) { P.si = (P.si + n - 1) % n; sfx("select"); } else if (d.d) { P.si = (P.si + 1) % n; sfx("select"); }
+      if (d.l || d.r) { const cats = ITEMS.map((it, i) => i === 0 || it.cat !== ITEMS[i - 1].cat ? i : -1).filter(i => i >= 0); let j = cats.findIndex((s, q) => P.si >= s && (q === cats.length - 1 || P.si < cats[q + 1])); j = (j + (d.r ? 1 : cats.length - 1)) % cats.length; P.si = cats[j]; sfx("select"); }
+      if (OK()) buyItem(ITEMS[P.si]);
+    }
+  };
+  const r0 = MODES.render;
+  MODES.render = function () {
+    if (game.state !== "winkel") return r0.apply(this, arguments);
+    const col = ACC[P.tab];
+    backdrop(); topBar("WINKEL", TABS[P.tab], col, "", 0); coins();
+    let x = 11; const tw = 90;
+    TABS.forEach((t, i) => { const on = i === P.tab; if (on) slant(x, 23, tw, 11, col, 5); else F(x, 23, tw - 2, 11, "#15102b"); txt(t, x + (tw - 2) / 2, 31, 6, on ? "#ffffff" : "#8a80ad", "center", null, tw - 6); x += tw + 3; });
+    txt("Q", 4, 31, 6, "#ffe066", "left", null); txt("E", W - 4, 31, 6, "#ffe066", "right", null);
+    const e = ease(Math.min(1, P.age / 10)); ctx.save(); ctx.translate(Math.round((1 - e) * 16), 0);
+    if (P.tab === 0) drawFeatured(col); else if (P.tab === 1) drawEffects(col); else if (P.tab === 2) drawBoosts(col); else drawStyle(col);
+    ctx.restore();
+    if (P.msgT > 0 && !P.box) { const w = txtW(P.msg, 6) + 16; F(W / 2 - w / 2, 184, w, 12, "#070414", .95); F(W / 2 - w / 2, 184, 2, 12, "#ffe066"); txt(P.msg, W / 2, 192, 6, "#ffe066", "center", null, 360); }
+    F(0, 200, W, 16, "#070414", .92); F(0, 200, W, 1, "#ffffff", .08);
+    const K = [["Q E", "tab"]];
+    if (P.tab === 0) K.push(["A D", "kies"], ["ENTER", "kopen"]); else if (P.tab === 1) K.push(["W S", "character"], ["A D", "effect"], ["ENTER", "kopen/aan-uit"]); else if (P.tab === 2) K.push(["W S", "kies"], ["ENTER", "kopen"]); else K.push(["W S", "kies"], ["A D", "categorie"], ["ENTER", "kopen/aan-uit"]);
+    K.push(["ESC", "terug"]); keyRow(K, 203);
+    if (P.box) drawBox();
+  };
+})();
+
+</script>
+<script>
+// CLASSIC MODE: voor elk character een eigen weg van 6 gevechten met een eigen thema (de zesde is de baas).
+// Opgeslagen in SAVE.classic = { run: { id, skin, i, lost } } en SAVE.classicClear = { id: aantal }.
+(() => {
+  const { ra, F, backdrop, topBar, keyRow, ease, txtW } = window.SELUI;
+  // id: [thema, [6 tegenstanders, de laatste is de baas]]
+  const ROADS = {
+    nathan: ["SPORTDAG", ["adam", "jenna", "lawrence", "thomas", "joep", "yassin"]],
+    josh: ["TECHNIEK", ["byte", "renas", "casper", "ruben", "a4", "meta"]],
+    milo: ["MAGIE", ["isa", "lunowl", "deniz", "luna", "maat", "zennith"]],
+    lars: ["DE DIEPTE", ["dih", "ratjetoe", "janpool", "niek", "grumbleclaw", "toon"]],
+    reshman: ["SCHADUWWERK", ["anna", "jaques", "claire", "ratjetoe", "luur", "evil_adam"]],
+    deniz: ["DE DIEPVRIES", ["thomas", "luna", "welpjes", "isa", "lyra", "zennith"]],
+    otis: ["RUIMTEREIS", ["byte", "meta", "claudio", "widr64", "lunowl", "a4"]],
+    adam: ["RACKETSPORT", ["jenna", "oela", "joep", "sichen", "lawrence", "yassin"]],
+    byte: ["DRONEVLUCHT", ["josh", "renas", "otis", "casper", "meta", "a4"]],
+    dih: ["GRAAFWERK", ["cas", "luur", "ratjetoe", "otis", "lars", "toon"]],
+    oela: ["TOERNOOIDAG", ["adam", "sichen", "maciej", "ruben", "joep", "haastregt"]],
+    giuseppe: ["FRUITMAND", ["jeanmarco", "prei", "niffo", "marlin", "kimchi", "appelsap"]],
+    raaf: ["GEWONE GASTEN", ["jorn", "joep", "jaques", "ruben", "jinjou", "johan"]],
+    renas: ["KLEINE BROERTJES", ["ash", "jorn", "adamjr", "welpjes", "robin", "josh"]],
+    prei: ["DIERENTUIN", ["otis", "niffo", "kayoyara", "lunowl", "luna", "grumbleclaw"]],
+    casper: ["RACEBAAN", ["jenna", "jake", "joep", "claire", "ovenrover", "meta"]],
+    toon: ["DEMONENJACHT", ["goonposter", "evil_adam", "a4", "meta", "stormmoeder", "zennith"]],
+    grumbleclaw: ["ZEEMONSTERS", ["caiza", "niffo", "deniche", "marlin", "dih", "toon"]],
+    caiza: ["WATERWERELD", ["niffo", "marlin", "deniche", "isa", "otis", "grumbleclaw"]],
+    jorn: ["BRUGKLAS", ["robin", "renas", "ash", "ruben", "ati", "haastregt"]],
+    goonposter: ["VERDACHTE FIGUREN", ["ratjetoe", "jake", "jaques", "anna", "johan", "evil_adam"]],
+    fionn: ["KLAVERTJES", ["jake", "dean", "lawrence", "marloes", "jinjou", "appelsap"]],
+    niffo: ["BEVERDAM", ["dih", "prei", "otis", "luur", "cas", "caiza"]],
+    daniel: ["BEVELVOERING", ["dynant", "brennan", "henk", "yassin", "ati", "macon"]],
+    jenna: ["HARDLOPEN", ["byte", "jake", "joep", "claire", "casper", "yassin"]],
+    lawrence: ["HOFLEVERANCIER", ["macon", "marloes", "henk", "julie", "anker", "alexander"]],
+    enno: ["ROOK EN VUUR", ["dynant", "ovenrover", "johan", "luur", "claudio", "zennith"]],
+    ati: ["OUDERAVOND", ["michael", "haastregt", "henk", "marloes", "kimchi", "sadie"]],
+    thomas: ["BERGTOP", ["luna", "welpjes", "deniz", "jinjou", "niek", "stormmoeder"]],
+    dean: ["DE WILDE WESTEN", ["jake", "jaques", "jax", "johan", "macon", "alexander"]],
+    jeanmarco: ["TOETJES", ["giuseppe", "kimchi", "ovenrover", "appelsap", "prei", "marloes"]],
+    ruben: ["GAMEAVOND", ["byte", "sichen", "maciej", "jinjou", "appster", "widr64"]],
+    maciej: ["PREHISTORIE", ["cas", "luur", "dih", "grumbleclaw", "toon", "stormmoeder"]],
+    sichen: ["GRAPPENTOER", ["raaf", "robin", "jinjou", "jax", "appster", "appelsap"]],
+    julie: ["ONDERZOEK", ["anna", "henk", "goonposter", "johan", "haastregt", "evil_adam"]],
+    maat: ["HEMELPOORT", ["lunowl", "luna", "isa", "anker", "claudio", "a4"]],
+    haastregt: ["LABORATORIUM", ["prei", "dih", "niffo", "kayoyara", "caiza", "toon"]],
+    robin: ["TRANENDAL", ["jorn", "ash", "adamjr", "welpjes", "renas", "ati"]],
+    alexander: ["DE FAMILIE", ["jax", "jake", "dean", "johan", "jaques", "macon"]],
+    kimchi: ["MICHELIN", ["giuseppe", "jeanmarco", "prei", "ovenrover", "appelsap", "haastregt"]],
+    dynant: ["BRANDALARM", ["enno", "ovenrover", "claire", "johan", "evil_adam", "toon"]],
+    anker: ["GRAND CONCERT", ["jax", "sadie", "lunowl", "marloes", "claudio", "appster"]],
+    luna: ["ROOFDIEREN", ["kayoyara", "otis", "lunowl", "niffo", "grumbleclaw", "toon"]],
+    zennith: ["DE HELDEN", ["milo", "josh", "lars", "daniel", "julie", "nathan"]],
+    meta: ["SYSTEEMFOUT", ["josh", "byte", "casper", "a4", "ruben", "widr64"]],
+    claire: ["WOEDEAANVAL", ["sadie", "ati", "enno", "joep", "jax", "toon"]],
+    jake: ["GODDELIJK", ["maat", "lunowl", "luna", "anker", "a4", "zennith"]],
+    johan: ["VIES WERK", ["ratjetoe", "ovenrover", "goonposter", "jinjou", "raaf", "henk"]],
+    yassin: ["DOJO", ["reshman", "jenna", "brennan", "lawrence", "joep", "daniel"]],
+    joep: ["STRAATFEEST", ["raaf", "jaques", "sichen", "jinjou", "jax", "yassin"]],
+    jaques: ["HOOG EN DROOG", ["lyra", "claudio", "brennan", "lawrence", "thomas", "stormmoeder"]],
+    brennan: ["WACHTDIENST", ["maat", "henk", "dynant", "daniel", "janpool", "macon"]],
+    jax: ["OPNAMESTUDIO", ["appster", "sichen", "marlin", "joep", "anker", "alexander"]],
+    a4: ["PANTHEON", ["maat", "jake", "lunowl", "stormmoeder", "meta", "zennith"]],
+    macon: ["RIDDERTOERNOOI", ["dean", "brennan", "lawrence", "jake", "janpool", "a4"]],
+    appelsap: ["SAPPIG", ["jeanmarco", "giuseppe", "raaf", "jinjou", "marlin", "ovenrover"]],
+    ovenrover: ["DIEFSTAL", ["kimchi", "goonposter", "ratjetoe", "johan", "dynant", "henk"]],
+    marloes: ["MUSEUMNACHT", ["anker", "jax", "jinjou", "julie", "maat", "ati"]],
+    claudio: ["BOVEN DE WOLKEN", ["lyra", "thomas", "isa", "jake", "maat", "stormmoeder"]],
+    marlin: ["ZON ZEE STRAND", ["jinjou", "jax", "deniche", "niffo", "sichen", "grumbleclaw"]],
+    ash: ["TIENERPROBLEMEN", ["jorn", "robin", "renas", "adamjr", "sadie", "michael"]],
+    niek: ["BOSKAMP", ["dean", "otis", "cas", "luur", "janpool", "enno"]],
+    janpool: ["OUDE TEMPEL", ["reshman", "yassin", "maat", "lunowl", "macon", "a4"]],
+    evil_adam: ["VRIENDINNEN IN GEVAAR", ["carol", "anna", "julie", "sadie", "adamjr", "adam"]],
+    carol: ["FUNOCRACY", ["appster", "sichen", "jinjou", "raaf", "widr64", "evil_adam"]],
+    lunowl: ["MAANLICHT", ["luna", "maat", "jake", "janpool", "isa", "zennith"]],
+    sadie: ["BROERS EN ZUSSEN", ["ash", "renas", "adamjr", "jorn", "michael", "nathan"]],
+    michael: ["FAMILIEDAG", ["sadie", "ash", "marloes", "ati", "adamjr", "nathan"]],
+    isa: ["IJSPALEIS", ["deniz", "thomas", "luna", "welpjes", "kayoyara", "stormmoeder"]],
+    lyra: ["WINDKRACHT", ["claudio", "jaques", "thomas", "milo", "fionn", "stormmoeder"]],
+    anna: ["GEHEIME DIENST", ["julie", "reshman", "goonposter", "jaques", "johan", "meta"]],
+    ratjetoe: ["RIOOL", ["dih", "cas", "luur", "johan", "goonposter", "kayoyara"]],
+    kayoyara: ["TRENCHCOAT", ["goonposter", "raaf", "jinjou", "ratjetoe", "jaques", "evil_adam"]],
+    luur: ["KLIMTOCHT", ["cas", "dih", "niek", "janpool", "thomas", "jaques"]],
+    cas: ["DE WEIDE", ["luur", "prei", "otis", "fionn", "niffo", "giuseppe"]],
+    stormmoeder: ["ONWEER", ["claudio", "lyra", "caiza", "thomas", "deniz", "milo"]],
+    henk: ["RECHTSZAAK", ["julie", "anna", "goonposter", "johan", "haastregt", "evil_adam"]],
+    deniche: ["ALWETEND", ["haastregt", "josh", "julie", "meta", "maat", "a4"]],
+    welpjes: ["SPEELKWARTIER", ["renas", "ash", "adamjr", "jorn", "otis", "luna"]],
+    appster: ["FEESTJE", ["jax", "marlin", "jinjou", "sichen", "sadie", "widr64"]],
+    adamjr: ["FAMILIEBAND", ["ash", "renas", "welpjes", "jorn", "carol", "evil_adam"]],
+    jinjou: ["SOUVENIRS", ["raaf", "johan", "marlin", "sichen", "alexander", "widr64"]],
+    widr64: ["ALLE GAMES", ["josh", "ruben", "nathan", "carol", "meta", "a4"]],
+  };
+  const LV = [1, 2, 3, 3, 4, 5], TOUGH = [1, 1, 1, 1, 1.1, 1.3];
+  const save = () => (SAVE.classic = SAVE.classic || {});
+  const clears = () => (SAVE.classicClear = SAVE.classicClear || {});
+
+  function road(id) {
+    let r = ROADS[id], theme = r ? r[0] : "WILLEKEURIG", list = r ? r[1].filter(o => CHARS[o] && o !== id) : [];
+    const pool = ROSTER.filter(o => o !== id && !list.includes(o));
+    while (list.length < 6) list.splice(list.length - 1 < 0 ? 0 : list.length - 1, 0, pool.splice(Math.random() * pool.length | 0, 1)[0]);
+    return { theme, opp: list.slice(0, 6) };
+  }
+
+  const CL = {
+    ROADS, road,
+    title(id) { return (SAVE.classicClear || {})[id] ? road(id).theme + "-KAMPIOEN" : null; },
+    label() { const r = save().run; return r ? "CLASSIC " + r.i + "/6" : "CLASSIC"; },
+    open() {
+      sfx("select"); MODES.mode = "classic";
+      const r = save().run;
+      if (r && CHARS[r.id]) { MODES.pick[0] = { id: r.id, skin: r.skin }; game.state = "clroad"; this.age = 0; return; }
+      for (const p of MODES.pick) if (!isUnlocked(p.id)) { p.id = playable()[0]; p.skin = "classic"; }
+      game.state = "select"; this.age = 0;
+    },
+    start() {
+      const p = MODES.pick[0]; save().run = { id: p.id, skin: p.skin, i: 0, lost: 0 }; persist();
+      game.state = "clroad"; this.age = 0; sfx("go");
+    },
+    cur() { const r = save().run; return r ? { r, rd: road(r.id) } : null; },
+    updRoad() {
+      if (BACK()) { game.state = "menu"; sfx("select"); return; }
+      if (tap("KeyR")) { save().run = null; persist(); game.state = "select"; sfx("select"); return; }
+      if (OK()) this.fight();
+    },
+    fight() {
+      const { r, rd } = this.cur(), i = r.i, oid = rd.opp[i], boss = i === 5;
+      MODES.mode = "classic";
+      game.start({
+        p1: { id: r.id, skin: r.skin },
+        p2: { id: oid, skin: boss ? "goud" : "classic", cpu: true, lvl: LV[i], tough: TOUGH[i] },
+        stocks: 2, map: homeMap(oid),
+      });
+    },
+    afterMatch(w) {
+      const me = game.fighters[0], r = save().run;
+      if (!r) { game.state = "menu"; return; }
+      if (foe(w, me)) { r.lost = (r.lost || 0) + 1; persist(); game.state = "clroad"; this.age = 0; return; }
+      r.i++; SAVE.coins = PROG.coins() + 3; this.reward = 3;
+      if (r.i >= 6) {
+        const c = clears(), first = !c[r.id]; c[r.id] = (c[r.id] || 0) + 1;
+        const bonus = first ? 40 : 12; SAVE.coins = PROG.coins() + bonus; this.reward = bonus + 18;
+        this.done = { id: r.id, skin: r.skin, first, lost: r.lost || 0 };
+        SAVE.classic.run = null; persist(); game.state = "clend"; this.age = 0; sfx("go"); return;
+      }
+      persist(); game.state = "clroad"; this.age = 0;
+    },
+    overText(w) {
+      const win = !foe(w, game.fighters[0]), r = save().run, i = r ? r.i : 0;
+      return win ? [i === 5 ? "DE BAAS IS VERSLAGEN!" : "GEWONNEN!", i === 5 ? "ENTER = naar de finale" : "ENTER = verder op de weg"] : ["VERLOREN...", "ENTER = terug naar de weg"];
+    },
+
+    // ------------------------------------------------------------ tekenen
+    drawSel(e, h) {
+      const col = "#d9482b", p = MODES.pick[0], rd = road(p.id), n = clears()[p.id] || 0;
+      backdrop(); topBar("CLASSIC", "6 gevechten, 1 thema", col, "A D = character  ·  W S = skin");
+      h.panel(8 - Math.round((1 - e) * 40), 34, 150, 128, 0, p, "SPELER 1", col, {});
+      const x = 168 + Math.round((1 - e) * 60);
+      txt("THEMA", x, 40, 6, "#9a90c0", "left", null); txt(rd.theme, x, 53, 13, "#ffffff", "left", null, 150); F(x, 57, 40, 1, col);
+      txt(n ? "★ KAMPIOEN ×" + n : "nog niet geclearde", x + 206, 51, 6, n ? "#ffe066" : "#6f6690", "right", null, 100);
+      rd.opp.forEach((o, k) => {
+        const y = 62 + k * 17, boss = k === 5;
+        F(x, y, 206, 15, boss ? "#3a1410" : "#120c2a", .92); F(x, y, 2, 15, boss ? "#ffe066" : col);
+        txt(String(k + 1), x + 8, y + 11, 8, boss ? "#ffe066" : "#b9b0d8", "center", null);
+        if (boss) { ctx.globalAlpha = .45; drawHead(o, x + 14, y - 1, 1, "goud"); ctx.globalAlpha = 1; F(x + 14, y - 1, 16, 16, "#000000", .55); txt("?", x + 22, y + 11, 9, "#ffe066", "center", null); }
+        else drawHead(o, x + 14, y - 1, 1, "classic");
+        txt(boss ? "DE BAAS ???" : CHARS[o].name, x + 36, y + 7, 7, boss ? "#ffe066" : "#ffffff", "left", null, 110);
+        txt(boss ? "wie wacht er aan het einde?" : CHARS[o].title || "", x + 36, y + 13, 5, "#9a90c0", "left", null, 110);
+        txt("LVL " + LV[k], x + 200, y + 10, 6, "#b9b0d8", "right", null);
+      });
+      h.footer(() => { h.keyRow([["A D", "CHARACTER"], ["W S", "SKIN"], ["Q", "ALLE CHARACTERS"]], 178); h.keyRow([["ENTER", "START CLASSIC"], ["I", "MOVELIJST"], ["ESC", "TERUG"]], 196); });
+    },
+    drawRoad() {
+      this.age = (this.age || 0) + 1; const c = this.cur(); if (!c) { game.state = "menu"; return; }
+      const { r, rd } = c, col = "#d9482b", me = r.id, t = game.t, e = ease(Math.min(1, this.age / 12));
+      backdrop(); topBar("CLASSIC", rd.theme, col, "ENTER = vechten  ·  R = opnieuw  ·  ESC = menu");
+      const pts = rd.opp.map((_, k) => [42 + k * 60, k % 2 ? 100 : 78]);
+      for (let k = 0; k < 5; k++) {
+        const [x1, y1] = pts[k], [x2, y2] = pts[k + 1], done = k < r.i;
+        for (let s = 0; s < 12; s++) { const f = s / 12; F(x1 + 8 + (x2 - x1) * f, y1 + 8 + (y2 - y1) * f, 3, 3, done ? "#ffe066" : "#ffffff", done ? .9 : .2); }
+      }
+      rd.opp.forEach((o, k) => {
+        const [x, y0] = pts[k], boss = k === 5, done = k < r.i, now = k === r.i, y = y0 + (now ? Math.round(Math.sin(t / 8) * 2) : 0), s = boss ? 2 : 1.4, sz = Math.round(16 * s);
+        const bx = x - sz / 2 - 3, by = y - sz / 2 - 3;
+        F(bx, by + Math.round((1 - e) * 20), sz + 6, sz + 6, now ? "#ffffff" : done ? "#ffe066" : boss ? "#7a5a10" : "#2a2150", now ? 1 : .9);
+        F(bx + 1, by + 1, sz + 4, sz + 4, "#0e0922", 1);
+        ctx.globalAlpha = done ? .45 : 1;
+        if (done || now) drawHead(o, x - sz / 2, y - sz / 2, s, boss ? "goud" : "classic");
+        else { F(x - sz / 2, y - sz / 2, sz, sz, "#000000", .6); txt("?", x, y + 5, boss ? 16 : 11, boss ? "#ffe066" : "#6f6690", "center", null); }
+        ctx.globalAlpha = 1;
+        if (done) txt("✓", x + sz / 2 + 2, by + 8, 10, "#7cf0a0", "right", null);
+        txt(String(k + 1), bx + 5, by + 8, 7, now ? col : "#b9b0d8", "left", null);
+        if (boss) txt("BAAS", x, by + sz + 15, 6, "#ffe066", "center", null);
+      });
+      const [cx, cy] = pts[Math.min(5, r.i)];
+      if ((t >> 3) % 2) txt("▼", cx, cy - (r.i === 5 ? 28 : 21), 9, "#ffffff", "center", null);
+      // onderpaneel
+      F(0, 138, W, H - 138, "#070414", .92); F(0, 138, W, 1, col);
+      drawHead(me, 10, 146, 2, r.skin); txt(CHARS[me].name, 46, 156, 9, "#ffffff", "left", null, 90); txt("verliezen: " + (r.lost || 0), 46, 165, 6, "#9a90c0", "left", null);
+      const o = rd.opp[r.i], boss = r.i === 5, m = MAPS.find(q => q.id === homeMap(o));
+      txt("GEVECHT " + (r.i + 1) + " VAN 6" + (boss ? "  ·  DE BAAS" : ""), W - 10, 152, 8, boss ? "#ffe066" : "#ffffff", "right", null);
+      txt("tegen " + CHARS[o].name + "  (LVL " + LV[r.i] + ")", W - 10, 163, 7, "#c8cfe8", "right", null, 240);
+      txt(CHARS[o].title || "", W - 10, 172, 6, "#9a90c0", "right", null, 240);
+      keyRow([["ENTER", "VECHTEN"], ["R", "ANDER CHARACTER"], ["ESC", "TERUG"]], 196);
+    },
+    drawEnd() {
+      this.age = (this.age || 0) + 1; const d = this.done || { id: "nathan", skin: "classic" }, t = this.age, rd = road(d.id);
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#2a0a08"); g.addColorStop(1, "#6a1c10"); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      for (let k = 0; k < 70; k++) { const c = ["#ffe066", "#ff8a3d", "#ffffff", "#e63946"][k % 4]; F((k * 53 + Math.sin(t / 20 + k) * 8) % W, (k * 29 + t * (k % 3 + 1) * .6) % H, 2, 2, c, .8); }
+      txt("CLASSIC GECLEARD!", W / 2, 28, 17, "#ffe066", "center"); txt(rd.theme, W / 2, 44, 10, "#ffd7a0", "center", null);
+      drawHead(d.id, W / 2 - 24, 54, 3, d.skin);
+      rd.opp.forEach((o, k) => { const x = W / 2 - 6 * 22 + k * 44 + 6; ctx.globalAlpha = .55; drawHead(o, x + 4, 112, 1.5, k === 5 ? "goud" : "classic"); ctx.globalAlpha = 1; txt("✓", x + 16, 108, 9, "#7cf0a0", "center", null); });
+      txt(CHARS[d.id].name + " heeft de hele weg gehaald" + (d.lost ? " (" + d.lost + "× verloren)" : " zonder te verliezen!"), W / 2, 152, 7, "#ffffff", "center", null, 340);
+      txt("TITEL: " + rd.theme + "-KAMPIOEN  ·  trofee: " + CHARS[rd.opp[5]].name, W / 2, 178, 7, "#ffd7a0", "center", null, 360);
+      txt("+" + this.reward + " munten" + (d.first ? "  ·  eerste keer bonus!" : ""), W / 2, 166, 9, "#ffe066", "center", null);
+      if ((t >> 4) % 2) txt("ENTER = naar het menu", W / 2, 200, 7, "#ffffff", "center", null);
+    },
+  };
+  window.CLASSIC = CL;
+
+  const u0 = MODES.update, r0 = MODES.render, a0 = MODES.afterMatch, o0 = MODES.overText, um = MODES.updMenu;
+  MODES.update = function () {
+    const s = game.state;
+    if (s === "select" && this.mode === "classic" && !(this.grid && this.grid.open) && OK()) { CL.start(); return; }
+    if (s === "clroad") return CL.updRoad();
+    if (s === "clend") { if (OK() || BACK()) { game.state = "menu"; sfx("select"); } return; }
+    u0.call(this);
+  };
+  MODES.render = function () {
+    const s = game.state;
+    if (s === "clroad") return CL.drawRoad();
+    if (s === "clend") return CL.drawEnd();
+    r0.call(this);
+  };
+  MODES.afterMatch = function (w) { if (this.mode === "classic") { try { this.recordWin(w); } catch (_) {} return CL.afterMatch(w); } a0.call(this, w); };
+  MODES.overText = function (w) { return this.mode === "classic" ? CL.overText(w) : o0.call(this, w); };
+  // hoofdmenu: onderste rij (OPTIES / SAGA / CLASSIC = idx 6/7/8) hangt onder PROFIELEN / WINKEL / SURVIVAL (3/4/5)
+  MODES.updMenu = function () {
+    const i = this.menuIdx, up = tap("KeyW", "ArrowUp"), dn = tap("KeyS", "ArrowDown"), L = tap("KeyA", "ArrowLeft"), R = tap("KeyD", "ArrowRight");
+    if (i >= 6) {
+      if (up) this.menuIdx = i - 3; else if (dn) this.menuIdx = i - 6;
+      else if (L) this.menuIdx = i === 6 ? 8 : i - 1; else if (R) this.menuIdx = i === 8 ? 6 : i + 1;
+      else if (OK()) { if (i === 6) { game.state = "sysopt"; window.__sysRow = 0; sfx("select"); } else if (i === 7) SAGA.open(); else CL.open(); return; }
+      else { if (tap("KeyC")) CL.open(); else return um.call(this); return; }
+      sfx("select"); return;
+    }
+    if (dn && i >= 3) { this.menuIdx = i + 3; sfx("select"); return; }
+    if (up && i < 3) { this.menuIdx = i + 6; sfx("select"); return; }
+    if (tap("KeyC")) { CL.open(); return; }
+    return um.call(this);
+  };
 })();
 
 </script>
