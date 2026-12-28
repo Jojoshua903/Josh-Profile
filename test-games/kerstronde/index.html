@@ -545,7 +545,7 @@ body.drawing #addBtn,body.drawing #addHint{display:none!important}
   </div>
   <div class="tally">
     <div class="money"><b id="tMoney">€ 0</b><span>opgehaald</span></div>
-    <div><b id="tDone">0/0</b><span>gedaan</span></div>
+    <div title="Percentage van alle huizen dat klaar is"><b id="tPct">0%</b><span><span id="tDone">0/0</span> gedaan</span></div>
   </div>
 </header>
 
@@ -1148,7 +1148,8 @@ function refresh(top){
   const listEl=$('list'),filtEl=$('filters'),lsTop=listEl.scrollTop,flLeft=filtEl.scrollLeft;
   const H=D.houses,cnt={all:H.length,todo:0,later:0,geld:0,online:0,geen:0};H.forEach(h=>cnt[h.status]++);
   const total=H.reduce((s,h)=>s+(paid(h.status)?h.amount:0),0);const done=cnt.geld+cnt.online+cnt.geen;
-  setMoney(total);$('tDone').textContent=done+'/'+H.length;
+  const pct=H.length?Math.round(done/H.length*100):0;
+  setMoney(total);$('tPct').textContent=pct+'%';$('tDone').textContent=done+'/'+H.length;
   const gever=H.filter(h=>paid(h.status)&&!isUnknown(h)).length;$('sumTxt').textContent=H.length?(gever?'gem. '+eur.format(total/gever)+' per gever · ':'')+cnt.todo+' nog langs':'nog leeg';
   const due=H.filter(isDue);$('dueBar').textContent=due.length?due.length+' huis'+(due.length>1?'en':'')+' vandaag (of eerder) terug: '+due.slice(0,3).map(label).join(', ')+(due.length>3?'…':''):(cnt.later?cnt.later+' later terug gepland':'');
   const fl=[['all','Alles'],['todo','Nog langs'],['later','Later terug'],['geld','Wel geld'],['online','Online'],['geen','Geen geld']];
