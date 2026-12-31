@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081120">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>The Long Season</title>
+<style>
+:root{--bg:#0f1b17;--card:#18291f;--ink:#f1ead8;--mute:#9fb3a4;--line:#2f4738;--acc:#f2b134;--red:#e0674f;--green:#7ccf8a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:16px}
+main{max-width:720px;margin:0 auto}
+h1{font:700 26px Georgia,serif;margin:4px 0 12px}h2{font:700 19px Georgia,serif;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+button{background:var(--line);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;text-align:left}
+button:hover,button:focus-visible{border-color:var(--acc)}
+button.go{background:var(--acc);color:#1b1503;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+input,select{font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.mute{color:var(--mute)}.good{color:var(--green)}.bad{color:var(--red)}
+.bar{display:grid;grid-template-columns:90px 1fr 56px;gap:8px;align-items:center}
+.bar i{display:block;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}.grid input,.grid select{width:100%}
+.pts{display:grid;grid-template-columns:100px 44px 40px 44px;gap:8px;align-items:center;margin-bottom:4px}.pts b{text-align:center}
+.who{display:flex;gap:12px;align-items:center;margin-bottom:8px}.num{font:700 26px Georgia,serif;background:var(--acc);color:#1b1503;border-radius:10px;min-width:54px;height:54px;display:grid;place-items:center}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:4px 7px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:nth-child(-n+3),td:nth-child(-n+3){text-align:left}
+body{background:radial-gradient(1200px 500px at 50% -100px,#1f4a63 0,#0f1b17 70%) fixed;--card:#172a22}
+.card{background:linear-gradient(180deg,#1d332a,#15251e);box-shadow:0 8px 24px #0006;border-radius:16px}
+button{border-radius:12px;background:linear-gradient(180deg,#355241,#283f32);box-shadow:0 2px 0 #0007;transition:transform .08s,border-color .15s}
+button:active{transform:translateY(2px);box-shadow:none}
+button.go{background:linear-gradient(180deg,#fff2,#0001),var(--acc)}
+h2{letter-spacing:.3px}
+.hero{border-radius:16px;overflow:hidden;margin-bottom:12px;border:1px solid var(--line)}.hero svg,.scene{display:block;width:100%;height:auto}
+.pcard{border:2px solid var(--acc);padding:0;overflow:hidden}
+.top{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:end;padding:10px 12px 0;background:repeating-linear-gradient(115deg,#ffffff0a 0 18px,transparent 18px 36px),linear-gradient(135deg,var(--team),#14231c)}
+.top h2{margin:0}.top .info{padding-bottom:10px;min-width:0}.top .mute{color:#e8e2d0}
+.ovr{align-self:start;text-align:center;background:#0009;border-radius:12px;padding:6px 10px}.ovr b{display:block;font:700 30px Georgia,serif;color:var(--acc)}.ovr small{font-size:10px}
+.body{padding:10px 14px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.chip{background:#0005;border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin:8px 0}.tile{background:#0005;border-radius:12px;padding:8px;text-align:center}.tile b{display:block;font:700 22px Georgia,serif}.tile small{color:var(--mute)}
+.pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}.pick button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px}
+.steps{display:grid;grid-template-columns:33fr 23fr 29fr 15fr;gap:4px;margin:0 0 10px}.steps i{height:7px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--acc)}.steps i.now{background:var(--ink)}
+.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px}.teams button{padding:4px;text-align:center}.teams button.sel{border-color:var(--acc);background:#6a5420}
+.preview{display:flex;gap:16px;align-items:center;justify-content:center;margin-bottom:12px;border-radius:14px;padding:10px;background:linear-gradient(135deg,var(--team),#14231c)}
+@keyframes fly{from{transform:translate(var(--fx),var(--fy)) scale(.2)}to{transform:none}}.ball{animation:fly .45s ease-in;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.reveal{animation:rise .3s ease-out both}@keyframes rise{from{opacity:0;transform:translateX(-10px)}}
+.feed{display:flex;flex-direction:column;gap:6px;margin:10px 0}.feed div{background:#0005;border-radius:10px;padding:8px 10px}.feed .big{border:1px solid var(--acc)}
+.dots{display:flex;flex-wrap:wrap;gap:3px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--red)}.dots i.w{background:var(--green)}
+tr.me td{color:var(--acc);font-weight:700}
+.past{display:flex;gap:12px;align-items:center;width:100%;margin-bottom:8px}
+.nav{position:sticky;bottom:8px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;background:#0c1713ee;border:1px solid var(--line);border-radius:16px;padding:6px;z-index:5}
+.nav button,.tabs button{text-align:center;box-shadow:none;background:none;border-color:transparent;padding:6px 2px;font-size:12px}.nav span{display:block;font-size:20px}
+.nav button.sel,.tabs button.sel{background:#355241;border-color:var(--acc)}.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:12px;background:#0005;border-radius:14px;padding:4px}
+.menu{display:flex;flex-direction:column;gap:10px}.menu button{text-align:center;padding:14px;font-size:17px}
+.item{display:flex;gap:10px;align-items:center;background:#0005;border-radius:12px;padding:10px;margin-bottom:8px}.item>span:first-child{font-size:26px}.item>div{flex:1;min-width:0}.item.off{opacity:.5}
+.meter{position:relative;height:34px;border-radius:10px;margin:14px 0;background:linear-gradient(90deg,#7a3030 0 32%,#8a7526 32% 43%,#2f7d5c 43% 57%,#8a7526 57% 68%,#7a3030 68%)}.meter i{position:absolute;top:-5px;bottom:-5px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;left:0}
+.big-btn{width:100%;text-align:center;font-size:20px;padding:16px}
+/* game skin */
+:root{--disp:"Arial Narrow","Roboto Condensed","Helvetica Neue",system-ui,sans-serif}
+body{padding:10px 10px 0;min-height:100vh;background:repeating-linear-gradient(115deg,#ffffff05 0 40px,transparent 40px 80px),radial-gradient(900px 500px at 50% -80px,#2a5f9e 0,#122a4a 45%,#081120 100%) fixed;-webkit-tap-highlight-color:transparent;user-select:none;--ink:#f6f7fb;--mute:#a9bbd6;--line:#34507a}
+main{max-width:560px;padding-bottom:8px}html,body{overflow-x:clip}@media (max-height:640px){.minis{display:none}.hud .stat b{font-size:16px}.hud .stats{margin-top:5px}}
+h1,h2{font-family:var(--disp);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:.5px}
+.card{background:linear-gradient(180deg,#1b3154,#101f39);border:2px solid #34507a;border-radius:8px;box-shadow:0 6px 0 #0006,inset 0 1px 0 #fff2}
+.card>h2:first-child{margin:-14px -14px 12px;padding:8px 14px;background:linear-gradient(100deg,var(--acc) 0 62%,#ffffff55 62% 65%,var(--acc) 65% 68%,transparent 68%);color:#12100a;border-radius:6px 6px 0 0;border-bottom:2px solid #0007}
+button{font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:.4px;border-radius:6px;background:linear-gradient(180deg,#4b73ad,#2a4775);border:2px solid #6f95cc;box-shadow:0 4px 0 #0a1628;color:#fff}
+button:hover,button:focus-visible{border-color:#fff;filter:brightness(1.12)}button:active{transform:translateY(4px);box-shadow:0 0 0 #0000}
+button small,button span small{text-transform:none;font-family:system-ui,sans-serif;font-weight:400;letter-spacing:0}
+button.go{background:linear-gradient(180deg,#ffffff88,#ffffff00 45%,#00000030),var(--acc);color:#1b1503;border-color:#fff8;font-style:italic;font-weight:900}
+.tile,.item,.chip,.feed div{background:#060d1a99}.tile b,.ovr b{font-family:var(--disp);font-style:italic;font-weight:900}
+.bar i,.steps i{background:#0a1426}
+.hud{position:sticky;top:0;z-index:6;margin:-10px -10px 12px;padding:8px 10px 10px;background:linear-gradient(135deg,var(--team) 0 38%,#0d1a30 38.2%);border-bottom:4px solid var(--acc);box-shadow:0 8px 18px #000a}
+.hrow{display:grid;grid-template-columns:54px 1fr auto auto;gap:8px;align-items:center}
+.face{width:54px;height:54px;border:2px solid var(--acc);border-radius:8px;background:#0007;overflow:hidden}.face svg{display:block}
+.who2{min-width:0;font-family:var(--disp)}.who2 b{display:block;font-size:18px;font-style:italic;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.who2 small{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud .ovr{align-self:center;background:linear-gradient(180deg,#ffffff55,#0000 50%),var(--acc);color:#14100a;border-radius:8px;padding:2px 10px;line-height:1.1}.hud .ovr b{color:#14100a;font-size:30px}
+.stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-top:8px}
+.stat{background:#000a;border:1px solid #ffffff2a;border-radius:5px;padding:3px 2px 5px;text-align:center;min-width:0}
+.stat small{display:block;font:700 10px var(--disp);text-transform:uppercase;color:var(--mute)}.stat b{font:900 italic 20px var(--disp)}.stat sup{font-size:10px;margin-left:1px}
+.stat i,.mini i{display:block;height:5px;margin:2px 4px 0;background:#ffffff22;border-radius:3px;overflow:hidden}.stat i b,.mini i b{display:block;height:100%}
+.minis{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-top:6px;font:700 11px var(--disp);text-transform:uppercase}.mini{display:grid;grid-template-columns:auto 1fr auto;gap:5px;align-items:center}.mini i{height:8px;margin:0}
+.nav{bottom:0;margin:0 -10px;border-radius:0;border:0;border-top:4px solid var(--acc);background:#081120f5;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button,.tabs button{background:none;border-color:transparent;box-shadow:none;color:#a9bbd6}.nav button.sel,.tabs button.sel{background:linear-gradient(180deg,#4b73ad,#1d3358);border-color:var(--acc);color:#fff}
+.menu button{font-size:20px;font-style:italic;text-align:left;padding:16px 20px;border-left:8px solid var(--acc)}
+.press{text-align:center;font:900 italic 13px var(--disp);letter-spacing:3px;color:var(--mute);text-transform:uppercase}
+.sound{position:fixed;top:8px;right:8px;z-index:8;padding:4px 8px}
+.enter>.card,.enter>.hero{animation:slide .28s ease-out both}.enter>.card:nth-of-type(2){animation-delay:.06s}@keyframes slide{from{opacity:0;transform:translateX(26px)}}
+.toast{animation:slide .3s ease-out;border-color:var(--acc);font:900 italic 16px var(--disp);text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* mobile */
+html{-webkit-text-size-adjust:100%;overscroll-behavior-y:contain}
+button{touch-action:manipulation;min-height:44px}
+input,select{font-size:16px;min-height:44px}
+.hud{padding-top:calc(8px + env(safe-area-inset-top))}
+body{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+.nav button{font-size:11px;min-width:0;overflow:hidden}
+.meter{height:48px}
+@media (hover:none){button:hover{filter:none}}
+@media (max-width:370px){.pick{grid-template-columns:1fr 1fr}.stat b{font-size:17px}.minis{grid-template-columns:1fr 1fr}.minis>span{display:none}.hrow{grid-template-columns:54px 1fr auto}.hrow>svg{display:none}.nav button{font-size:10px}.card{padding:10px}.card>h2:first-child{margin:-10px -10px 10px}}
+@media (max-height:520px){.hud,.nav{position:static}}
+.track{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin-bottom:12px}.track span{font:700 11px var(--disp);text-transform:uppercase;text-align:center;padding:5px 2px;border-bottom:4px solid var(--line);color:var(--mute)}.track span.now{border-color:var(--acc);color:#fff}.track span.done{border-color:#3fe08a}
+.opt{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:10px}.opt>span:first-child{font-size:28px;text-align:center}.opt b{font-size:17px}.opt.sel{border-color:var(--acc);background:linear-gradient(180deg,#6a5420,#3d3012)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.tag{font:700 11px var(--disp);background:#0007;border-radius:4px;padding:2px 6px}.tag.good{color:#3fe08a}.tag.bad{color:#ff8b73}
+.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ware{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#060d1a99;border:2px solid var(--line);border-radius:10px;padding:10px 8px}.ware.own{border-color:#3fe08a}.ware.lock{opacity:.55}.ware>span{font-size:32px}.ware small{flex:1}.ware button,.ware em{width:100%;text-align:center}
+.grade{font:900 italic 64px var(--disp);width:92px;height:92px;border-radius:50%;display:grid;place-items:center;border:5px solid currentColor;margin:0 auto 8px}
+.goal{margin-bottom:8px}.goal div{display:flex;justify-content:space-between;gap:8px}.goal i{display:block;height:8px;background:#0a1426;border-radius:4px;overflow:hidden}.goal i b{display:block;height:100%;background:var(--acc)}.goal.met i b{background:#3fe08a}
+details summary{cursor:pointer;font:900 italic 16px var(--disp);text-transform:uppercase;min-height:32px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.opts button{padding:6px 12px}.opts button.sel{border-color:var(--acc);background:linear-gradient(180deg,#8a6c22,#4a3910);box-shadow:0 0 0 2px var(--acc)}
+.opts .sw{width:44px;height:44px;padding:0;border-radius:50%}.lbl{font:900 italic 14px var(--disp);text-transform:uppercase}
+.preview{position:sticky;top:0;z-index:4;box-shadow:0 8px 14px #0008}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const TEAMS=["Diamondbacks","Braves","Orioles","Red Sox","Cubs","White Sox","Reds","Guardians","Rockies","Tigers","Astros","Royals","Angels","Dodgers","Marlins","Brewers","Twins","Mets","Yankees","Athletics","Phillies","Pirates","Padres","Giants","Mariners","Cardinals","Rays","Rangers","Blue Jays","Nationals"];
+const LEVELS=[{n:"Single-A",r:40,g:120},{n:"Double-A",r:49,g:130},{n:"Triple-A",r:57,g:140},{n:"MLB",r:64,g:162}];
+const ATTRS={H:["contact","power","eye","speed","defense"],P:["velocity","control","movement","stamina"]};
+const POS={C:"Catcher",IF:"Infielder",OF:"Outfielder",SP:"Starting pitcher",RP:"Relief pitcher"};
+const ORIGINS={hs:{n:"High school phenom",age:18,base:36,pot:[55,95]},col:{n:"College star",age:21,base:45,pot:[55,89]},intl:{n:"Raw international signee",age:18,base:32,pot:[48,99]}};
+const rnd=(a,b)=>a+Math.random()*(b-a), int=(a,b)=>Math.floor(rnd(a,b+1)), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pick=a=>a[int(0,a.length-1)];
+const noise=s=>(Math.random()+Math.random()+Math.random()-1.5)*s;
+const money=m=>"$"+(m>=1?m.toFixed(1)+"M":Math.round(m*1000)+"K");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S=null;
+const isP=()=>S.pos==="SP"||S.pos==="RP";
+const keys=()=>ATTRS[isP()?"P":"H"];
+function ovr(){const a=S.attr;
+  if(S.pos==="SP")return Math.round(a.velocity*.3+a.control*.3+a.movement*.3+a.stamina*.1);
+  if(S.pos==="RP")return Math.round(a.velocity*.36+a.control*.3+a.movement*.34);
+  const def=S.pos==="C"?.2:.12;
+  return Math.round(a.contact*.3+a.power*.28+a.eye*.2+a.speed*(.22-def)+a.defense*def)}
+
+const FIRST=["Marco","Jace","Tyler","Luis","Kenji","Andre","Cole","Rafael","Dmitri","Shane","Omar","Brody","Adrian","Alejandro","Amari","Anthony","Arjun","Austin","Beau","Benji","Blake","Braden","Brooks","Bryce","Caleb","Camden","Carter","Cedric","Chase","Chen","Christian","Clay","Colton","Connor","Cristian","Damon","Dante","Darius","Dax","Declan","Devin","Diego","Dominic","Duke","Dylan","Easton","Edgar","Elias","Emilio","Enrique","Ezra","Fernando","Finn","Francisco","Gavin","Grady","Grant","Griffin","Hank","Haruto","Hector","Hiroshi","Holden","Hugo","Hunter","Ian","Ivan","Jaden","Jalen","Javier","Jaxon","Jeremiah","Jett","Joaquin","Jordan","Jorge","Josiah","Julian","Junior","Kade","Kaito","Kazuki","Keaton","Keegan","Kieran","Knox","Kyle","Lance","Landon","Lorenzo","Lucas","Malik","Manny","Marcus","Mason","Maverick","Micah","Miguel","Miles","Min-ho","Nash","Nolan","Orlando","Oscar","Owen","Pablo","Parker","Paxton","Pedro","Preston","Ramon","Reid","Remy","Rhett","Ricardo","Riley","Rohan","Ronan","Rowan","Ryder","Sam","Sawyer","Sebastian","Seth","Shohei","Silas","Sota","Spencer","Tanner","Tate","Theo","Trevor","Tristan","Troy","Tucker","Victor","Vince","Walker","Warren","Weston","Xander","Yoshi","Zach","Zion"], LAST=["Vance","Ortega","Kimura","Holloway","Reyes","Brandt","Okafor","Sutter","Marlowe","Pena","Castell","Frost","Acosta","Aguilar","Albright","Alcantara","Archer","Ashford","Baptiste","Barrera","Barton","Beckett","Benitez","Blackwood","Boone","Bradshaw","Briggs","Buchanan","Cabrera","Caldwell","Callahan","Camacho","Cardenas","Carmichael","Chandler","Choi","Cisneros","Coleman","Contreras","Crawford","Crosby","Cruz","Dalton","Delgado","Dempsey","Donovan","Draper","Duarte","Easley","Ellison","Estrada","Everett","Fairbanks","Farrell","Figueroa","Fitzgerald","Flores","Forsythe","Fujimoto","Gallagher","Galvez","Garrison","Gentry","Goldberg","Gomez","Granger","Greer","Hagan","Hamada","Harlan","Hartley","Hashimoto","Hawkins","Hendrix","Herrera","Holbrook","Huang","Huerta","Iglesias","Ingram","Ito","Jennings","Joaquin","Kaplan","Keane","Kendrick","Kingsley","Kobayashi","Lachance","Landry","Langston","Larkin","Ledesma","Lockhart","Lombardi","Lugo","Maddox","Mahoney","Marquez","Matsuda","McAllister","McBride","Medina","Merrick","Molina","Montoya","Moreau","Morimoto","Navarro","Neville","Nguyen","Novak","Ochoa","Okada","Olsen","Ortiz","Osei","Paredes","Park","Patel","Pemberton","Perdomo","Petrov","Pittman","Quigley","Ramirez","Rawlings","Redding","Renteria","Rhodes","Rios","Rivas","Rollins","Romero","Rosales","Rutledge","Saito","Sandoval","Santana","Sawyer","Schaefer","Sheridan","Shimizu","Sinclair","Solano","Soto","Sterling","Strand","Suarez","Takeda","Tanaka","Tatum","Teague","Thorne","Tovar","Trujillo","Underwood","Urena","Valdez","Vargas","Vasquez","Vega","Vickers","Wagner","Walcott","Weaver","Westbrook","Whitfield","Winslow","Yamamoto","Yardley","York","Zamora","Zielinski"];
+const someName=()=>pick(FIRST)+" "+pick(LAST);
+const TRAITS={leader:["Born leader","Teammates warm to you faster"],showman:["Showman","Fans notice everything you do"],grinder:["Grinder","You tire more slowly"],student:["Student of the game","The manager trusts you sooner"],cool:["Ice in the veins","Better in showdowns"]};
+const AGENTS={shark:["The shark","Bigger contracts, fans grumble"],family:["Family friend","Steadier morale"],brand:["Brand builder","Bigger endorsement money"]};
+const ARSENAL=[["Four-seam fastball","velocity"],["Sinker","movement"],["Cutter","control"],["Slider","movement"],["Curveball","movement"],["Changeup","control"],["Splitter","velocity"],["Knuckleball","movement"]];
+const COLORS={Gold:"#f2b134",Crimson:"#e0565b",Royal:"#5b8def",Teal:"#38c1b0",Orange:"#f2823a",Purple:"#a77ee8"};
+const DIFF={rookie:["Rookie",3],pro:["Pro",0],legend:["Legend",-3]};
+let C={name:"Sam Rivera",nick:"",num:"27",pos:"IF",origin:"hs",hand:"R",team:"random",trait:"leader",agent:"family",color:"Gold",face:"Oval",eyes:"Brown",brows:"Flat",mouth:"Smile",extra:"None",cap:"Classic",jersey:"Home white",build:"Balanced",stance:"Standard",delivery:"Three-quarter",party:"Fist pump",bat:"Natural",town:"Chicago",skin:"1",hair:"Short",haircol:"Brown",beard:"None",diff:"pro",pts:{},arsenal:[0,3,5]};
+const spent=()=>Object.values(C.pts).reduce((a,b)=>a+b,0), POINTS=12;
+
+function addRel(k,v){
+  if(v>0&&((k==="teammates"&&S.trait==="leader")||(k==="fans"&&S.trait==="showman")||(k==="manager"&&S.trait==="student")))v=Math.round(v*1.5);
+  S.rel[k]=clamp(S.rel[k]+v,0,100);
+}
+function social(){
+  S.buddy=S.buddy||someName();relDefaults();
+    S.rival=S.rival||{name:someName(),war:0,heat:20};
+  S.buddy=S.buddy||someName();S.posts=S.posts||[];
+}
+const HANG_ICON={buddy:"🍔",team:"🍖",boss:"📋",fans:"✍️",cage:"⚾",rest:"😌",coach:"🎬",home:"🏠",press:"🎙️"};
+const HANGOUTS={
+  buddy:["Grab dinner with your buddy",()=>{S.rel.buddy=clamp(S.rel.buddy+12,0,100);addRel("teammates",3);S.morale+=6;S.fatigue+=4;return `You and ${S.buddy} talk ball until the place closes.`}],
+  team:["Host a team barbecue",()=>{addRel("teammates",10);S.fatigue+=7;return "Burgers, cards and a few new inside jokes."}],
+  boss:["Sit down with the manager",()=>{if(Math.random()<.75){addRel("manager",9);return "He likes that you asked for feedback."}addRel("manager",-4);return "Bad timing. He had a rough day."}],
+  fans:["Sign autographs after the game",()=>{addRel("fans",8);S.fatigue+=4;return "The line wraps around the dugout."}],
+  cage:["Extra reps with your buddy",()=>{S.season.clutch+=.5+S.rel.buddy/150;S.fatigue+=8;return `${S.buddy} spots a flaw and you fix it.`}],
+  rest:["Call home and switch off",()=>{S.fatigue-=12;S.morale+=5;return "Exactly what you needed."}],
+  coach:["Film with your coach",()=>{addRel("coach",12);S.fatigue+=4;return `${S.people.coach} walks you through every at-bat.`}],
+  home:["Fly family in",()=>{addRel("family",14);S.morale+=6;S.fatigue+=3;return "They sit behind the dugout all weekend."}],
+  press:["Give a long interview",()=>{if(Math.random()<.75){addRel("media",12);S.fame+=4;return `${S.people.reporter} gets a great story.`}addRel("media",-6);return "One quote gets twisted."}]
+};
+const POSTS={
+  humble:["Thank the fans",()=>{addRel("fans",5);addRel("teammates",2);return "Grateful for this city."}],
+  clip:["Post a highlight",()=>{addRel("fans",Math.random()<.7?9:-3);addRel("teammates",-3);return "Watch this one with the sound on."}],
+  trash:["Call out your rival",()=>{S.rival.heat=clamp(S.rival.heat+25,0,100);addRel("fans",11);addRel("manager",-6);return `Still waiting for ${S.rival.name} to show up.`}],
+  cheer:["Hype up a teammate",()=>{addRel("teammates",8);S.rel.buddy=clamp(S.rel.buddy+5,0,100);return `Nobody works harder than ${S.buddy}.`}]
+};
+const REPLIES=[["diehard_dana","this is my guy"],["BleacherBen","post less, hit more"],["statsnerd42","the numbers back this up"],["mom","so proud of you sweetie"],["hotdog_harold","trade him. no wait, keep him"],["rivalfan88","overrated"]];
+function makePost(k){
+  const text=POSTS[k][1](), [who,said]=pick(REPLIES);
+  S.posts.unshift({text,who,said,likes:Math.round((S.rel.fans+S.fame+5)*rnd(20,90))});S.posts=S.posts.slice(0,3);
+}
+
+
+
+const SKIN=["#f6d3b0","#e0ac7e","#c68a5b","#9a6440","#6b4129"], HAIR={Short:1,Curly:2,Long:3,Shaved:0}, HAIRCOL={Black:"#1c1613",Brown:"#5a3820",Blond:"#d8b15a",Red:"#a4462a"}, BEARD={None:0,Stubble:1,"Full beard":2,Moustache:3};
+const PALETTE=["#8e2f4f","#2f5f8e","#2f7d5c","#a8582a","#5b438f","#2b6f78","#8a7526","#7a3030","#3d4f9c","#4d6b2f"];
+/* team: [main color, trim color, emblem]. Emblems are original, drawn on a 64x64 grid. F = filled with trim, L = trim line, W = white */
+const F=d=>`<path d="${d}" fill="T"/>`, W=d=>`<path d="${d}" fill="#fff"/>`, L=(d,w=4,c="T")=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`, O=(x,y,r,c="#fff")=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+const star=(x,y,r,c)=>`<path d="M${[...Array(10)].map((_,i)=>{const a=Math.PI*(i/5-.5),q=i%2?r*.45:r;return (x+Math.cos(a)*q).toFixed(1)+" "+(y+Math.sin(a)*q).toFixed(1)}).join("L")}z" fill="${c}"/>`;
+const LOOKS={
+ Diamondbacks:["#8b1c34","#e3d4ad",L("M17 42q8-12 15 0t15-2q4-10-6-16",5)+O(39,23,4)],
+ Braves:["#13274f","#ce1141",L("M22 50V15",4,"#fff")+F("M24 16q10-6 21 1v17q-11-7-21-1z")],
+ Orioles:["#1b1b1b","#f26522",F("M45 14C25 17 18 31 21 46c16-2 27-13 24-32z")+L("M17 51L39 23",3,"#fff")],
+ "Red Sox":["#0c2340","#c8102e",O(32,32,17)+L("M22 19q9 13 0 26M42 19q-9 13 0 26",3)],
+ Cubs:["#0e3386","#cc3433",W("M32 30c8 0 15 10 11 17-3 5-7 1-11 1s-8 4-11-1c-4-7 3-17 11-17z")+O(18,29,5)+O(26,19,5)+O(38,19,5)+O(46,29,5)],
+ "White Sox":["#1f1f1f","#c4ced4",W("M32 11l21 21-21 21-21-21z")+L("M26 19v26M32 14v36M38 19v26",3,"#1f1f1f")],
+ Reds:["#c6011f","#f4f1e8",L("M32 13v8M32 43v8M13 32h8M43 32h8M19 19l5 5M40 40l5 5M45 19l-5 5M24 40l-5 5",6)+L("M32 22a10 10 0 1 1-.1 0",6)],
+ Guardians:["#00385d","#e50022",F("M32 12l18 7v12c0 11-9 18-18 22-9-4-18-11-18-22V19z")+L("M23 31l7 8 12-14",5,"#fff")],
+ Rockies:["#33006f","#c4ced4",F("M10 47l15-25 8 12 7-10 14 23z")+W("M25 22l5 8-5-3-4 3zM40 24l5 8-5-3-3 3z")],
+ Tigers:["#0c2340","#fa4616",L("M20 15q4 18-3 34M33 13q5 20-2 39M46 15q4 18-3 34",6)],
+ Astros:["#002d62","#eb6e1f",W("M45 13c-13 3-20 14-22 25l8 8c11-2 19-14 14-33z")+F("M23 33l-9 4 8 4zM31 46l-4 9-4-8zM22 41q-9 4-9 12 8 0 13-8z")+O(36,26,4,"#002d62")],
+ Royals:["#004687","#c5a253",F("M13 22l10 10 9-17 9 17 10-10-5 25H18z")+L("M19 52h26",4,"#fff")],
+ Angels:["#ba0021","#c4ced4",L("M22 16a10 4 0 1 0 20 0a10 4 0 1 0-20 0",3)+W("M31 49C17 47 11 37 11 26q8 8 20 9zM33 49c14-2 20-12 20-23q-8 8-20 9z")],
+ Dodgers:["#005a9c","#ef3e42",O(39,32,13)+L("M11 23h14M8 32h15M11 41h14")],
+ Marlins:["#1c1c1c","#00a3e0",F("M10 35q17-19 37-6l9-8-3 13 3 13-9-8q-18 13-37-4z")+O(20,32,2.5)+L("M25 24q9-13 20 2",3)],
+ Brewers:["#12284b","#ffc52f",L("M32 53V17",3)+[18,27,36].map(y=>F(`M32 ${y+8}q-13-1-12-12 11 1 12 12zM32 ${y+8}q13-1 12-12-11 1-12 12z`)).join("")],
+ Twins:["#002b5c","#d31145",star(24,30,13,"#fff")+star(42,37,13,"T")],
+ Mets:["#002d72","#ff5910",F("M32 23c14-9 23 5 17 18-4 10-10 14-17 10-7 4-13 0-17-10-6-13 3-27 17-18z")+L("M32 23q0-7 6-11",3,"#fff")],
+ Yankees:["#0c2340","#c4ced4",F("M16 44l-3-22 11 10 8-19 8 19 11-10-3 22z")+L("M19 51h26",5,"#fff")+O(32,13,3)],
+ Athletics:["#003831","#efb21e",F("M32 10l5 10 9-3-3 11 9 5-10 5 3 8-11-3-2 11-2-11-11 3 3-8-10-5 9-5-3-11 9 3z")],
+ Phillies:["#e81828","#f4f1e8",F("M32 13c11 0 12 9 13 20l6 11H13l6-11c1-11 2-20 13-20z")+O(32,49,5)],
+ Pirates:["#27251f","#fdb827",L("M32 20a12 12 0 1 1-.1 0",5)+L("M32 9v46M9 32h46M16 16l32 32M48 16L16 48",3)+O(32,32,5)],
+ Padres:["#2f241d","#ffc425",F("M14 52V27q18-28 36 0v25h-9V33q-9-13-18 0v19z")+O(32,27,4)],
+ Giants:["#27251f","#fd5a1e",L("M20 52V13M44 52V13M8 41q9-4 12-28 12 36 24 0 3 24 12 28",4)+L("M8 44h48",5,"#fff")],
+ Mariners:["#0c2c56","#00a19a",L("M32 13a19 19 0 1 1-.1 0",3)+W("M32 12l6 20h-12z")+F("M32 52l-6-20h12z")+F("M12 32l16-4v8zM52 32l-16-4v8z")],
+ Cardinals:["#c41e3a","#fedb00",W("M41 12q-10 3-15 13c-9 5-13 13-14 26l14-9c13 5 23-4 22-16l8-4-9-4q-1-5-6-6z")+O(41,23,2.5,"#c41e3a")+F("M48 21l10 4-10 5z")],
+ Rays:["#092c5c","#8fbce6",O(32,32,10,"#f5d130")+L("M32 9v8M32 47v8M9 32h8M47 32h8M16 16l6 6M42 42l6 6M48 16l-6 6M22 42l-6 6")],
+ Rangers:["#003278","#c0111f",star(32,33,23,"#fff")+O(32,33,7,"T")],
+ "Blue Jays":["#134a8e","#e8291c",F("M32 9l5 11 7-4-2 14 9-7 2 7 6 2-13 13 2 7-13-3v9h-6v-9l-13 3 2-7L5 32l6-2 2-7 9 7-2-14 7 4z")],
+ Nationals:["#ab0003","#14225a",W("M16 41q0-21 16-21t16 21z")+L("M32 20V10",3,"#fff")+F("M13 42h38v5H13zM17 47h4v9h-4zM27 47h4v9h-4zM37 47h4v9h-4zM47 47h-4v9h4z")]
+};
+const teamColor=t=>(LOOKS[t]||LOOKS.Mets)[0];
+function logo(team,size=40){
+  const [main,trim,art]=LOOKS[team]||LOOKS.Mets;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 64 64" role="img" aria-label="${team} emblem"><circle cx="32" cy="32" r="31" fill="#f4f1e8"/><circle cx="32" cy="32" r="29" fill="${main}"/><circle cx="32" cy="32" r="26" fill="none" stroke="${trim}" stroke-width="1.5"/><g transform="translate(5.8 5.8) scale(.82)">${art.replace(/"T"/g,`"${trim}"`)}</g></svg>`;
+}
+const EYES={Brown:"#4a2c17",Blue:"#2f6fb5",Green:"#3c7a48",Hazel:"#8a6a2a",Dark:"#14100e"};
+const FACE={Oval:[18,21],Round:[20,20],Long:[16,23],Square:[19,20]};
+const BROWS=["Flat","Raised","Determined"], MOUTHS=["Smile","Grin","Serious","Smirk"], EXTRAS=["None","Glasses","Shades","Eye black","Chain","Sweatband"], CAPS=["Classic","Backwards","Batting helmet","No cap"], JERSEYS=["Home white","Road gray","Alternate","Pinstripes","Throwback cream"];
+function avatar(o,size=96){
+  const sk=SKIN[o.skin]||SKIN[1], hc=HAIRCOL[o.haircol]||HAIRCOL.Brown, cap=teamColor(o.team), h=HAIR[o.hair]??1, b=BEARD[o.beard]??0, acc=COLORS[o.color];
+  const [rx,ry]=FACE[o.face]||FACE.Oval, eye=EYES[o.eyes]||EYES.Dark, jersey=o.jersey||"Home white", cs=o.cap||"Classic", x=o.extra||"None";
+  const shirt={"Home white":"#f4f1e8","Road gray":"#b9bec6",Alternate:cap,Pinstripes:"#f4f1e8","Throwback cream":"#ecdcae"}[jersey];
+  const hair=[`<path d="M31 42h5v10h-4zM64 42h5l-1 10h-4z" fill="${hc}" opacity=".35"/>`,`<path d="M30 38h7v16q-6-4-7-16zM63 38h7q-1 12-7 16z" fill="${hc}"/>`,[31,30,34,38,66,70,69,63].map((x,i)=>`<circle cx="${x}" cy="${[40,48,55,40,40,47,55,40][i]}" r="6" fill="${hc}"/>`).join(""),`<path d="M29 38h11v36q-12 0-13-10zM60 38h11l2 26q-1 10-13 10z" fill="${hc}"/>`][h];
+  const brows={Flat:"M39 44h8M53 44h8",Raised:"M39 45q4-4 8-1M53 44q4-3 8 1",Determined:"M39 42l8 3M61 42l-8 3"}[o.brows]||"M39 44h8M53 44h8";
+  const mouth={Smile:'<path d="M44 63q6 4 12 0" stroke="#7a3b30" stroke-width="2" fill="none"/>',Grin:'<path d="M43 62q7 9 14 0z" fill="#fff" stroke="#7a3b30" stroke-width="1.5"/>',Serious:'<path d="M45 64h10" stroke="#7a3b30" stroke-width="2"/>',Smirk:'<path d="M45 65q7 1 11-4" stroke="#7a3b30" stroke-width="2" fill="none"/>'}[o.mouth]||"";
+  const top=cs==="No cap"?(h?`<path d="M31 45q-2-19 19-19t19 19q-6-10-19-10t-19 10z" fill="${hc}"/>`:""):cs==="Backwards"?`<path d="M30 40q0-20 20-20t20 20q-20-6-40 0z" fill="${cap}"/><path d="M42 36q8-7 16 0z" fill="${sk}"/><path d="M42 36q8-4 16 0" stroke="${acc}" stroke-width="2" fill="none"/>`:cs==="Batting helmet"?`<path d="M27 46q-4-30 23-30t23 30l-8-2q-2-6-15-6t-15 6z" fill="${cap}"/><rect x="${o.hand==="L"?64:26}" y="40" width="10" height="18" rx="5" fill="${cap}"/><path d="M36 24q10-7 24-1" stroke="#fff8" stroke-width="3" fill="none"/><circle cx="50" cy="28" r="6" fill="${acc}"/>`:`<path d="M29 39q0-22 21-22t21 22q-21-6-42 0z" fill="${cap}"/><path d="M29 39q21-7 42 0 1 5-3 6-18-7-36 0-4-1-3-6z" fill="#0006"/><circle cx="50" cy="27" r="6" fill="${acc}"/>`;
+  const extra={Glasses:`<g fill="none" stroke="#222" stroke-width="1.8"><circle cx="43" cy="49" r="6"/><circle cx="57" cy="49" r="6"/><path d="M49 49h2M37 49l-5-2M63 49l5-2"/></g>`,Shades:`<path d="M34 45h15v5q-1 5-7 5t-8-7zM66 45H51v5q1 5 7 5t8-7z" fill="#111"/><path d="M48 47h4" stroke="#111" stroke-width="2"/><path d="M37 47l5 0" stroke="#fff8" stroke-width="1.5"/>`,"Eye black":`<path d="M37 54h10M53 54h10" stroke="#111" stroke-width="3.5" stroke-linecap="round"/>`,Chain:`<path d="M42 72q8 20 16 0" stroke="#f2c34a" stroke-width="2.5" fill="none" stroke-dasharray="3 1"/><circle cx="50" cy="83" r="3.5" fill="#f2c34a"/>`,Sweatband:`<path d="M31 37q19-7 38 0v5q-19-6-38 0z" fill="${acc}"/>`}[x]||"";
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Player portrait">
+  <path d="M12 100q4-24 26-28h24q22 4 26 28z" fill="${shirt}"/>${jersey==="Pinstripes"?`<path d="M20 100V84M28 100V76M36 100V73M64 100V73M72 100V76M80 100V84" stroke="${cap}" stroke-width="1.2"/>`:""}<path d="M38 72l12 12 12-12" fill="none" stroke="${acc}" stroke-width="4"/><path d="M26 78v22M74 78v22" stroke="${jersey==="Alternate"?"#fff":cap}" stroke-width="3"/>
+  <path d="M42 62h16v14q-8 8-16 0z" fill="${sk}"/>${h===3?hair:""}<ellipse cx="50" cy="50" rx="${rx}" ry="${ry}" fill="${sk}"/>${o.face==="Square"?`<path d="M31 50h38v10q-4 11-19 11t-19-11z" fill="${sk}"/>`:""}${h!==3?hair:""}
+  <circle cx="43" cy="49" r="2.6" fill="${eye}"/><circle cx="57" cy="49" r="2.6" fill="${eye}"/><path d="${brows}" stroke="${h?hc:"#3a2a20"}" stroke-width="2" fill="none"/>
+  ${b===2?`<path d="M32 52q2 24 18 22t18-22q-6 9-18 9t-18-9z" fill="${hc}"/>`:b===1?`<path d="M34 56q4 17 16 16t16-16q-8 7-16 7t-16-7z" fill="${hc}" opacity=".35"/>`:""}${b===3?`<path d="M41 60q9-6 18 0-9 1-18 0z" fill="${hc}" stroke="${hc}" stroke-width="2"/>`:""}
+  ${mouth}${extra==="Sweatband"?"":""}${extra&&x!=="Sweatband"?extra:""}${top}${x==="Sweatband"?extra:""}</svg>`;
+}
+
+/* style choices that also shape ratings */
+const BUILDS={Balanced:["No change",{}],Lean:["Quicker and more precise, less muscle",{speed:4,power:-3,control:3,velocity:-2}],Powerful:["Stronger but slower",{power:4,speed:-3,velocity:2,movement:-1}],Tall:["Long levers",{power:2,contact:-1,velocity:4,control:-3}]};
+const STANCES={Standard:["No change",{}],Open:["Sees it better",{eye:3,power:-1}],Crouched:["Puts it in play",{contact:3,power:-2}],"Big leg kick":["Swings for distance",{power:4,contact:-3}]};
+const DELIVERIES={"Three-quarter":["No change",{}],Overhand:["More heat",{velocity:3,movement:-2}],Sidearm:["More movement",{movement:4,velocity:-3}],Submarine:["Wild movement, little heat",{movement:6,velocity:-5,control:-1}]};
+const PARTIES={"Fist pump":"You pump your fist all the way to the dugout.","Bat flip / stare down":"The stare-and-flip goes viral.","Point to the sky":"You point to the sky as the crowd rises.","Stone cold":"You don't even smile. Ice."};
+const BATS={Natural:"#c99a5b",Black:"#222222",Flame:"#d9502e",Ocean:"#2f7fc0",Pink:"#e46ea4"};
+const fx=o=>Object.entries(o).map(([k,v])=>`${v>0?"+":""}${v} ${k}`).join(", ");
+const HOMETOWNS=["Chicago","Santo Domingo","Osaka","Caracas","Houston","Amsterdam","San Juan","Toronto","Atlanta","Seoul","Havana","Sydney"];
+function randomLook(){
+  Object.assign(C,{skin:String(int(0,SKIN.length-1)),hair:pick(Object.keys(HAIR)),haircol:pick(Object.keys(HAIRCOL)),beard:pick(Object.keys(BEARD)),face:pick(Object.keys(FACE)),eyes:pick(Object.keys(EYES)),brows:pick(BROWS),mouth:pick(MOUTHS),extra:pick(EXTRAS),cap:pick(CAPS),jersey:pick(JERSEYS),color:pick(Object.keys(COLORS)),bat:pick(Object.keys(BATS)),num:String(int(0,99)),name:someName(),town:pick(HOMETOWNS)});
+}
+
+function ballpark(title){
+  const lights=x=>`<path d="M${x} 112V34" stroke="#7b8f98" stroke-width="4"/><rect x="${x-18}" y="18" width="36" height="18" rx="3" fill="#2c3d46"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${x-10+(i%3)*10}" cy="${23+Math.floor(i/3)*8}" r="3" fill="#fff6c2"/>`).join("")}`;
+  return `<div class="hero"><svg viewBox="0 0 600 240" role="img" aria-label="${title}"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#0d1b3a"/><stop offset="1" stop-color="#e08a52"/></linearGradient></defs>
+  <rect width="600" height="240" fill="url(#sky)"/>${[[40,20],[130,44],[210,16],[390,28],[470,12],[560,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#fff"/>`).join("")}${lights(60)}${lights(540)}
+  <path d="M0 110Q300 70 600 110V150H0z" fill="#26343d"/>${Array.from({length:110},(_,i)=>`<circle cx="${(i*47)%600}" cy="${108+(i*13)%30}" r="2.4" fill="${PALETTE[i%10]}"/>`).join("")}
+  <path d="M0 140Q300 112 600 140V240H0z" fill="#2f7a45"/><path d="M300 236L170 186Q300 128 430 186Z" fill="#b9794a"/><path d="M300 224L225 188L300 158L375 188Z" fill="#3a8a4f"/>
+  ${[[300,224],[225,188],[300,158],[375,188]].map(([x,y])=>`<path d="M${x} ${y-5}l7 5-7 5-7-5z" fill="#fff"/>`).join("")}
+  <text x="300" y="66" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="50" fill="#fff4d6" stroke="#8e2f2f" stroke-width="7" paint-order="stroke">${title}</text>
+  <path d="M190 80Q300 98 410 80" fill="none" stroke="#f2b134" stroke-width="4"/></svg></div>`;
+}
+function duelScene(d){
+  const b=d.spot, px=isP()?"#e9e4d4":teamColor(S.team);
+  return `<svg class="scene" viewBox="0 0 400 250" role="img" aria-label="Strike zone view" style="border-radius:12px"><rect width="400" height="250" fill="#14263a"/><rect y="70" width="400" height="40" fill="#26343d"/><rect y="106" width="400" height="144" fill="#2f7a45"/>
+  <ellipse cx="200" cy="120" rx="60" ry="13" fill="#b9794a"/><g fill="#d9d4c4"><circle cx="200" cy="74" r="8"/><path d="M190 83h20l4 22-7 1-1 16h-6l-2-14-4 14h-6l2-18z"/></g>
+  <ellipse cx="200" cy="245" rx="150" ry="45" fill="#b9794a"/><path d="M172 226h56v10l-28 12-28-12z" fill="#fff"/>
+  <rect x="165" y="128" width="70" height="80" fill="#ffffff14" stroke="#fff" stroke-width="2"/><path d="M188 128v80M212 128v80M165 155h70M165 182h70" stroke="#fff4" />
+  <g transform="translate(${S.hand==="L"&&!isP()?300:100} 232)"><circle cy="-118" r="14" fill="${px}"/><path d="M-20 -102h40l6 52h-12l8 50h-13l-9-42-9 42h-13l8-50h-12z" fill="${px}"/><path d="M${S.hand==="L"&&!isP()?"-10 -90L-34 -160":"10 -90L34 -160"}" stroke="${BATS[S.bat]||BATS.Natural}" stroke-width="7" stroke-linecap="round"/></g>
+  ${b?`<g class="ball" style="--fx:${200-b[0]}px;--fy:${90-b[1]}px"><circle cx="${b[0]}" cy="${b[1]}" r="9" fill="#fff"/><path d="M${b[0]-5} ${b[1]-7}q5 7 0 14M${b[0]+5} ${b[1]-7}q-5 7 0 14" stroke="#c33" fill="none"/></g>`:""}</svg>`;
+}
+const spot=zone=>zone?[rnd(175,225),rnd(138,198)]:[Math.random()<.5?rnd(128,152):rnd(248,272),rnd(120,215)];
+const lamps=(label,n,max,col)=>`<span class="chip">${label} ${Array.from({length:max},(_,i)=>`<span style="color:${i<n?col:"#ffffff33"}">●</span>`).join("")}</span>`;
+const tiles=list=>`<div class="tiles">${list.map(([v,l])=>`<div class="tile"><b>${v}</b><small>${l}</small></div>`).join("")}</div>`;
+const seasonTiles=h=>tiles(isP()?[[h.ERA.toFixed(2),"ERA"],[h.W+"-"+h.L,"W-L"],[h.K,"strikeouts"],[h.SV?h.SV:h.IP,h.SV?"saves":"innings"],...(h.lv===3?[[h.WAR.toFixed(1),"WAR"]]:[])]:[[f3(h.AVG),"average"],[h.HR,"home runs"],[h.RBI,"RBI"],[f3(h.OPS),"OPS"],...(h.lv===3?[[h.WAR.toFixed(1),"WAR"]]:[])]);
+const honor=a=>`<span class="chip">${a==="World Series"||a==="MVP"||a==="Cy Young"?"🏆":"🏅"} ${a}</span>`;
+
+const DIVS={"AL East":["Orioles","Red Sox","Yankees","Rays","Blue Jays"],"AL Central":["White Sox","Guardians","Tigers","Royals","Twins"],"AL West":["Astros","Angels","Athletics","Mariners","Rangers"],"NL East":["Braves","Marlins","Mets","Phillies","Nationals"],"NL Central":["Cubs","Reds","Brewers","Pirates","Cardinals"],"NL West":["Diamondbacks","Rockies","Dodgers","Padres","Giants"]};
+const divOf=t=>Object.keys(DIVS).find(d=>DIVS[d].includes(t));
+const MARKS={H:[1,100,500,1000,1500,2000,2500,3000],HR:[1,50,100,200,300,400,500,600,700],SB:[100,300,500],K:[1,100,500,1000,2000,3000],W:[1,50,100,200,300],SV:[1,100,200,300,400]};
+const MARKNAME={H:"hit",HR:"home run",SB:"stolen base",K:"strikeout",W:"win",SV:"save"};
+function highlights(c,before){
+  const out=[], add=(icon,text,big,fame=0)=>{out.push({icon,text,big});S.fame+=S.level===3?fame:0};
+  if(!c.G){add("🩼","You watched this stretch from the dugout.");return out}
+  const x=statLine(c);
+  if(!isP()){
+    if(c.HR>=3&&Math.random()<.45)add("💥","Two home runs in one night.",false,2);
+    if(c.HR&&Math.random()<.04+S.attr.power/1500)add("🌊","A moonshot that landed in the upper deck.",false,2);
+    if(x.AVG>=.3&&Math.random()<.6)add("🔥",`A ${int(10,8+Math.round(x.AVG*60))}-game hitting streak.`,false,2);
+    if(Math.random()<.18)add("🎉","Walk-off single. You get the ice bath.",false,3);
+    if(c.SB>8&&Math.random()<.5)add("💨","Three steals in one game.",false,1);
+    if(S.attr.defense>55&&Math.random()<.25)add("🧤","A diving play that led every highlight show.",false,2);
+    if(x.AVG<.21)add("🥶",`You went ${int(14,27)} at-bats without a hit.`);
+  }else{
+    const sp=S.pos==="SP";
+    if(sp&&x.ERA<3.4&&Math.random()<.35)add("🧱","A complete-game shutout.",false,4);
+    if(sp&&x.ERA<3&&Math.random()<.05)add("✨","NO-HITTER. Your catcher nearly tackles you.",true,15);
+    if(c.K>c.IP*1.1&&Math.random()<.6)add("🔥",sp?`${int(11,15)} strikeouts in a single start.`:"You struck out the side on nine pitches.",false,3);
+    if(!sp&&c.SV>5&&Math.random()<.4)add("🔒","A long streak of saves without a run.",false,2);
+    if(x.ERA>5.5)add("💣","A first-inning disaster you'd rather forget.");
+  }
+  if(S.level===3)for(const k of Object.keys(MARKS)){
+    if((isP()?["H","HR","SB"]:["K","W","SV"]).includes(k))continue;
+    const was=before[k]||0, now=was+(c[k]||0), hit=MARKS[k].filter(m=>was<m&&now>=m).pop();
+    if(hit)add("🏅",hit===1?`Your first big league ${MARKNAME[k]}!`:`Milestone: career ${MARKNAME[k]} number ${hit.toLocaleString("en-US")}.`,true,hit===1?3:6);
+  }
+  if(!out.length)add("📅","A quiet, workmanlike stretch.");
+  return out;
+}
+function careerSoFar(){
+  const t=totals(), tot=S.season.tot;
+  for(const k of["H","HR","SB","K","W","SV"])t[k]+=S.level===3?tot[k]||0:0;
+  return t;
+}
+function liveCard(){
+  const v=S.live, mlb=v.mlb;let n=0;const d=()=>`style="animation-delay:${(n++*.35).toFixed(2)}s"`;
+  return `<div class="card"><h2 >${v.title}</h2><div class="dots reveal" ${d()}>${v.dots.map(w=>`<i class="${w?"w":""}"></i>`).join("")}</div><p class="mute">Team went ${v.dots.filter(Boolean).length}-${v.dots.filter(w=>!w).length}</p>
+  <div class="feed">${v.items.map(h=>`<div class="reveal ${h.big?"big":""}" ${d()}>${h.icon} ${h.text}</div>`).join("")}</div>${v.line?`<p class="reveal" ${d()}><b>Your line:</b> ${v.line}</p>`:""}${mlb?`<div class="reveal scroll" ${d()}>${v.table}</div>`:""}<p>${btn("Continue","live","go")}</p></div>`;
+}
+function simRest(){
+  let guard=0;
+  while(["plan","clubhouse","duel"].includes(S.phase)&&guard++<200){
+    if(S.phase==="plan")playStretch(S.fatigue>60?"rest":"steady");
+    else if(S.phase==="clubhouse")S.phase="plan";
+    else if(S.duel.done){S.log=[S.duel.last];if(S.season.i>=4)endSeason();else S.phase="plan"}
+    else throwPitch(int(0,2),pick(isP()?["zone","chase"]:["power","contact","take"]));
+  }
+}
+
+const readPast=()=>{try{return JSON.parse(localStorage.getItem("careerSimPast"))||[]}catch(e){return []}};
+let PAST=readPast(), VIEW=null;
+function writePast(){try{localStorage.setItem("careerSimPast",JSON.stringify(PAST))}catch(e){}}
+function archive(){
+  if(!S||S.archived||!S.history.length)return;
+  S.archived=true;
+  const c=JSON.parse(JSON.stringify(S));delete c.season;delete c.league;delete c.recap;delete c.goalList;delete c.live;delete c.duel;
+  c.finished=c.phase==="retired";PAST.unshift(c);PAST=PAST.slice(0,30);writePast();
+}
+function withCareer(c,fn){const old=S;S=c;try{return fn()}finally{S=old}}
+function careerSummary(){
+  const t=totals();
+  return isP()?`${t.W} wins · ${t.SV} saves · ${t.K} K · ${t.IP?(t.ER*9/t.IP).toFixed(2):"-"} ERA`:`${t.H} hits · ${t.HR} HR · ${t.RBI} RBI · ${t.SB} SB`;
+}
+function pastScreen(){
+  if(VIEW==="list"){
+    const rows=PAST.map((c,i)=>withCareer(c,()=>{const l=legacy();return `<button class="past" data-act="see:${i}">${avatar(c,56)}${logo(c.team,34)}<span><b>${esc(c.name)}</b> · ${POS[c.pos]}<br><small>${c.finished?l.tier:"Left unfinished"} · score ${l.score} · ${totals().seasons} MLB seasons</small></span></button>`})).join("");
+    const best=(label,fn)=>{const list=PAST.map(c=>withCareer(c,()=>[fn(totals()),c.name])).sort((a,b)=>b[0]-a[0]);return list.length&&list[0][0]>0?[[Math.round(list[0][0]*10)/10,label+" · "+esc(list[0][1])]]:[]};
+    return `<div class="card"><h2>Past careers</h2>${PAST.length?tiles([...best("WAR",t=>t.WAR),...best("home runs",t=>t.HR),...best("hits",t=>t.H),...best("wins",t=>t.W),...best("strikeouts",t=>t.K),...best("saves",t=>t.SV)])+rows:`<p class="mute">No careers here yet. Retire a player and they'll show up.</p>`}<p>${btn("Back","back","go")}</p></div>`;
+  }
+  const c=PAST[VIEW];
+  return withCareer(c,()=>{const l=legacy();return header()+`<div class="card"><h2>${c.finished?l.tier:"Left unfinished"}</h2><p>${totals().seasons} MLB seasons · ${totals().WAR.toFixed(1)} WAR · ${careerSummary()}</p><p>Legacy score ${l.score} · ${c.rings} rings · ${money(c.earn)} earned</p><div class="chips">${c.awards.map(a=>`<span class="chip">🏅 ${a}</span>`).join("")}</div></div>`+table()+`<p class="row">${btn("Back to past careers","past")}${btn("Delete this career","del:"+VIEW)}</p>`});
+}
+
+function creator(){
+  const pitcher=C.pos==="SP"||C.pos==="RP";
+  const sel=(k,label,opts)=>`<label>${label}<br><select data-field="${k}">${opts.map(([v,t])=>`<option value="${v}" ${C[k]===v?"selected":""}>${t}</option>`).join("")}</select></label>`;
+  const txt=(k,label,max)=>`<label>${label}<br><input data-field="${k}" maxlength="${max}" value="${esc(C[k])}"></label>`;
+  const tm=C.team==="random"?TEAMS[0]:C.team;
+  const list=a=>a.map(v=>[v,v]);
+  const opt=(k,label,items,swatch)=>`<div class="lbl">${label}${swatch&&k!=="skin"?": "+C[k]:""}</div><div class="opts">${items.map(([v,t])=>swatch?`<button class="sw ${C[k]===v?"sel":""}" style="background:${t}" data-act="set:${k},${v}" aria-label="${label} ${v}"></button>`:btn(t,`set:${k},${v}`,C[k]===v?"sel":"")).join("")}</div>`;
+  const note=([text,mods])=>{const mine=Object.fromEntries(Object.entries(mods).filter(([k])=>ATTRS[pitcher?"P":"H"].includes(k)));return `<p class="mute" style="margin-top:-8px">${text}${Object.keys(mine).length?": "+fx(mine):""}</p>`};
+  const panes={
+    id:`<div class="grid">${txt("name","Name",24)}${txt("nick","Nickname (optional)",16)}${txt("num","Jersey number",2)}${sel("pos","Position",Object.entries(POS))}${sel("hand",pitcher?"Throws":"Bats",pitcher?[["R","Right"],["L","Left"]]:[["R","Right"],["L","Left"],["S","Switch"]])}${sel("origin","Background",Object.entries(ORIGINS).map(([k,o])=>[k,`${o.n} (age ${o.age})`]))}${sel("trait","Personality",Object.entries(TRAITS).map(([k,v])=>[k,v[0]]))}${sel("agent","Agent",Object.entries(AGENTS).map(([k,v])=>[k,v[0]]))}${sel("diff","Difficulty",Object.entries(DIFF).map(([k,v])=>[k,v[0]]))}</div><p class="mute">${TRAITS[C.trait][1]}. Agent: ${AGENTS[C.agent][1].toLowerCase()}.</p>`,
+    look:opt("skin","Skin tone",SKIN.map((c,i)=>[String(i),c]),true)+opt("face","Face shape",list(Object.keys(FACE)))+opt("eyes","Eye color",Object.entries(EYES),true)+opt("brows","Eyebrows",list(BROWS))+opt("mouth","Expression",list(MOUTHS))+opt("hair","Hair style",list(Object.keys(HAIR)))+opt("haircol","Hair color",Object.entries(HAIRCOL),true)+opt("beard","Facial hair",list(Object.keys(BEARD))),
+    gear:opt("cap","Headwear",list(CAPS))+opt("jersey","Jersey",list(JERSEYS))+opt("extra","Accessory",list(EXTRAS))+opt("color","Accent color",Object.entries(COLORS),true)+(pitcher?"":opt("bat","Bat color",Object.entries(BATS),true)),
+    style:opt("build","Body build",list(Object.keys(BUILDS)))+note(BUILDS[C.build])+(pitcher?opt("delivery","Delivery",list(Object.keys(DELIVERIES)))+note(DELIVERIES[C.delivery]):opt("stance","Batting stance",list(Object.keys(STANCES)))+note(STANCES[C.stance]))+opt("party","Signature celebration",list(Object.keys(PARTIES)))+opt("town","Hometown",list(HOMETOWNS)),
+    team:`<div class="teams">${btn("?","tm:random",C.team==="random"?"sel":"")}${TEAMS.map(t=>`<button class="${C.team===t?"sel":""}" data-act="tm:${t}" title="${t}" aria-label="${t}">${logo(t,38)}</button>`).join("")}</div>`,
+    skill:`<h2>Skill points: ${POINTS-spent()} left</h2>${ATTRS[pitcher?"P":"H"].map(k=>`<div class="pts"><span>${k}</span>${btn("−","pt:"+k+",-1")}<b>+${C.pts[k]||0}</b>${btn("+","pt:"+k+",1")}</div>`).join("")}${pitcher?`<h2 style="margin-top:14px">Pick three pitches (${C.arsenal.length}/3)</h2><div class="row">${ARSENAL.map((p,i)=>btn(p[0],"ars:"+i,C.arsenal.includes(i)?"go":"")).join("")}</div>`:""}`
+  };
+  return `<div class="card" style="--acc:${COLORS[C.color]}"><h2>Create your player</h2><div class="preview" style="--team:${C.team==="random"?"#3b4a44":teamColor(tm)}">${avatar({...C,team:tm},140)}<div style="text-align:center">${C.team==="random"?'<b style="font-size:48px">?</b>':logo(tm,72)}<div>${C.team==="random"?"Surprise me":C.team}</div></div></div>
+  <div class="tabs">${[["id","Bio"],["look","Face"],["gear","Gear"],["style","Style"],["team","Team"],["skill","Skills"]].map(([k,n])=>btn(n,"ctab:"+k,CTAB===k?"sel":"")).join("")}</div>${panes[CTAB]}
+  <p class="row">${btn("Start career","start","go")}${btn("🎲 Randomize look","rand")}${btn("Back","menu:home")}</p></div>`;
+}
+
+function newCareer(){
+  MENU=null;TAB="play";DRILL=null;
+  const {pos,origin}=C, name=C.name.trim()||"Rookie";
+  const o=ORIGINS[origin];
+  S={name,pos,age:o.age,year:2027,level:0,team:C.team==="random"?pick(TEAMS):C.team,nick:C.nick.trim(),num:(C.num.replace(/\D/g,"")||"0"),hand:C.hand,trait:C.trait,agent:C.agent,color:C.color,skin:C.skin,hair:C.hair,haircol:C.haircol,beard:C.beard,diff:C.diff,arsenal:[...C.arsenal],pot:Math.round(o.pot[0]+(o.pot[1]-o.pot[0])*(Math.random()+Math.random())/2),attr:{},morale:70,fame:0,earn:0,
+    salary:.03,cash:.05,fatigue:0,gear:{},years:0,service:0,history:[],awards:[],rings:0,phase:"offseason",log:[],boost:0,risk:0,event:null};
+  for(const k of ATTRS[pos==="SP"||pos==="RP"?"P":"H"])S.attr[k]=clamp(Math.round(o.base+noise(14))+(C.pts[k]||0),20,75);
+  const style={face:C.face,eyes:C.eyes,brows:C.brows,mouth:C.mouth,extra:C.extra,cap:C.cap,jersey:C.jersey,build:C.build,stance:C.stance,delivery:C.delivery,party:C.party,bat:C.bat,town:C.town};
+  Object.assign(S,style);
+  for(const mods of [BUILDS[C.build][1],(pos==="SP"||pos==="RP"?DELIVERIES[C.delivery]:STANCES[C.stance])[1]])for(const [k,v] of Object.entries(mods))if(k in S.attr)bump(k,v);
+  social();S.league=null;ensureLeague();pickRival();
+  S.log=[`The ${S.team} signed you. You report to Single-A.`];
+  S.event=rollEvent();
+}
+
+const EVENTS=[
+ {t:"A veteran offers to mentor you over the winter.",c:[["Accept and put in the hours",()=>{bump(pick(keys()),3);return "You picked up something real."}],["Stick to your own routine",()=>{S.morale+=8;return "You feel fresh and confident."}]]},
+ {t:"A trainer pitches an aggressive new strength program.",c:[["Go all in",()=>{S.risk+=.12;const k=isP()?"velocity":"power";bump(k,6);return `Big gains in ${k}, but your body is under strain.`}],["Pass",()=>{S.risk-=.03;return "You stay healthy and steady."}]]},
+ {t:"A national brand wants you for an ad campaign.",c:[["Take the deal",()=>{const m=S.level===3?2:.1;S.earn+=m;S.fame+=8;S.morale-=4;return `You earned ${money(m)}. The shoot ate into your winter.`}],["Focus on baseball",()=>{bump(pick(keys()),2);return "The extra work shows."}]]},
+ {t:"Your elbow and shoulder have been sore since October.",c:[["Rest all winter",()=>{S.risk-=.08;return "The soreness fades."}],["Play winter ball anyway",()=>{S.risk+=.14;bump(pick(keys()),4);return "You improved, but it still aches."}]]},
+ {t:"A reporter asks what you think of your team's front office.",c:[["Speak your mind",()=>{S.fame+=6;S.morale+=Math.random()<.5?10:-12;return "The quote is everywhere."}],["Keep it polite",()=>{S.morale+=2;return "No headlines, no drama."}]]},
+ {t:"A pitching lab offers a full data breakdown of your game.",c:[["Rebuild your mechanics",()=>{if(Math.random()<.65){bump(pick(keys()),5);return "The changes clicked."}bump(pick(keys()),-4);return "The changes threw off your timing."}],["Make small tweaks",()=>{bump(pick(keys()),1);return "A modest step forward."}]]}
+];
+const rollEvent=()=>int(0,EVENTS.length-1);
+function bump(k,v){S.attr[k]=clamp(S.attr[k]+v,20,99)}
+
+function develop(focus){
+  const gap=S.pot-ovr(), age=S.age, changes={};
+  for(const k of keys()){
+    let d=0;
+    if(age<=23)d=rnd(.5,4);else if(age<=27)d=rnd(0,3);else if(age<=31)d=rnd(-1,1);else d=-rnd(0,1+(age-31)*.6);
+    if(d>0)d*=clamp(gap/18,0,1.3)*(S.fatigue>30?.8:1);
+    if(focus===k)d+=age<=31?rnd(1.5,3.5)*(gap>0?1:.2):2;
+    d=Math.round(d);const old=S.attr[k];bump(k,d);changes[k]=S.attr[k]-old;
+  }
+  return changes;
+}
+
+const PLANS={grind:["Grind","Play every day. Better form, much more fatigue.",2.5,24,1],steady:["Steady","A normal workload.",0,9,1],film:["Study film","Slightly fewer games, sharper approach.",1.8,6,.92],rest:["Manage the load","Sit some games and recover.",-.5,-25,.75]};
+const STRETCH=["April and May","June to the All-Star break","July and August","September"], SHARE=[.33,.23,.29,.15];
+const GEAR={coach:["Private hitting or pitching coach","Extra training growth every year",1.5],chef:["Personal chef","Fatigue builds more slowly",.6],physio:["Full-time physio","Much lower injury risk",2.5],mind:["Mental skills coach","Morale stays high, better showdowns",1]};
+
+function simChunk(share,health,bonus){
+  const L=LEVELS[S.level], a=S.attr, form=noise(9)+(S.morale-70)/15+(S.fatigue<25?1:-Math.max(0,S.fatigue-40)/8)+bonus+DIFF[S.diff][1]+(S.rel.manager-50)/45+(S.rel.teammates-50)/70+(S.rel.coach>=75?.8:0)-(S.rel.teammates<25?1:0)+(S.hand==="L"||S.hand==="S"?.4:0), d=k=>a[k]+form-L.r;
+  const games=Math.round(L.g*share*health);
+  if(!isP()){
+    const PA=Math.round(games*(S.pos==="C"?3.6:4.2)), BB=Math.round(PA*clamp(.085+d("eye")*.0022,.03,.19)), AB=PA-BB;
+    const H=Math.round(AB*clamp(.250+d("contact")*.0024+noise(.028),.13,.42)), HR=Math.min(H,Math.round(AB*clamp(.032+d("power")*.0013+noise(.014),0,.13)));
+    const D=Math.min(H-HR,Math.round(H*.19)), T=Math.min(H-HR-D,Math.round(H*clamp((a.speed-50)*.0006,0,.04)));
+    return {G:games,PA,AB,H,BB,HR,D,T,SB:Math.round(games*clamp((a.speed-52)*.006,0,.42)),RBI:Math.round(HR*1.7+(H-HR)*.32)};
+  }
+  const sp=S.pos==="SP", G=Math.round((sp?32:65)*share*health*(L.g/162));
+  const IP=Math.round(G*(sp?clamp(5.4+(a.stamina-60)*.03,4,7):1.05));
+  const era=clamp(4.20-(d("control")+d("movement")+d("velocity"))/3*.11+noise(.8)-(sp?0:.3),.5,10);
+  const dec=Math.round(G*(sp?.68:.12)), W=Math.round(dec*clamp(.5+(4.2-era)*.12+noise(.1),.1,.9));
+  return {G,IP,ER:Math.round(era*IP/9),W,L:dec-W,SV:sp?0:Math.round(G*clamp((ovr()-L.r)*.028,0,.65)),
+    K:Math.round(IP*clamp(8.4+d("velocity")*.11+d("movement")*.05+(sp?0:1),4,15)/9),BB:Math.round(IP*clamp(3.2-d("control")*.08,1,7)/9)};
+}
+function statLine(t){
+  const mlb=S.level===3;
+  if(!isP()){
+    const AVG=t.AB?t.H/t.AB:0, OPS=(t.PA?(t.H+t.BB)/t.PA:0)+(t.AB?(t.H+t.D+2*t.T+3*t.HR)/t.AB:0);
+    const war=((OPS-.720)*t.PA/68+(S.attr.defense-LEVELS[S.level].r)*.05*t.G/162+2*t.PA/650+t.SB*.02)*(S.pos==="C"?1.08:1);
+    return {...t,AVG,OPS,WAR:mlb?+war.toFixed(1):0,score:(OPS-.720)*100};
+  }
+  const ERA=t.IP?t.ER*9/t.IP:0;
+  return {...t,ERA,WAR:mlb&&t.IP?+((5.1-ERA)*t.IP/9/11+t.SV*.04).toFixed(1):0,score:t.IP?(4.2-ERA)*14:-20};
+}
+const brief=t=>{const x=statLine(t);return isP()?`${x.G} games, ${x.IP} IP, ${x.W}-${x.L}${x.SV?`, ${x.SV} saves`:""}, ${x.K} K, ${x.ERA.toFixed(2)} ERA`:`${x.G} games, ${f3(x.AVG)}, ${x.HR} HR, ${x.RBI} RBI, ${x.SB} SB, ${f3(x.OPS)} OPS`};
+
+function newClubhouse(){S.buddy=someName();S.people={...S.people,skip:someName(),coach:someName(),reporter:someName(),rookie:someName()};S.rel.coach=40;S.rel.buddy=20;S.rel.manager=45;S.rel.teammates=40;S.rel.fans=Math.round(S.rel.fans*.6)}
+function playSeason(focus){
+  ensureLeague();newLeagueYear();
+  const proj=projection(), snap={};for(const k of [...statKeys(),"WAR"])snap[k]=proj.at(k,.5);
+  const mine=(S.goalYear===S.year?S.picked:[]).map(i=>S.goalList[i]);
+  S.changes=develop(focus);
+  if(S.gear.coach&&ovr()<S.pot+3)bump(focus,int(0,2));
+  const goal=isP()?{k:"ERA",v:+clamp(4.3-(ovr()-LEVELS[S.level].r)*.07,2.6,5).toFixed(2)}:{k:"OPS",v:+clamp(.700+(ovr()-LEVELS[S.level].r)*.008,.640,.900).toFixed(3)};
+  S.season={i:0,tot:{},fatigue:0,hurt:0,clutch:0,won:0,lost:0,goal,wins:0,games:0,feed:[],hung:"",posted:false,strength:rnd(.41,.6)};
+  S.season.mine=mine;S.season.proj=snap;S.season.high=[];S.step=1;S.phase="plan";
+  S.log=[`Manager's goal for ${S.year}: ${goal.k} ${goal.k==="ERA"?"under "+goal.v.toFixed(2):"over "+f3(goal.v)}.`];
+}
+
+function playStretch(key){
+  ensureLeague();
+  const [name,,bonus,tire,use]=PLANS[key], se=S.season, share=SHARE[se.i], notes=[];
+  let health=1;
+  const risk=riskFor(key);
+  const benched=(S.fatigue>=75&&S.rel.manager<75||S.rel.manager<25&&Math.random()<.4)&&key!=="rest"&&fameTier()<4;
+  if(se.hurt>0){health=Math.max(0,1-se.hurt);se.hurt=Math.max(0,se.hurt-1);notes.push("You were still on the injured list for part of this stretch.")}
+  else if(Math.random()<risk){const sev=rnd(.3,1.8);health=Math.max(0,1-sev);se.hurt=Math.max(0,sev-1);notes.push(sev>1?"A serious injury. You'll be out a long while.":"You went on the injured list.");
+    if(sev>1&&Math.random()<.5){const k=pick(keys());bump(k,-int(2,6));notes.push(`Your ${k} took a hit.`)}}
+  const before=careerSoFar(), mlbNow=S.level===3, winsBefore=se.wins, gamesBefore=se.games, num=se.i;
+  if(benched&&health>0)notes.push("The manager sat you for some games.");
+  const chunk=simChunk(share,health*use*(benched?.8:1),bonus+se.clutch);
+  for(const k in chunk)se.tot[k]=(se.tot[k]||0)+chunk[k];
+  S.fatigue=clamp(S.fatigue+tireFor(key),0,100);
+  const x=statLine(chunk);
+  if(chunk.G>5){if(x.score>14){notes.push("You were on fire.");S.morale=clamp(S.morale+6,30,100)}else if(x.score<-14){notes.push("A brutal slump.");S.morale=clamp(S.morale-7,30,100)}}
+  const g=Math.round(LEVELS[S.level].g*share), mine=S.league.teams[S.team], had=mine.w;
+  advanceLeague(share);
+  se.games+=g;
+  if(mlbNow){mine.w=clamp(mine.w+Math.round(clamp(x.score,-25,25)*.04),had,mine.gp);se.wins=mine.w}
+  else se.wins+=Math.round(g*clamp(.5+Math.max(-10,x.score)*.001+noise(.12),.3,.72));
+  const items=highlights(chunk,before);
+  for(const k of ["manager","teammates","buddy","coach","family","media"])if(S.rel[k]>50)S.rel[k]-=2;
+  items.push(...quickMoments());S.rel.buddy=clamp(S.rel.buddy,0,100);(se.high=se.high||[]).push(...items.filter(h=>!h.moment&&!["📅","🩼","🥶","💣"].includes(h.icon)));se.high.sort((a,b)=>(b.big?1:0)-(a.big?1:0));
+  const gp=se.games-gamesBefore, gw=clamp(se.wins-winsBefore,0,gp);
+  const dots=Array.from({length:gp},(_,i)=>i<gw).sort(()=>Math.random()-.5);
+  se.feed.push(`<b>${STRETCH[se.i]}</b> (${name}): ${chunk.G?brief(chunk):"did not play"}`);
+  se.i++;
+  se.hung="";se.posted=false;se.used=0;
+  S.live={title:STRETCH[num],dots,items,line:chunk.G?brief(chunk):"",mlb:mlbNow,table:mlbNow?standingsTable():""};
+  if(se.i===3&&S.level===3&&Math.random()<(se.wins/se.games<.47?.45:.08)){S.team=pick(TEAMS.filter(t=>t!==S.team));newClubhouse();if(mlbNow)se.wins=S.league.teams[S.team].w;newsAdd(`${S.name} was traded to the ${S.team}.`);notes.push(`Deadline deal: you've been traded to the ${S.team}.`)}
+  S.log=notes;
+  if((se.i===2||se.i===4)&&se.hurt===0&&health>0){S.phase="duel";startDuel()}
+  else if(se.i===4)endSeason();
+  else rollClub();
+}
+
+/* one choice: [label, apply] */
+const ch=(label,fn,msg)=>[label,()=>{fn();return msg}];
+const gamble=(label,odds,win,winMsg,lose,loseMsg)=>[label,()=>{if(Math.random()<odds){win();return winMsg}lose();return loseMsg}];
+const CLUB=[
+ {t:"The team wants to celebrate a winning streak late into the night.",c:[["Go out with them",()=>{S.morale+=9;S.fatigue+=10;return "You're one of the guys now."}],["Head to bed",()=>{S.fatigue-=8;return "You wake up fresh."}]]},
+ {t:"You're drilled by a pitch and your teammates look to you.",c:[["Charge the mound",()=>{S.fame+=6;S.morale+=6;if(Math.random()<.35){S.season.hurt+=.4;return "A brawl breaks out and you get hurt in the pile."}return "Benches clear. The fans love it."}],["Shake it off",()=>{S.morale-=2;return "You move on."}]]},
+ {t:"The manager asks you to play through a nagging injury.",c:[["Play through it",()=>{S.morale+=7;S.fatigue+=18;S.risk+=.07;return "The clubhouse respects it."}],["Ask for a few days off",()=>{S.morale-=5;S.fatigue-=15;return "The manager isn't thrilled."}]]},
+ {t:"A rookie asks you to help him out in the cage.",c:[["Make time for him",()=>{S.fame+=3;S.morale+=5;S.fatigue+=5;return "Teaching it sharpens your own game."}],["Focus on yourself",()=>{S.season.clutch+=.6;return "You stay locked in."}]]},
+ {f:"h",t:"You're on third, the pitcher is slow to the plate, and the game is tied.",c:[["Steal home",()=>{if(Math.random()<.2+S.attr.speed/250){S.fame+=12;S.morale+=12;S.season.clutch+=.8;return "SAFE! You stole home. The stadium loses its mind."}S.morale-=8;S.rel.manager=clamp(S.rel.manager-8,0,100);return "Out by a mile. The manager stares at you."}],["Stay put",()=>{return "The next batter drives you in."}]]},
+ {f:"h",t:"A liner is sinking in front of you with the bases full.",c:[["Dive for it",()=>{if(Math.random()<S.attr.defense/120){S.fame+=8;S.morale+=8;S.season.clutch+=.6;return "Full extension. Inning over!"}S.season.hurt+=Math.random()<.3?.3:0;S.morale-=6;return "It skips past you and everyone scores."}],["Play it on a hop",()=>{return "One run scores, no damage beyond that."}]]},
+ {f:"p",t:"You're at your pitch limit with a shutout going.",c:[["Demand to finish it",()=>{S.risk+=.06;S.fatigue+=14;if(Math.random()<.55){S.fame+=10;S.morale+=10;return "Shutout complete. You earned that one."}S.morale-=6;return "A ninth-inning homer spoils it."}],["Hand over the ball",()=>{S.rel.manager=clamp(S.rel.manager+6,0,100);return "The manager appreciates it."}]]},
+ {f:"p",t:"A veteran catcher wants you to add a new wrinkle to your delivery.",c:[["Try it in a game",()=>{if(Math.random()<.6){S.season.clutch+=1;return "Hitters have no idea what's coming."}S.season.clutch-=.8;return "It throws off your release."}],["Not mid-season",()=>{return "You stick with what works."}]]},
+ {t:"A kid in the front row asks you to hit one for him, or win one for him.",c:[["Promise him",()=>{if(Math.random()<.4){addRel("fans",14);S.fame+=8;return "You delivered. The clip goes everywhere."}addRel("fans",3);return "No luck today, but you sign his glove."}],["Just toss him a ball",()=>{addRel("fans",4);return "He's thrilled."}]]},
+ {t:"Rain delay. The tarp is on and the crowd is bored.",c:[["Slide across the tarp",()=>{addRel("fans",10);addRel("teammates",5);if(Math.random()<.12){S.season.hurt+=.3;return "You tweak your knee. Worth it? No."}return "The crowd roars."}],["Play cards inside",()=>{addRel("teammates",4);S.fatigue-=6;return "You win forty dollars and a nap."}]]},
+ {t:"An umpire has been squeezing you all week.",c:[["Let him hear it",()=>{S.fame+=4;if(Math.random()<.5){S.season.clutch+=1;return "He starts giving you the calls."}S.morale-=8;return "You're ejected and fined."}],["Keep your head down",()=>{return "You save your energy."}]]},
+ {t:()=>`${S.people.skip} wants to move you to a new spot ${isP()?"in the staff":"in the batting order"}.`,c:[ch("Embrace it",()=>{up("manager",9);S.season.clutch+=.3},"He won't forget that."),ch("Push back",()=>{up("manager",-8);mood(4)},"You keep your spot, for now.")]},
+ {t:()=>`${S.people.reporter} asks about a rumor that the clubhouse is split.`,c:[ch("Deny it firmly",()=>{up("teammates",7);up("media",-4)},"Your teammates notice you had their backs."),gamble("Tell the truth",.5,()=>{up("media",12);S.fame+=6},"A candid answer wins respect.",()=>{up("teammates",-12);up("media",5)},"The room goes cold.")]},
+ {t:()=>`It's your parents' anniversary, and there's a team dinner the same night.`,c:[ch("Call home for an hour",()=>{up("family",10);up("teammates",-3)},"Mom cries, in a good way."),ch("Go to the dinner",()=>{up("teammates",8);up("family",-7)},"Great night with the guys.")]},
+ {t:()=>`${S.people.coach} thinks your mechanics need work, mid-season.`,c:[gamble("Trust him",.65,()=>{up("coach",10);S.season.clutch+=.8},"It clicks within a week.",()=>{up("coach",4);S.season.clutch-=.6},"It feels strange all month."),ch("Stick with what works",()=>up("coach",-9),"He shrugs and walks away.")]},
+ {t:()=>`${S.people.rookie}, a nervous rookie, can't stop dropping things before games.`,c:[ch("Take him under your wing",()=>{up("teammates",9);tired(5);S.fame+=3},"He relaxes, and the team sees a leader."),ch("Let him figure it out",()=>{tired(-4)},"You save your energy.")]},
+ {t:()=>`${S.buddy} is caught up in trade rumors and is a wreck.`,c:[ch("Stay up talking",()=>{up("buddy",14);tired(9)},"He says he owes you one."),ch("Give him space",()=>up("buddy",-8),"He goes quiet for a while.")]},
+ {t:()=>`${S.buddy} asks to borrow money for a business idea.`,c:[[`Lend $100K`,()=>{if(S.cash<.1){up("buddy",-3);return "You don't have it. He understands."}S.cash-=.1;if(Math.random()<.4){S.cash+=.3;up("buddy",12);return "It takes off and he pays you back triple."}up("buddy",9);return "The business flops, but he'll never forget it."}],ch("Politely decline",()=>up("buddy",-6),"It's a little awkward.")]},
+ {t:()=>`${S.rival.name}'s team is in town and cameras want a handshake.`,c:[ch("Shake hands",()=>{up("media",5);S.rival.heat=clamp(S.rival.heat-15,0,100)},"Class act, say the headlines."),ch("Walk right past",()=>{up("fans",8);up("media",-4);S.rival.heat=clamp(S.rival.heat+20,0,100)},"The crowd eats it up.")]},
+ {t:"Two teammates are nearly fighting over the clubhouse music.",c:[gamble("Play peacemaker",.7,()=>up("teammates",9),"You pick a song everyone hates equally. Peace.",()=>{up("teammates",-5);mood(-4)},"Now they're both mad at you."),ch("Put headphones on",()=>tired(-4),"Not your problem.")]},
+ {t:"A local TV show wants you for a cooking segment.",c:[gamble("Go on air",.75,()=>{up("media",9);up("fans",9);tired(4)},"Your omelette is a disaster and everyone loves you.",()=>{up("media",-3);mood(-6)},"A small grease fire. Very public."),ch("Decline",()=>tired(-3),"A quiet morning instead.")]},
+ {t:"You're offered a pregame ice-bath challenge for charity.",c:[ch("Jump in",()=>{up("fans",10);up("teammates",4);tired(3)},"You scream. It raises a fortune."),ch("Write a check",()=>{S.cash=Math.max(0,S.cash-.05);up("fans",3)},"Generous and dry.")]},
+ {t:()=>`${S.people.skip} is about to be fired, the papers say.`,c:[ch("Defend him publicly",()=>{up("manager",14);up("media",-5)},"He pulls you aside to say thanks."),ch("Say nothing",()=>up("manager",-4),"Silence gets noticed too.")]},
+ {t:"A stranger online is selling a jersey with a fake version of your signature.",c:[ch("Sign a real one for the buyer",()=>{up("fans",9);S.fame+=3},"The story makes the rounds."),ch("Let it go",()=>tired(-2),"Not worth the energy.")]},
+ {f:"h",t:"The pitcher has thrown at your head twice.",c:[ch("Stare him down",()=>{up("teammates",6);up("fans",6);up("manager",-3)},"Benches stir. He gets the message."),ch("Take your base",()=>up("manager",6),"Professional, says the manager.")]},
+ {f:"p",t:"Your shortstop just booted two easy balls behind you.",c:[ch("Tell him to shake it off",()=>{up("teammates",9);S.season.clutch+=.3},"He makes a great play next inning."),ch("Show your frustration",()=>{up("teammates",-9);mood(3)},"The cameras catch your glare.")]}
+];
+
+/* relationships */
+const PEOPLE={manager:["📋","Manager",()=>S.people.skip,"Never benched for fatigue","May sit you for stretches"],teammates:["👥","Teammates",()=>"The clubhouse","Better play in clutch spots","Your form suffers"],
+buddy:["🤜","Best friend",()=>S.buddy,"Spots pitch tells for you","Drifting apart"],coach:["🧢","Coach",()=>S.people.coach,"Better form and extra growth","Stops offering help"],
+family:["🏠","Family",()=>"Back home","Morale boost each offseason","Morale drops each offseason"],media:["🎙️","Reporter",()=>S.people.reporter,"Extra fame every season","Fame slips every season"],fans:["📣","Fans",()=>S.team+" faithful","Bigger endorsements","Quiet ballpark"]};
+const status=v=>v>=75?["Tight","good"]:v>=55?["Good",""]:v>=25?["Neutral",""]:["Strained","bad"];
+function relDefaults(){
+  S.people=S.people||{skip:someName(),coach:someName(),reporter:someName(),rookie:someName()};
+  S.rel=Object.assign({manager:50,teammates:50,fans:10,buddy:30,coach:40,family:60,media:40},S.rel||{});
+}
+const relSnap=()=>({...S.rel});
+function relDiff(was){return Object.keys(PEOPLE).map(k=>{const d=S.rel[k]-was[k];return d?`<span class="tag ${d>0?"good":"bad"}">${PEOPLE[k][1]} ${d>0?"+":""}${d}</span>`:""}).join("")}
+function relCards(){
+  return Object.entries(PEOPLE).map(([k,[icon,role,name,hi,lo]])=>{const v=S.rel[k],[label,cls]=status(v);
+    return `<div class="item"><span>${icon}</span><div><b>${esc(name())}</b> <small class="mute">${role}</small><div class="bar" style="grid-template-columns:1fr 70px"><i><b style="width:${v}%;background:${heat(v)}"></b></i><small class="${cls}">${label} ${v}</small></div><small class="${v>=75?"good":v<25?"bad":"mute"}">${v<25?"⚠ "+lo:(v>=75?"✔ ":"At 75: ")+hi}</small></div></div>`}).join("");
+}
+function socialCard(){
+  const se=S.season, used=se.used||0;
+  return `<div class="card"><h2>Off the field</h2>${se.hung?`<p><b>${se.hung}</b></p>`:""}<p class="mute">Actions left this stretch: ${2-used}</p>${used<2?`<div class="pick">${Object.entries(HANGOUTS).map(([k,h])=>btn(`<span style="font-size:22px">${h[2]}</span>${h[0]}`,"hang:"+k)).join("")}</div>`:""}</div>
+  <div class="card"><h2>Your feed</h2>${se.posted?"":`<div class="pick">${Object.entries(POSTS).map(([k,p])=>btn(p[0],"post:"+k)).join("")}</div>`}${S.posts.map(p=>`<p>${p.text}<br><span class="mute">${p.likes.toLocaleString("en-US")} likes · <b>@${p.who}</b>: ${p.said}</span></p>`).join("")}</div>`;
+}
+function clubTab(){
+  return `<div class="card"><h2>Relationships</h2>${relCards()}<p class="mute">Rival: ${S.rival.name} · heat ${S.rival.heat}. Bonds cool a little if you neglect them.</p></div>`+(S.phase==="plan"?socialCard():`<div class="card"><p>Hangouts and posts open between stretches of the season.</p></div>`);
+}
+
+/* quick moments: happen on their own during every stretch */
+const up=(k,n)=>addRel(k,n), mood=n=>{S.morale=clamp(S.morale+n,30,100)}, tired=n=>{S.fatigue=clamp(S.fatigue+n,0,100)};
+const MOMENT_POOL=[
+["🍕",()=>`${S.buddy} orders forty pizzas to the clubhouse in your name.`,()=>{up("teammates",5)}],
+["🗞️",()=>`${S.people.reporter} writes a glowing column about your work ethic.`,()=>{up("media",6);S.fame+=4}],
+["🗞️",()=>`${S.people.reporter} questions your effort on a podcast.`,()=>{up("media",-6);mood(-4)}],
+["📦",()=>"A package from home: your favorite snacks and a long letter.",()=>{up("family",6);mood(5)}],
+["📵",()=>"You missed three calls from home on a road trip.",()=>{up("family",-7)}],
+["🧢",()=>`${S.people.coach} leaves a note in your locker about your timing.`,()=>{up("coach",6);if(Math.random()<.35)bump(pick(keys()),1)}],
+["😠",()=>`${S.people.skip} didn't like you showing up late to stretching.`,()=>{up("manager",-7)}],
+["👏",()=>`${S.people.skip} praises you in front of the whole room.`,()=>{up("manager",7);mood(5)}],
+["🎂",()=>"The clubhouse remembers your birthday with a shaving-cream pie.",()=>{up("teammates",4);mood(4)}],
+["✈️",()=>"A delayed flight gets the team in at 4 a.m.",()=>{tired(8)}],
+["😴",()=>"A rare off day. You sleep for twelve hours.",()=>{tired(-10)}],
+["🤒",()=>"A stomach bug tears through the clubhouse.",()=>{tired(9);mood(-4)}],
+["🧒",()=>"A kid's drawing of you goes viral.",()=>{up("fans",7);S.fame+=3}],
+["📉",()=>"Boos rain down after a sloppy homestand.",()=>{up("fans",-6);mood(-5)}],
+["🎶",()=>"The crowd invents a chant for you.",()=>{up("fans",8);mood(6)}],
+["🚗",()=>"Your car breaks down and a teammate drives you in all week.",()=>{up("teammates",3);up("buddy",4)}],
+["🎮",()=>`You and ${S.buddy} stay up far too late playing video games.`,()=>{up("buddy",8);tired(7)}],
+["💬",()=>`${S.rival.name} mentions you by name, and not kindly.`,()=>{S.rival.heat=clamp(S.rival.heat+15,0,100);mood(-2)}],
+["🏥",()=>`You join ${S.people.rookie} on a children's hospital visit.`,()=>{up("fans",5);up("teammates",3);mood(4)}],
+["🔧",()=>"A tweak in the video room suddenly clicks.",()=>{if(Math.random()<.5)bump(pick(keys()),1);mood(4)}]
+];
+function quickMoments(){
+  const pool=[...MOMENT_POOL].sort(()=>Math.random()-.5).slice(0,Math.random()<.5?1:2);
+  return pool.map(([icon,text,fx])=>{const line=text(), was=relSnap();fx();return {icon,text:`${line} ${relDiff(was)}`,moment:true}});
+}
+const eventText=t=>typeof t==="function"?t():t;
+function rollClub(){
+  S.seen=S.seen||[];
+  const fits=CLUB.map((c,i)=>i).filter(i=>!CLUB[i].f||CLUB[i].f===(isP()?"p":"h"));
+  const fresh=fits.filter(i=>!S.seen.includes(i));
+  S.club=pick(fresh.length?fresh:fits);S.seen=[S.club,...S.seen].slice(0,18);S.phase="clubhouse";
+}
+for(const [k,h] of Object.entries(HANGOUTS))h[2]=HANG_ICON[k];
+const PITCHES=["Fastball","Breaking ball","Changeup"];
+const pitchName=i=>isP()?ARSENAL[S.arsenal[i]][0]:PITCHES[i];
+function nextPitch(){const d=S.duel;
+  const w=d.strikes===2?[.3,.45,.25]:d.balls>=2?[.65,.2,.15]:[.5,.3,.2];
+  let r=Math.random(),i=0;while(r>w[i]){r-=w[i];i++}d.next=i;
+  d.tell=Math.random()<(S.rel.buddy>=75?.15:0)+clamp(.25+(S.attr[isP()?"control":"eye"]-LEVELS[S.level].r)*.012,.1,.65)?(isP()?`His feet say he's sitting on the ${PITCHES[i].toLowerCase()}.`:`You spot the grip: ${pitchName(i).toLowerCase()}.`):"";
+}
+function startDuel(){
+  S.duel={balls:0,strikes:0,last:isP()?"Their best hitter steps in with the bases loaded and you up by one.":"Two on, two out, down by one. The closer stares in.",done:false};
+  if(S.level===3){const o=S.duel.opp=faceOpponent();S.duel.last=`${o.n} of the ${o.team} (${o.ovr} OVR) ${isP()?"steps in with the bases loaded and you up by one.":"is on the mound. Two on, two out, down by one."}`}
+  nextPitch();
+}
+function throwPitch(type,mode){
+  const d=S.duel, a=S.attr, lv=LEVELS[S.level].r+(d.opp?(d.opp.ovr-74)*.3:0), mind=(S.gear.mind?.05:0)+(S.trait==="cool"?.06:0)-Math.max(0,S.fatigue-50)*.002, roll=Math.random();
+  const end=(win,text)=>{d.done=true;d.win=win;d.last=text;S.season[win?"won":"lost"]++;S.season.clutch+=win?.8:-.4;S.morale=clamp(S.morale+(win?9:-7),30,100);if(win)S.fame+=S.level===3?5:1};
+  if(!isP()){
+    const right=type===d.next, zone=Math.random()<(d.balls>=2?.72:.58);
+    if(mode==="take"){
+      d.spot=spot(zone);
+      if(zone){d.strikes++;d.last=`Called strike. It was a ${PITCHES[d.next].toLowerCase()}.`}else{d.balls++;d.last="Ball. Good eye."}
+    }else{
+      const big=mode==="power", skill=(a[big?"power":"contact"]-lv)*.01+mind;
+      d.spot=spot(zone);
+      const contact=clamp((big?.34:.55)+skill+(right?.25:-.12)-(zone?0:.22),.08,.92);
+      if(roll>contact){d.strikes++;d.last=`Swing and a miss on the ${PITCHES[d.next].toLowerCase()}.`}
+      else if(Math.random()<(big?.34:.42)){d.strikes=Math.min(2,d.strikes+1);d.last="Fouled off."}
+      else if(Math.random()<clamp((big?.46:.5)+skill+(right?.18:-.08),.12,.85))end(true,big?"GONE! A three-run shot and the place erupts.":"Lined into the gap! Two runs score.");
+      else end(false,big?"Sky-high fly ball, caught at the warning track.":"Sharp grounder, right at the shortstop.");
+    }
+    if(!d.done&&d.strikes>=3)end(false,d.last+" Strike three.");
+    else if(!d.done&&d.balls>=4)end(true,"Ball four. You keep the rally alive and the next man singles you to a win.");
+  }else{
+    const chase=mode==="chase", guessed=type===d.next;
+    const stuff=a[ARSENAL[S.arsenal[type]][1]], skill=(stuff-lv)*.009+mind;
+    if(chase){
+      d.spot=spot(false);
+      if(roll<clamp(.34+skill+(d.strikes===2?.1:0)-(guessed?.12:0),.1,.7)){d.strikes++;d.last="He chases! Swing and a miss."}
+      else{d.balls++;d.last="He lays off. Ball."}
+    }else{
+      if(Math.random()>clamp(.72+(a.control-lv)*.008,.45,.92)){d.spot=spot(false);d.balls++;d.last="Just missed. Ball."}
+      else if((d.spot=spot(true))&&roll<clamp(.3-skill+(guessed?.3:-.05),.05,.7))end(false,"Crushed into the gap. The lead is gone.");
+      else if(Math.random()<clamp(.16+skill,.04,.35))end(true,"Weak pop-up. You're out of the jam.");
+      else{d.strikes=Math.min(2,d.strikes+(d.strikes<2?1:0));if(d.strikes===2&&Math.random()<.35+skill){d.strikes=3}d.last=d.strikes===3?"Frozen! Called strike three.":"Strike."}
+    }
+    if(!d.done&&d.strikes>=3)end(true,d.last+" Strikeout, and the dugout empties.");
+    else if(!d.done&&d.balls>=4)end(false,"Ball four. You walk in the tying run and lose it in the next at-bat.");
+  }
+  if(!d.done)nextPitch();
+}
+
+function endSeason(){
+  const lv=S.level, L=LEVELS[lv], se=S.season, st=statLine(se.tot), notes=[...S.log], fameBefore=S.fame;S.fame=Math.round(S.fame*.95);
+  const rec={year:S.year,age:S.age,team:S.team,level:L.n,lv,ovr:ovr(),...st,awards:[]};
+  const hit=se.goal.k==="ERA"?st.IP>0&&st.ERA<=se.goal.v:st.OPS>=se.goal.v;
+  if(hit){S.morale=clamp(S.morale+8,30,100);S.fame+=4;if(Math.random()<.5)bump(pick(keys()),1);notes.push("You met the manager's goal. Confidence bought you extra growth.")}else{S.morale=clamp(S.morale-4,30,100);notes.push("You missed the manager's goal.")}
+  S.earn+=lv===3?S.salary:.03;if(S.life&&S.life.biz){S.earn+=.8;S.cash+=.8;notes.push("Your restaurant paid out $800K.")}S.cash+=lv===3?S.salary*.4:.02;
+  if(lv===3){
+    const give=x=>{rec.awards.push(x);S.awards.push(`${S.year} ${x}`);S.fame+=8};
+    const rookie=!S.history.some(h=>h.lv===3);
+    if(st.WAR>=3.5&&Math.random()<.85||fameTier()>=3&&st.WAR>=2.5&&Math.random()<.35)give("All-Star");
+    if(rookie&&st.WAR>=3&&Math.random()<(st.WAR-2)*.35)give("Rookie of the Year");
+    if(st.WAR>=4.5&&st.WAR>=bestWar(isP())-1.8&&Math.random()<.65){give(isP()?"Cy Young":"MVP");newsAdd(`${S.name} won the ${isP()?"Cy Young":"MVP"}.`)}else if(st.WAR>=3){const top=allPlayers().filter(p=>isPit(p)===isP()&&inAL(p.team)===inAL(S.team)).sort((a,b)=>b.war-a.war)[0];notes.push(`${top.n} of the ${top.team} took the ${isP()?"Cy Young":"MVP"}.`)}
+    if(!isP()&&S.attr.defense>=78&&st.G>=120&&Math.random()<.5)give("Gold Glove");
+    if(!isP()&&st.OPS>=.880&&st.PA>=450&&Math.random()<.6)give("Silver Slugger");
+    S.service++;S.years--;
+  }
+  if(S.rel.coach>=75){const k=pick(keys());bump(k,1);notes.push(`${S.people.coach}'s work paid off: +1 ${k}.`)}
+  if(S.rel.family>=75){S.morale=clamp(S.morale+6,30,100)}else if(S.rel.family<25){S.morale=clamp(S.morale-6,30,100);notes.push("Things feel distant back home.")}
+  S.fame=Math.max(0,S.fame+(S.rel.media>=75?8:S.rel.media<25?-8:0));
+  const post=playoffs(lv===3?se.won*.008+Math.max(0,st.WAR)*.001:0);
+  if(lv===3){
+    if(post.champ===S.team){S.rings++;rec.awards.push("World Series");S.awards.push(`${S.year} World Series`);S.fame+=8;notes.push(`The ${S.team} are World Series champions!`)}
+    else notes.push(`The ${S.team} went ${se.wins}-${162-se.wins}${post.out?` and lost the ${post.out.round} to the ${post.out.by}`:post.made?"":" and missed the playoffs"}. The ${post.champ} won it all.`);
+  }
+  S.history.push(rec);
+  const rw=lv===3?rivalWar(notes):0;
+  if(lv===3){S.rival.war+=rw;const beat=st.WAR>=rw;notes.push(`${S.rival.name} put up ${rw.toFixed(1)} WAR to your ${st.WAR.toFixed(1)}. ${beat?"You win this round.":"They got the better of you."}`);S.morale=clamp(S.morale+(beat?1:-1)*Math.round(S.rival.heat/10),30,100);addRel("fans",Math.round(st.WAR*2));
+    const deal=+(S.rel.fans/100*(1+S.fame/150)*(S.agent==="brand"?2.5:1.2)).toFixed(1);if(deal>=.2){S.earn+=deal;S.cash+=deal*.6;notes.push(`Endorsements brought in ${money(deal)}.`)}}
+  S.rival.heat=Math.round(S.rival.heat*.7);
+  S.fame=Math.max(0,S.fame+Math.round(Math.max(0,st.WAR)));
+  if(lv<3){
+    const o=ovr();
+    if(o>=LEVELS[lv+1].r-2&&(st.score>-4||o>=LEVELS[lv+1].r+4)){S.level++;if(S.level===2&&o>=LEVELS[3].r+2)S.level=3;
+      notes.push(S.level===3?"THE CALL. You're going to the big leagues.":`Promoted to ${LEVELS[S.level].n}.`);
+      if(S.level===3){S.salary=.8;S.years=6}}
+    else notes.push(`You'll repeat ${L.n}.`);
+  }else if(ovr()<58&&st.WAR<.3&&S.years<=0){S.level=2;notes.push("No big league offers. You take a Triple-A deal.")}
+  else if(ovr()<56&&st.WAR<0){S.level=2;notes.push("You were sent down to Triple-A.")}
+  S.recap={year:rec.year,...buildRecap(rec,st,notes,fameBefore)};
+  S.age++;S.year++;S.risk=Math.max(0,S.risk*.5);S.morale=clamp(Math.round(S.morale*.7+(S.gear.mind?25:21)+(S.agent==="family"?3:0)),fameTier()>=5?50:30,100);S.fatigue=Math.round(S.fatigue*.4);
+  S.log=notes;S.phase="results";
+  const washed=(S.age>=26&&S.level<2&&S.service===0)||(S.age>=30&&S.level<3&&(S.service===0||ovr()<56))||(S.age>=34&&S.level<3)||S.age>=43;
+  if(washed){S.log.push(S.service?"The phone stops ringing. It's over.":"The organization released you.");S.phase="retired"}
+}
+
+function nextOffseason(){
+  S.season=null;
+  if(S.level===3&&S.years<=0){
+    if(S.service<6){S.years=6-S.service}
+    if(S.service<3){S.salary=.8;S.years=1}
+    else if(S.service<6){const w=Math.max(0,S.history.at(-1).WAR);S.salary=+(1.5+w*(S.service-2)*1.4).toFixed(1);S.years=1;S.log=[`Arbitration awarded you ${money(S.salary)}.`]}
+    else{S.phase="freeagency";S.offers=makeOffers();return}
+  }
+  S.phase="offseason";S.event=rollEvent();
+}
+function makeOffers(){
+  const recent=S.history.filter(h=>h.lv===3).slice(-2), w=Math.max(0,recent.reduce((s,h)=>s+h.WAR,0)/(recent.length||1));
+  const value=Math.max(1,w*7.5+(ovr()-60)*.2), agef=S.age<30?1:S.age<34?.8:.55;
+  const teams=[...TEAMS].filter(t=>t!==S.team).sort(()=>Math.random()-.5);
+  const len=S.age<29?int(6,9):S.age<33?int(3,5):int(1,2);
+  return [
+    {team:S.team,label:"Stay home",salary:value*agef*.9,years:len},
+    {team:teams[0],label:"Biggest total",salary:value*agef*rnd(1.05,1.25),years:len},
+    {team:teams[1],label:"Short prove-it deal",salary:value*agef*rnd(1,1.15),years:1}
+  ].map(o=>({...o,salary:+Math.max(.8,o.salary*(S.agent==="shark"?1.15:1)*fameBoost()).toFixed(1)}));
+}
+
+function totals(){
+  const t={seasons:0,WAR:0,H:0,HR:0,RBI:0,SB:0,AB:0,W:0,SV:0,K:0,IP:0,ER:0};
+  for(const h of S.history)if(h.lv===3){t.seasons++;for(const k of["WAR","H","HR","RBI","SB","AB","W","SV","K","IP"])t[k]+=h[k]||0;if(h.ERA!==undefined)t.ER+=h.ERA*h.IP/9}
+  return t;
+}
+function legacy(){
+  const t=totals(), c=n=>S.awards.filter(a=>a.endsWith(n)).length;
+  const score=t.WAR+c("MVP")*8+c("Cy Young")*8+c("All-Star")*1.5+S.rings*3+(t.HR>=500?10:0)+(t.H>=3000?12:0)+(t.K>=3000?12:0)+(t.SV>=300?15:0);
+  const tier=score>=90?"First-ballot Hall of Famer":score>=70?"Hall of Famer":score>=45?"Franchise great":score>=15?"Solid big leaguer":t.seasons?"Cup of coffee":"Minor league journeyman";
+  return {score:Math.round(score),tier};
+}
+
+const f3=v=>v.toFixed(3).replace(/^0/,"");
+function table(){
+  if(!S.history.length)return "";
+  const cols=isP()?["G","IP","W","L","SV","K","ERA","WAR"]:["G","AVG","HR","RBI","SB","OPS","WAR"];
+  const cell=(h,c)=>c==="AVG"||c==="OPS"?f3(h[c]):c==="ERA"?h[c].toFixed(2):c==="WAR"?(h.lv===3?h[c].toFixed(1):"-"):h[c];
+  return `<div class="card scroll"><h2>Career record</h2><table><tr><th>Year</th><th>Age</th><th>Level</th>${cols.map(c=>`<th>${c}</th>`).join("")}<th>Honors</th></tr>${S.history.map(h=>`<tr><td>${h.year}</td><td>${h.age}</td><td>${h.level}</td>${cols.map(c=>`<td>${cell(h,c)}</td>`).join("")}<td>${h.awards.join(", ")}</td></tr>`).join("")}</table></div>`;
+}
+const SHORT={contact:"CON",power:"POW",eye:"EYE",speed:"SPD",defense:"DEF",velocity:"VEL",control:"CTL",movement:"MOV",stamina:"STA"};
+const ABOUT={contact:"Batting average and putting the ball in play",power:"Home runs and extra-base hits",eye:"Walks and reading pitches",speed:"Stolen bases and triples",defense:"Fielding value and Gold Gloves",velocity:"Strikeouts and blowing hitters away",control:"Fewer walks and hitting your spots",movement:"Weak contact and breaking pitches",stamina:"Innings per start"};
+const heat=v=>v>=75?"#3fe08a":v>=60?"#b5e04a":v>=45?"#f2b134":"#ef6a52";
+function header(){
+  const mini=(l,v,c)=>`<div class="mini"><span>${l}</span><i><b style="width:${v}%;background:${c}"></b></i><span>${v}</span></div>`;
+  return `<div class="hud" style="--team:${teamColor(S.team)}"><div class="hrow"><div class="face">${avatar(S,54)}</div>
+  <div class="who2"><b>#${S.num} ${esc(S.name)}</b><small>${S.nick?`“${esc(S.nick)}” · `:""}${POS[S.pos]} · age ${S.age}</small><small>${S.team} · ${LEVELS[S.level].n} · ${S.year}</small></div>${logo(S.team,42)}<div class="ovr" style="text-align:center"><b style="display:block">${ovr()}</b><small style="font:900 9px var(--disp)">OVR</small></div></div>
+  <div class="stats">${keys().map(k=>{const c=S.changes&&S.changes[k];return `<div class="stat" title="${k}"><small>${SHORT[k]}</small><b>${S.attr[k]}</b>${c?`<sup class="${c>0?"good":"bad"}">${c>0?"+":""}${c}</sup>`:""}<i><b style="width:${S.attr[k]}%;background:${heat(S.attr[k])}"></b></i></div>`}).join("")}</div>
+  <div class="minis">${mini("Morale",S.morale,"#3fe08a")}${mini("Fatigue",S.fatigue,energy()[1])}<span>⭐${FAME[fameTier()][1]}</span></div></div>`;
+}
+function attrsCard(){
+  return (S.phase==="retired"?"":projectionCard())+statusCards()+`<div class="card"><h2>Scouting report</h2>${keys().map(k=>`<div class="item"><span style="font:900 italic 26px var(--disp);color:${heat(S.attr[k])}">${S.attr[k]}</span><div><b style="text-transform:capitalize">${k}</b><br><small>${ABOUT[k]}</small></div></div>`).join("")}</div>
+  <div class="card"><h2>Profile</h2><div class="chips"><span class="chip">${isP()?"Throws":"Bats"} ${{R:"right",L:"left",S:"both"}[S.hand]}</span><span class="chip">${TRAITS[S.trait][0]}</span><span class="chip">${AGENTS[S.agent][0]}</span>${S.town?`<span class="chip">From ${S.town}</span><span class="chip">${S.build} build</span><span class="chip">${isP()?S.delivery+" delivery":S.stance+" stance"}</span><span class="chip">${S.party}</span>`:""}<span class="chip">${DIFF[S.diff][0]}</span>${S.level===3?`<span class="chip">${money(S.salary)} a year</span>`:""}<span class="chip">${money(S.earn)} earned</span><span class="chip">${S.rings} rings</span></div>${isP()?`<h2>Pitches</h2><div class="chips">${S.arsenal.map(i=>`<span class="chip">${ARSENAL[i][0]}</span>`).join("")}</div>`:""}</div>`;
+}
+let SOUND=true, AC=null, lastScreen="";
+try{SOUND=localStorage.getItem("careerSimMute")!=="1"}catch(e){}
+function beep(notes,type="square"){
+  if(!SOUND||typeof window.AudioContext==="undefined")return;
+  try{AC=AC||new window.AudioContext();let t=AC.currentTime;for(const [f,d] of notes){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d);t+=d*.8}}catch(e){}
+}
+const SFX={tap:()=>beep([[520,.05]]),hit:()=>beep([[660,.08],[990,.12]]),miss:()=>beep([[180,.18]],"sawtooth"),win:()=>beep([[523,.1],[659,.1],[784,.1],[1047,.3]])};
+const btn=(label,act,cls="")=>`<button class="${cls}" data-act="${act}">${label}</button>`;
+function save(){try{localStorage.setItem("careerSim",JSON.stringify(S))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem("careerSim"))}catch(e){return null}}
+
+let MENU="home", TAB="play", CTAB="id", DRILL=null;
+const LIFE={car:["🚗","A flashy car",.3,"Fans notice. +6 fame",()=>{S.fame+=6;S.morale+=4}],home:["🏡","A house for your parents",1.5,"+15 morale",()=>{S.morale+=15}],charity:["💝","Start a youth charity",2,"+20 fans, +8 fame",()=>{addRel("fans",20);S.fame+=8}],trip:["🏝️","Vacation",.1,"-25 fatigue, +10 morale",()=>{S.morale+=10;S.fatigue=clamp(S.fatigue-25,0,100)},true],dinner:["🥩","Treat the whole team",.05,"+8 teammates. Can repeat",()=>{addRel("teammates",8)},true],biz:["🏪","Open a restaurant",5,"Pays you every season",()=>{S.fame+=5}]};
+const ACH=[["pro","📝","Signed","Start a career",()=>true],["show","🎟️","The Show","Reach the majors",()=>S.history.some(h=>h.lv===3)||S.level===3],
+["star","⭐","All-Star","Make an All-Star team",()=>S.awards.some(a=>a.endsWith("All-Star"))],["mvp","🏆","Best of the best","Win MVP or Cy Young",()=>S.awards.some(a=>a.endsWith("MVP")||a.endsWith("Cy Young"))],
+["ring","💍","Champion","Win the World Series",()=>S.rings>0],["dyn","👑","Dynasty","Win three rings",()=>S.rings>=3],["rich","💰","Nine figures","Earn $100M",()=>S.earn>=100],["hr","💣","500 club","Hit 500 home runs",()=>totals().HR>=500],
+["hits","🎯","3,000 hits","Join the 3,000 hit club",()=>totals().H>=3000],["k","🔥","Strikeout artist","Record 3,000 strikeouts",()=>totals().K>=3000],["fan","📣","Beloved","Reach 100 with the fans",()=>S.rel&&S.rel.fans>=100],
+["derby","🚀","Derby king","Win the Home Run Derby",()=>S.derbyWins>0],["perfect","🎳","Dialed in","Score a perfect training drill",()=>S.perfect],["hof","🏛️","Immortal","Retire as a Hall of Famer",()=>S.phase==="retired"&&legacy().score>=70],["old","🧓","Ageless","Play until age 40",()=>S.age>=40]];
+const readAch=()=>{try{return JSON.parse(localStorage.getItem("careerSimAch"))||{}}catch(e){return {}}};
+let DONE=readAch(), FRESH=[];
+function checkAch(){
+  for(const [id,icon,name,,test] of ACH)if(!DONE[id]&&test()){DONE[id]=S.name;FRESH.push(`${icon} Achievement unlocked: ${name}`)}
+  try{localStorage.setItem("careerSimAch",JSON.stringify(DONE))}catch(e){}
+}
+function achScreen(){
+  const n=ACH.filter(a=>DONE[a[0]]).length;
+  return `<div class="card"><h2>Achievements ${n}/${ACH.length}</h2>${ACH.map(([id,icon,name,desc])=>`<div class="item ${DONE[id]?"":"off"}"><span>${DONE[id]?icon:"🔒"}</span><div><b>${name}</b><br><small>${desc}${DONE[id]?" · first by "+esc(DONE[id]):""}</small></div></div>`).join("")}<p>${btn("Back","menu:home","go")}</p></div>`;
+}
+function homeScreen(){
+  return ballpark("The Long Season")+`<p class="press">A baseball career game</p><div class="card menu">${S?btn(`▶️ Continue: ${esc(S.name)}`,"menu:game","go"):""}${btn("⚾ New career","menu:create",S?"":"go")}${btn("🏛️ Past careers ("+PAST.length+")","past")}${btn(`🏅 Achievements (${ACH.filter(a=>DONE[a[0]]).length}/${ACH.length})`,"menu:ach")}${btn("❔ How to play","menu:help")}${btn(SOUND?"🔊 Sound on":"🔇 Sound off","sound")}</div>`;
+}
+const helpScreen=()=>`<div class="card"><h2>How to play</h2>${[["🏋️","Offseason","Handle an event, run a training drill, then start the season."],["📅","Season","Four stretches. Watch your fatigue: tired players slump and get hurt."],["⚔️","Showdowns","Guess the pitch, or choose what to throw. A tell sometimes gives it away."],["🤝","Clubhouse","One hangout and one post each stretch. Trust from the manager and teammates helps your play."],["🛍️","Shop","Hire staff or enjoy your money."],["🏛️","Legacy","Retire from age 30 and chase the Hall of Fame."]].map(([i,t,d])=>`<div class="item"><span>${i}</span><div><b>${t}</b><br><small>${d}</small></div></div>`).join("")}<p>${btn("Back","menu:home","go")}</p></div>`;
+
+function startDrill(kind,focus){DRILL={kind,focus,swings:0,score:0,max:kind==="derby"?10:5,last:"Tap when the marker is in the green.",t0:Date.now(),done:false}}
+const drillPos=()=>{const period=(DRILL.kind==="derby"?1100:1500)*(1-(S?S.fatigue:0)/300), p=((Date.now()-DRILL.t0)/period)%2;return p<1?p:2-p};
+function swing(){
+  if(!DRILL||DRILL.done)return;
+  const off=Math.abs(drillPos()-.5), power=S.pos&&!isP()?(S.attr.power-50)*.0006:0;
+  let pts=off<.07+power?2:off<.18+power?1:0;
+  DRILL.score+=DRILL.kind==="derby"?(pts===2?1:pts===1&&Math.random()<.5?1:0):pts;
+  pts?SFX.hit():SFX.miss();if(typeof navigator!=="undefined"&&navigator.vibrate)navigator.vibrate(pts===2?30:12);DRILL.swings++;DRILL.last=pts===2?"Perfect!":pts===1?"Solid.":"Missed.";
+  if(DRILL.swings>=DRILL.max)finishDrill();
+}
+function finishDrill(){
+  const d=DRILL;d.done=true;
+  if(d.kind==="train"){
+    const gain=d.score>=8?4:d.score>=5?2:1;bump(d.focus,gain);if(d.score===10)S.perfect=true;
+    d.result=`Drill score ${d.score}/10. ${d.focus} +${gain}.`;
+  }else{
+    const need=int(5,8), won=d.score>need;
+    if(won){S.derbyWins=(S.derbyWins||0)+1;S.fame+=15;addRel("fans",15);S.morale+=10}else S.fame+=3;
+    d.result=won?`${d.score} homers beats ${need}. You're the Derby champion!`:`You hit ${d.score}. The winner had ${Math.max(need,d.score+1)}.`;
+    S.fatigue=clamp(S.fatigue+6,0,100);
+  }
+  S.morale=clamp(S.morale,30,100);
+}
+function drillCard(){
+  const d=DRILL;
+  return `<div class="card"><h2>${d.kind==="derby"?"🚀 Home Run Derby":isP()?"🎯 Bullpen session":"🏏 Batting cage"}</h2><p class="mute">${d.kind==="derby"?"Ten swings. Green is a homer; yellow is a coin flip.":"Five reps. Green scores 2, yellow scores 1."}</p><div class="meter"><i id="mk"></i></div><div class="chips"><span class="chip">Rep ${d.swings}/${d.max}</span><span class="chip">${d.kind==="derby"?"Homers":"Score"} ${d.score}</span></div><p><b>${d.done?d.result:d.last}</b></p>${d.done?btn("Continue","dr:end","go big-btn"):btn(isP()?"THROW":"SWING","dr:hit","go big-btn")}</div>`;
+}
+function animate(){
+  const m=document.getElementById&&document.getElementById("mk");
+  if(DRILL&&!DRILL.done&&m&&m.style){m.style.left=(drillPos()*100)+"%"}
+  if(typeof requestAnimationFrame!=="undefined")requestAnimationFrame(animate);
+}
+
+const HPOS=["C","1B","SS","CF","RF"], PPOS=["SP","SP","SP","RP"];
+function freshName(){
+  const names=Object.values(S.league.teams).flatMap(t=>t.players.map(p=>p.n).filter(Boolean));names.push(S.name);
+  const used=new Set(names), count=(list,part)=>{const c=new Map(list.map(x=>[x,0]));for(const n of names){const w=part(n);if(c.has(w))c.set(w,c.get(w)+1)}const low=Math.min(...c.values());return list.filter(x=>c.get(x)===low)};
+  const firsts=count(FIRST2,n=>n.split(" ")[0]), lasts=count(LAST2,n=>n.slice(n.indexOf(" ")+1));
+  let n,tries=0;do{n=pick(firsts)+" "+pick(tries++<50?lasts:LAST2)}while(used.has(n));return n;
+}
+/* one-time rename for leagues made with the old, small name pool */
+function renameLeague(){
+  const L=S.league, all=TEAMS.flatMap(t=>L.teams[t].players), was=all.map(p=>p.n), map={};
+  all.forEach(p=>p.n="");
+  all.forEach((p,i)=>{p.n=freshName();map[was[i]]=p.n});
+  if(S.rival&&map[S.rival.name])S.rival.name=map[S.rival.name];
+  if(S.duel&&S.duel.opp&&map[S.duel.opp.n]){S.duel.last=S.duel.last.replace(S.duel.opp.n,map[S.duel.opp.n]);S.duel.opp.n=map[S.duel.opp.n]}
+  L.news=L.news.map(n=>{for(const [a,b] of Object.entries(map))if(n.includes(a+" ")){return n.replace(a+" ",b+" ")}return n});
+  L.names=2;
+}
+function genPlayer(pos,young){
+  const age=young?int(21,24):int(22,35), ovr=Math.round(clamp((young?62:69)+noise(20),52,93));
+  return {n:freshName(),pos,age,ovr,pot:Math.min(97,ovr+(age<27?int(3,16):0))};
+}
+const FIRST2=[...new Set([...FIRST,...["Aaron","Bo","Carlos","Davey","Eli","Felix","Gunnar","Hideo","Isaiah","Jonah","Kai","Leo","Mateo","Nico","Pete","Quinn","Roman","Santiago","Tobias","Wes","Yadiel","Zane"]])];
+const LAST2=[...new Set([...LAST,...["Abreu","Bishop","Carver","Dunne","Escobar","Fontaine","Guerrero","Hale","Ibarra","Jankowski","Kowalski","Lindqvist","Mercado","Nakamura","Oduya","Pruitt","Quintero","Rourke","Salazar","Thibodeaux","Ueda","Villanueva","Whitaker","Yost"]])];
+const isPit=p=>p.pos==="SP"||p.pos==="RP";
+function rollStats(p){
+  p.health=Math.random()<.12?rnd(.3,.75):1;
+  const f=p.ovr+noise(9), h=p.health;
+  if(isPit(p)){
+    p.war=+clamp(((f-62)*.2+noise(1.6))*h*(p.pos==="RP"?.45:1),-1,9).toFixed(1);
+    p.era=clamp(4.2-(f-68)*.085+noise(.5),1.6,6.5);p.k=Math.round((p.pos==="RP"?75:175)*h*clamp(1+(f-68)*.018,.6,1.6));p.w=Math.round((p.pos==="RP"?4:11)*h*clamp(1+(f-68)*.03,.3,1.9));
+  }else{
+    p.war=+clamp(((f-62)*.18+noise(1.6))*h,-1,9).toFixed(1);
+    p.avg=clamp(.253+(f-68)*.0022+noise(.02),.19,.345);p.hr=Math.round(clamp(18+(f-68)*.95+noise(10),2,56)*h);
+  }
+}
+function teamPower(name){
+  const t=S.league.teams[name], top=t.players.reduce((a,p)=>a+(p.ovr-(p.health<1?(1-p.health)*14:0)),0)/t.players.length;
+  const you=name===S.team&&S.level===3?(ovr()-68)*.0022:0;
+  return clamp(.5+(top-69)*.017+t.luck+you,.33,.66);
+}
+function ensureLeague(){
+  if(S.league){if(S.league.names!==2)renameLeague();if(!S.league.teams[TEAMS[0]].players[0].cur)fillStats();return}
+  const L=S.league={teams:{},news:[],champs:[],year:0,names:2};
+  for(const t of TEAMS){const team=L.teams[t]={w:0,gp:0,luck:noise(.05),players:[]};for(const p of [...HPOS,...PPOS])team.players.push(genPlayer(p))}
+  newLeagueYear();
+  if(S.season&&S.season.games){for(const t of TEAMS){L.teams[t].gp=S.season.games;L.teams[t].w=Math.round(S.season.games*teamPower(t))}L.teams[S.team].w=Math.min(S.season.wins,S.season.games)}
+  if(S.rival&&!findPlayer(S.rival.name))pickRival();
+}
+function fillStats(){
+  const running=S.season&&["plan","live","duel","clubhouse"].includes(S.phase);
+  const done=running?SHARE.slice(0,S.season.i).reduce((a,b)=>a+b,0):S.league.year<S.year||S.history.length?1:0;
+  for(const t of TEAMS)for(const p of S.league.teams[t].players)if(!p.cur){p.cur=blank();if(done&&p.health!==undefined)addStats(p,done)}
+}
+function newsAdd(text){S.league.news.unshift(`${S.league.year}: ${text}`);S.league.news=S.league.news.slice(0,30)}
+function newLeagueYear(){
+  const L=S.league, first=!L.year;if(L.year===S.year)return;L.year=S.year;
+  if(!first){
+    const moving=[];
+    for(const name of TEAMS){const t=L.teams[name];
+      t.players.forEach((old,slot)=>{t.players[slot]=(p=>{p.age++;p.ovr=Math.round(clamp(p.ovr+(p.age<=27?Math.min(rnd(0,4),Math.max(0,p.pot-p.ovr)):p.age<=31?noise(3):-rnd(0,3.5)),45,97));
+        if(p.age>=34&&(Math.random()<(p.age-33)*.17||p.ovr<60)){if(p.ovr>=74)newsAdd(`${p.n} of the ${name} retired at ${p.age}.`);return genPlayer(p.pos,true)}
+        if(p.ovr<55)return genPlayer(p.pos,true);return p})(old)});
+      t.luck=noise(.05);
+    }
+    for(let i=0;i<14;i++){
+      const a=pick(TEAMS), b=pick(TEAMS.filter(t=>t!==a)), x=int(0,8), A=L.teams[a].players, B=L.teams[b].players;
+      [A[x],B[x]]=[B[x],A[x]];const big=A[x].ovr>B[x].ovr?[A[x],b,a]:[B[x],a,b];
+      if(big[0].ovr>=78&&moving.length<5){moving.push(1);newsAdd(`Blockbuster: ${big[0].n} moves from the ${big[1]} to the ${big[2]}.`)}
+    }
+  }
+  for(const name of TEAMS){const t=L.teams[name];t.w=0;t.gp=0;t.players.forEach(p=>{rollStats(p);p.cur=blank()});
+    for(const p of t.players)if(p.health<.6&&p.ovr>=80)newsAdd(`${p.n} (${name}) will miss a big chunk of the season.`)}
+}
+const blank=()=>({ab:0,h:0,hr:0,ip:0,er:0,k:0,w:0});
+function addStats(p,share){
+  const c=p.cur=p.cur||blank(), h=p.health??1, some=v=>Math.max(0,Math.round(v*share*(1+noise(.5))));
+  if(isPit(p)){const ip=Math.round((p.pos==="RP"?68:185)*share*h);c.ip+=ip;c.er+=Math.round(ip*clamp(p.era+noise(1),.3,9)/9);c.k+=some(p.k);c.w+=some(p.w)}
+  else{const ab=Math.round(560*share*h);c.ab+=ab;c.h+=Math.round(ab*clamp(p.avg+noise(.04),.12,.42));c.hr+=some(p.hr)}
+}
+const allPlayers=()=>TEAMS.flatMap(t=>S.league.teams[t].players.map(p=>({...p,team:t})));
+const findPlayer=n=>allPlayers().find(p=>p.n===n);
+function pickRival(){
+  const list=allPlayers().filter(p=>p.age<=26&&isPit(p)===isP()).sort((a,b)=>b.pot-a.pot);
+  const p=pick(list.slice(0,12))||pick(allPlayers().filter(p=>isPit(p)===isP()));
+  S.rival={name:p.n,war:0,heat:20};
+}
+function rivalWar(notes){
+  let p=findPlayer(S.rival.name);
+  if(!p){notes.push(`${S.rival.name} is out of the league. A new rival emerges.`);pickRival();p=findPlayer(S.rival.name)}
+  return p.war;
+}
+const inAL=t=>divOf(t).startsWith("AL");
+const bestWar=pit=>Math.max(...allPlayers().filter(p=>isPit(p)===pit&&inAL(p.team)===inAL(S.team)).map(p=>p.war));
+function advanceLeague(share){
+  const g=Math.round(162*share);
+  for(const name of TEAMS){const t=S.league.teams[name];t.w+=Math.round(g*clamp(teamPower(name)+noise(.11),.25,.75));t.gp+=g;t.players.forEach(p=>addStats(p,share))}
+}
+const byWins=(a,b)=>S.league.teams[b].w-S.league.teams[a].w||(a===S.team?-1:b===S.team?1:0);
+function standings(div){return [...DIVS[div||divOf(S.team)]].sort(byWins).map(t=>({t,w:S.league.teams[t].w,l:S.league.teams[t].gp-S.league.teams[t].w}))}
+function divTable(div){
+  return `<table><tr><th></th><th>${div}</th><th></th><th>W</th><th>L</th></tr>${standings(div).map((r,i)=>`<tr class="${r.t===S.team?"me":""}"><td>${i+1}</td><td>${logo(r.t,20)}</td><td style="text-align:left">${r.t}</td><td>${r.w}</td><td>${r.l}</td></tr>`).join("")}</table>`;
+}
+const standingsTable=()=>divTable(divOf(S.team));
+function playoffs(bonus){
+  const L=S.league, rounds=["Wild Card Series","Division Series","Championship Series","World Series"];
+  let out=null, made=false;
+  const series=(a,b,r)=>{const pa=teamPower(a)+(a===S.team?bonus:0), pb=teamPower(b)+(b===S.team?bonus:0);
+    const win=Math.random()<clamp(.5+(pa-pb)*1.5,.25,.75)?a:b, lose=win===a?b:a;if(lose===S.team)out={round:rounds[r],by:win};return win};
+  const champs=["AL","NL"].map(lg=>{
+    const divs=Object.keys(DIVS).filter(d=>d.startsWith(lg)), winners=divs.map(d=>standings(d)[0].t).sort(byWins);
+    const wild=divs.flatMap(d=>DIVS[d]).filter(t=>!winners.includes(t)).sort(byWins).slice(0,3), seed=[...winners,...wild];
+    if(seed.includes(S.team))made=true;
+    const a=series(seed[2],seed[5],0), b=series(seed[3],seed[4],0);
+    return series(series(seed[0],b,1),series(seed[1],a,1),2);
+  });
+  const champ=series(champs[0],champs[1],3);
+  L.champs.unshift({year:L.year,team:champ});L.champs=L.champs.slice(0,30);newsAdd(`The ${champ} won the World Series.`);
+  return {champ,made,out};
+}
+function faceOpponent(){
+  const opp=pick(TEAMS.filter(t=>t!==S.team&&(S.season.i<4||inAL(t)===inAL(S.team))));
+  const p=S.league.teams[opp].players.filter(p=>isPit(p)!==isP()).sort((a,b)=>b.ovr-a.ovr)[0];
+  return {n:p.n,ovr:p.ovr,team:opp};
+}
+let LTAB="stand", LTEAM=null;
+function leagueTab(){
+  const L=S.league;
+  const tabs=`<div class="tabs">${[["stand","Standings"],["lead","Leaders"],["teams","Teams"],["news","News"]].map(([k,n])=>btn(n,"ltab:"+k,LTAB===k?"sel":"")).join("")}</div>`;
+  let body="";
+  if(LTAB==="stand")body=["AL","NL"].map(lg=>`<div class="card scroll"><h2>${lg==="AL"?"American League":"National League"}</h2>${Object.keys(DIVS).filter(d=>d.startsWith(lg)).map(divTable).join("")}</div>`).join("");
+  else if(LTAB==="lead"){
+    const upcoming=S.phase==="offseason"&&L.year<S.year, year=upcoming?S.year:L.year;
+    const running=S.season&&["plan","live","duel","clubhouse"].includes(S.phase), last=S.history.at(-1);
+    let me=null;
+    if(upcoming||running){if(S.level===3)me=running?S.season.tot:{}}
+    else if(last&&last.lv===3&&last.year===L.year)me=last;
+    const board=(title,pit,key,fmt)=>{
+      const rate=key==="avg"||key==="era", size=pit?"ip":"ab";
+      let rows=allPlayers().filter(p=>isPit(p)===pit&&(key!=="era"||p.pos==="SP")).map(p=>{const c=upcoming||!p.cur?blank():p.cur;
+        return {n:p.n,team:p.team,size:c[size],v:key==="avg"?(c.ab?c.h/c.ab:0):key==="era"?(c.ip?c.er*9/c.ip:0):c[key]}});
+      if(me&&isP()===pit&&(key!=="era"||S.pos==="SP")){
+        const ab=me.AB||0, ip=me.IP||0;
+        rows.push({n:S.name,team:S.team,you:true,size:pit?ip:ab,v:key==="avg"?(ab?me.H/ab:0):key==="era"?(ip?(me.ER!==undefined?me.ER*9/ip:me.ERA):0):me[key.toUpperCase()]||0});
+      }
+      const most=Math.max(0,...rows.map(r=>r.size));
+      if(rate&&most)rows=rows.filter(r=>r.size>=most*.65);
+      rows.sort((a,b)=>(key==="era"&&most?a.v-b.v:b.v-a.v)||(b.you?1:0)-(a.you?1:0));
+      const mine=rows.findIndex(r=>r.you), show=rows.slice(0,5).map((r,i)=>[r,i]);
+      if(mine>=5)show.push([rows[mine],mine]);
+      return `<div class="card"><h2>${title}</h2><table>${show.map(([r,i])=>`<tr class="${r.you?"me":""}"><td>${i+1}</td><td>${logo(r.team,20)}</td><td style="text-align:left">${esc(r.n)}</td><td>${fmt(r.v)}</td></tr>`).join("")}</table></div>`;
+    };
+    const played=upcoming?0:L.teams[S.team].gp;
+    body=`<div class="card"><h2>${year} leaders</h2><p class="mute">${played?`Through ${played} games.`:"Opening day hasn't arrived yet. Everyone starts at zero."}</p></div>`+board("Home runs",false,"hr",v=>v)+board("Batting average",false,"avg",f3)+board("ERA",true,"era",v=>v.toFixed(2))+board("Strikeouts",true,"k",v=>v)+board("Wins",true,"w",v=>v);
+  }else if(LTAB==="teams"){
+    const t=LTEAM||S.team, T=L.teams[t];
+    body=`<div class="card"><h2>${t}</h2><div class="teams">${TEAMS.map(x=>`<button class="${x===t?"sel":""}" data-act="lteam:${x}" aria-label="${x}">${logo(x,34)}</button>`).join("")}</div></div><div class="card scroll"><h2>${t} stars</h2><p class="mute">${divOf(t)} · ${T.w}-${T.gp-T.w}</p><table><tr><th>Pos</th><th>Name</th><th></th><th>Age</th><th>OVR</th></tr>${t===S.team&&S.level===3?`<tr class="me"><td>${S.pos}</td><td>${esc(S.name)}</td><td></td><td>${S.age}</td><td>${ovr()}</td></tr>`:""}${[...T.players].sort((a,b)=>b.ovr-a.ovr).map(p=>`<tr><td>${p.pos}</td><td>${p.n}${p.n===S.rival.name?" 😤":""}</td><td>${p.health<1?"🩼":""}</td><td>${p.age}</td><td style="color:${heat(p.ovr)}">${p.ovr}</td></tr>`).join("")}</table></div>`;
+  }else body=`<div class="card"><h2>Around the league</h2>${L.news.map(n=>`<div class="item"><div>${n}</div></div>`).join("")||"<p>Quiet so far.</p>"}</div><div class="card"><h2>Champions</h2>${L.champs.map(c=>`<div class="item"><span>${logo(c.team,30)}</span><div><b>${c.year}</b> ${c.team}</div></div>`).join("")||"<p>No champion yet.</p>"}</div>`;
+  return tabs+body;
+}
+
+function careerTab(){
+  const t=totals(), l=legacy(), o=legacyOutlook();
+  return (o?`<div class="card"><h2>Career projection</h2>${tiles([[o.score,"projected legacy"],[o.odds+"%","Hall of Fame odds"]])}<p class="mute">A rough estimate from your age and current form.</p></div>`:"")+`<div class="card"><h2>Legacy: ${l.tier}</h2><div class="bar"><span>Hall of Fame</span><i><b style="width:${Math.min(100,l.score/.7)}%"></b></i><span>${l.score}/70</span></div>${tiles([[t.seasons,"MLB seasons"],[t.WAR.toFixed(1),"WAR"],[S.rings,"rings"],...(isP()?[[t.W,"wins"],[t.K,"strikeouts"]]:[[t.H,"hits"],[t.HR,"home runs"]])])}<div class="chips">${S.awards.map(a=>`<span class="chip">🏅 ${a}</span>`).join("")||'<span class="mute">No awards yet.</span>'}</div></div>`+table()+`<p class="row">${btn("🏠 Main menu","menu:home")}${S.phase!=="retired"?btn("Abandon career","abandon"):""}</p>`;
+}
+
+/* fatigue and fame */
+const energy=()=>S.fatigue<25?["Fresh","#3fe08a","Bonus form while you stay under 25."]:S.fatigue<50?["Fine","#b5e04a","No penalty yet. Form drops from 40."]:S.fatigue<75?["Tired","#f2b134","Worse form and showdowns, rising injury risk."]:["Exhausted","#ef6a52","Big penalties. The manager sits you unless you're a Superstar."];
+const FAME=[[0,"Unknown","Just a name on the roster"],[30,"Prospect","A sports drink wants you"],[80,"Known","Sponsor deals and Derby invites"],[160,"Star","Fans vote you into All-Star games, +10% contract offers"],[300,"Superstar","Never benched, +20% contract offers"],[500,"Icon","+30% contract offers, morale never drops below 50"]];
+const fameTier=()=>FAME.reduce((t,f,i)=>S.fame>=f[0]?i:t,0), fameBoost=()=>[1,1,1,1.1,1.2,1.3][fameTier()];
+const DEALS={drink:["🥤","Sports drink",1,.15,4],cleats:["👟","Cleat contract",2,1.2,8],tv:["📺","TV commercial",3,4,12],game:["🎮","Video game cover",4,9,10],global:["🌍","Global brand",5,20,15]};
+function riskFor(key){
+  return clamp(.03+S.risk*.4+Math.max(0,S.age-30)*.006+Math.max(0,S.fatigue-45)*.005+(S.pos==="SP"?.015:0),.01,.6)*(S.gear.physio?.5:1)*(key==="rest"?.3:1);
+}
+const tireFor=key=>{const t=PLANS[key][3];return Math.round(t*(t>0&&S.gear.chef?.65:1)*(t>0&&S.trait==="grinder"?.75:1))};
+
+/* projections: many quiet simulations of a full season with today's ratings */
+const PCACHE={};
+function projection(){
+  const id=[S.name,S.year,S.level,S.pos,S.morale,S.fatigue,S.rel.manager,S.rel.teammates,...keys().map(k=>S.attr[k])].join();
+  if(PCACHE.id===id)return PCACHE.v;
+  const runs=Array.from({length:80},()=>statLine(simChunk(1,.95,0)));
+  const at=(k,q)=>[...runs].map(r=>r[k]).sort((a,b)=>a-b)[Math.floor(q*(runs.length-1))];
+  PCACHE.id=id;return PCACHE.v={at};
+}
+const STATS={HR:["home runs",v=>v],AVG:["batting average",v=>f3(v)],RBI:["RBI",v=>v],SB:["stolen bases",v=>v],OPS:["OPS",v=>f3(v)],ERA:["ERA",v=>v.toFixed(2)],K:["strikeouts",v=>v],W:["wins",v=>v],SV:["saves",v=>v],IP:["innings",v=>v],G:["games",v=>v],WAR:["WAR",v=>v.toFixed(1)]};
+const statKeys=()=>S.pos==="SP"?["ERA","K","W","IP"]:S.pos==="RP"?["ERA","K","SV","G"]:["AVG","HR","RBI","OPS","SB"];
+function projectionCard(title="Season projection"){
+  const p=projection(), list=[...statKeys(),...(S.level===3?["WAR"]:[])];
+  return `<div class="card scroll"><h2>${title}</h2><table><tr><th>Stat</th><th>Low</th><th>Likely</th><th>High</th></tr>${list.map(k=>{const low=k==="ERA";return `<tr><td>${STATS[k][0]}</td><td>${STATS[k][1](p.at(k,low?.8:.2))}</td><td><b>${STATS[k][1](p.at(k,.5))}</b></td><td>${STATS[k][1](p.at(k,low?.2:.8))}</td></tr>`}).join("")}</table><p class="mute">Based on today's ratings, morale and fatigue at ${LEVELS[S.level].n}. Injuries and showdowns can change it.</p></div>`;
+}
+function legacyOutlook(){
+  const l=legacy(); if(S.phase==="retired")return null;
+  const now=S.level===3?projection().at("WAR",.5):Math.max(0,(S.pot-62)*.12);
+  let extra=0;for(let age=S.age;age<=36;age++)extra+=Math.max(0,now+(age<28?(Math.min(age,28)-S.age)*.25:-(age-31>0?(age-31)*.5:0)));
+  const score=Math.round(l.score+extra*1.15);
+  return {score,odds:clamp(Math.round(100/(1+Math.exp(-(score-70)/12))),1,99)};
+}
+
+/* personal goals */
+function goalOptions(){
+  if(S.goalYear===S.year&&S.goalList)return S.goalList;
+  const p=projection(), keys3=[...statKeys().filter(k=>!(k==="SB"&&S.attr.speed<52))].sort(()=>Math.random()-.5).slice(0,3);
+  const list=[];
+  for(const k of keys3)for(const [tier,q] of [[1,.45],[3,.9]]){const low=k==="ERA";let v=p.at(k,low?1-q:q);v=["AVG","OPS"].includes(k)?+v.toFixed(3):low?+v.toFixed(2):Math.max(1,Math.round(v));list.push({k,v,tier})}
+  S.goalYear=S.year;S.goalList=list;S.picked=[];return list;
+}
+const goalName=g=>g.k==="ERA"?`ERA of ${g.v.toFixed(2)} or better`:["AVG","OPS"].includes(g.k)?`${f3(g.v)} ${STATS[g.k][0]}`:`${g.v}+ ${STATS[g.k][0]}`;
+const TIERNAME={1:["Steady","+5 fame"],3:["Stretch","+18 fame, +2 rating"]};
+const goalMet=(g,st)=>g.k==="ERA"?st.IP>0&&st.ERA<=g.v:st[g.k]>=g.v;
+function goalBars(){
+  const se=S.season;if(!se.mine||!se.mine.length)return "";
+  const st=statLine(se.tot);
+  return `<div class="card"><h2>Your goals</h2>${se.mine.map(g=>{const now=st[g.k]||0,rate=["ERA","AVG","OPS"].includes(g.k),pct=!se.i?0:g.k==="ERA"?(now<=g.v?100:g.v/now*100):Math.min(100,now/g.v*100),met=se.i&&rate&&goalMet(g,st)||!rate&&now>=g.v;
+    return `<div class="goal ${met?"met":""}"><div><span>${goalName(g)}</span><b>${se.i?STATS[g.k][1](now):"-"}</b></div><i><b style="width:${pct}%"></b></i></div>`}).join("")}</div>`;
+}
+
+/* season report card */
+function buildRecap(rec,st,notes,before){
+  const se=S.season, goals=(se.mine||[]).map(g=>({...g,met:goalMet(g,st)}));
+  for(const g of goals){
+    if(g.met){S.fame+=g.tier===3?18:5;if(g.tier===3){bump(pick(keys()),2);S.morale=clamp(S.morale+8,30,100)}if(rec.lv===3){S.earn+=g.tier*.3;S.cash+=g.tier*.3}}
+    else if(g.tier===3)S.morale=clamp(S.morale-4,30,100);
+  }
+  const s=st.score+(rec.lv===3&&st.WAR>4?8:0);
+  const grade=s>=20?"A+":s>=10?"A":s>=2?"B":s>=-7?"C":s>=-18?"D":"F";
+  return {grade,goals,proj:se.proj,high:(se.high||[]).slice(0,6),prev:S.history.at(-2)||null,fame:S.fame-before};
+}
+function recapScreen(notes){
+  const h=S.history.at(-1), r=S.recap&&S.recap.year===h.year?S.recap:null;
+  const color=!r?"#fff":r.grade[0]==="A"?"#3fe08a":r.grade==="B"?"#b5e04a":r.grade==="C"?"#f2b134":"#ef6a52";
+  const compare=k=>{const low=k==="ERA",now=h[k],p=r.proj&&r.proj[k],was=r.prev?r.prev[k]:undefined,f=STATS[k][1];
+    return `<tr><td>${STATS[k][0]}</td><td><b class="${p===undefined?"":(low?now<=p:now>=p)?"good":"bad"}">${f(now)}</b></td><td>${p===undefined?"-":f(p)}</td><td>${was===undefined?"-":f(was)}</td></tr>`};
+  return `<div class="card"><h2>${h.year} season recap</h2>${r?`<div class="grade" style="color:${color}">${r.grade}</div>`:""}<p style="text-align:center">${h.team} · ${h.level}</p>${seasonTiles(h)}<div class="chips" style="justify-content:center">${h.awards.map(honor).join("")}</div></div>
+  ${r?`<div class="card scroll"><h2>How you measured up</h2><table><tr><th>Stat</th><th>Actual</th><th>Projected</th><th>Last year</th></tr>${[...statKeys(),...(h.lv===3?["WAR"]:[])].map(compare).join("")}</table></div>
+  ${r.goals.length?`<div class="card"><h2>Goals: ${r.goals.filter(g=>g.met).length}/${r.goals.length}</h2>${r.goals.map(g=>`<div class="item"><span>${g.met?"✅":"❌"}</span><div><b>${goalName(g)}</b><br><small>${TIERNAME[g.tier][0]} goal · ${g.met?TIERNAME[g.tier][1]:"missed"}</small></div></div>`).join("")}</div>`:""}
+  ${r.high.length?`<div class="card"><h2>Season highlights</h2><div class="feed">${r.high.map(x=>`<div class="${x.big?"big":""}">${x.icon} ${x.text}</div>`).join("")}</div></div>`:""}`:""}
+  <div class="card"><h2>The story</h2>${notes}${r?`<p>Fame ${r.fame>=0?"+":""}${r.fame} · now <b>${FAME[fameTier()][1]}</b></p>`:""}<div class="row">${btn("Continue to offseason","next","go big-btn")}${S.age>=30?btn("Retire","retire"):""}</div></div>`;
+}
+
+/* offseason, one step at a time */
+function offseasonScreen(notes){
+  const step=S.event!==null?0:S.step||1;
+  const track=`<div class="track">${["Event","Train","Goals","Preview"].map((n,i)=>`<span class="${i===step?"now":i<step?"done":""}">${i+1}. ${n}</span>`).join("")}</div>`;
+  if(step===0){const ev=EVENTS[S.event];return track+`<div class="card"><h2>${S.year} offseason</h2>${notes}<p><b>${ev.t}</b></p><div class="menu">${ev.c.map((c,i)=>btn(c[0],"ev:"+i)).join("")}</div></div>`}
+  S.focus=keys().includes(S.focus)?S.focus:keys()[0];
+  if(step===1)return track+`<div class="card"><h2>Training focus</h2>${notes}<p class="mute">The focused rating gets extra growth this year.${S.fatigue>30?" You're still worn out, so growth will be smaller.":""}</p><div class="pick">${keys().map(k=>btn(`<span style="font-size:24px;color:${heat(S.attr[k])}">${S.attr[k]}</span><b>${k}</b><small>${ABOUT[k]}</small>`,"focus:"+k,S.focus===k?"go":"")).join("")}</div>
+    <p>${S.drilled===S.year?'<span class="good">Drill done for this year.</span>':btn(`🎯 Run a ${S.focus} drill (+8 fatigue)`,"drill:"+S.focus)}</p><p>${btn("Next: goals ▶","step:2","go big-btn")}</p></div>`;
+  if(step===2){const list=goalOptions();return track+`<div class="card"><h2>Personal goals</h2><p class="mute">Pick up to three. ${S.picked.length}/3 chosen.</p>${list.map((g,i)=>btn(`<span>${g.tier===3?"🔥":"🎯"}</span><div><b>${goalName(g)}</b><br><small>${TIERNAME[g.tier][0]} · ${TIERNAME[g.tier][1]}${g.tier===3?" · missing it costs morale":""}</small></div>`,"goal:"+i,"opt"+(S.picked.includes(i)?" sel":""))).join("")}<div class="row">${btn("◀ Back","step:1")}${btn("Next: preview ▶","step:3","go")}</div></div>`}
+  return track+projectionCard(`${S.year} projection`)+`<div class="card"><h2>Ready?</h2><p>Focus: <b>${S.focus}</b>. Goals: <b>${(S.picked||[]).length}</b>. Energy: <b style="color:${energy()[1]}">${energy()[0]}</b>.</p><div class="row">${btn("◀ Back","step:2")}${btn("Play ball!","play:"+S.focus,"go")}</div></div>`;
+}
+
+/* in season */
+function planScreen(notes){
+  const se=S.season, e=energy(), place=S.level===3?standings().findIndex(r=>r.t===S.team)+1:0;
+  const icons={grind:"🔥",steady:"⚾",film:"🎥",rest:"🛌"}, form={grind:["Form ▲▲","good"],steady:["Form normal",""],film:["Form ▲","good"],rest:["Form ▼","bad"]};
+  const opts=Object.entries(PLANS).map(([k,p])=>{const after=clamp(S.fatigue+tireFor(k),0,100),risk=Math.round(riskFor(k)*100);
+    return btn(`<span>${icons[k]}</span><div><b>${p[0]}</b><br><small>${p[1]}</small><div class="tags"><span class="tag ${form[k][1]}">${form[k][0]}</span><span class="tag ${after>=50?"bad":""}">Fatigue ${S.fatigue}→${after}</span><span class="tag ${risk>=15?"bad":""}">Injury ${risk}%</span></div></div>`,"st:"+k,"opt")}).join("");
+  return `<div class="card"><div class="steps">${[0,1,2,3].map(n=>`<i class="${n<se.i?"on":n===se.i?"now":""}"></i>`).join("")}</div><h2>${S.year}: ${STRETCH[se.i]}</h2>${notes}${tiles([[se.i?se.wins+"-"+(se.games-se.wins):"0-0","team record"],...(place?[[["1st","2nd","3rd","4th","5th"][place-1],"in division"]]:[]),[`<span style="color:${e[1]}">${e[0]}</span>`,"energy"]])}<p class="mute">${se.i?"So far: "+brief(se.tot):e[2]}</p></div>`
+    +(se.i===2&&S.level===3&&!isP()&&S.attr.power>=55&&fameTier()>=2&&se.derby!==true?`<div class="card"><h2>🚀 All-Star break</h2><p>Your fame earned a Home Run Derby invite.</p>${btn("Step up to the plate","derby","go big-btn")}</div>`:"")
+    +`<div class="card"><h2>Game plan</h2>${opts}${btn("⏩ Sim the rest of the season","skip")}</div>`+goalBars()+(se.i&&S.level===3?`<div class="card scroll"><details><summary>Division standings</summary>${standingsTable()}</details></div>`:"");
+}
+
+/* shop */
+let STAB="staff";
+function shopTab(){
+  const icons={coach:"🧢",chef:"👨‍🍳",physio:"💆",mind:"🧠"};
+  const ware=(icon,name,desc,foot,cls="")=>`<div class="ware ${cls}"><span>${icon}</span><b>${name}</b><small>${desc}</small>${foot}</div>`;
+  const buy=(cost,act)=>btn(money(cost),act,S.cash>=cost?"go":"");
+  let items="";
+  if(STAB==="staff")items=Object.entries(GEAR).map(([k,g])=>ware(icons[k],g[0],g[1],S.gear[k]?'<em class="good">✔ Hired</em>':buy(g[2],"buy:"+k),S.gear[k]?"own":"")).join("");
+  else if(STAB==="life")items=Object.entries(LIFE).map(([k,l])=>ware(l[0],l[1],l[3],S.life[k]&&!l[5]?'<em class="good">✔ Owned</em>':buy(l[2],"life:"+k),S.life[k]&&!l[5]?"own":"")).join("");
+  else items=Object.entries(DEALS).map(([k,d])=>{const locked=fameTier()<d[2]||(k!=="drink"&&S.level<3),signed=S.deals[k]===S.year;
+    return ware(d[0],d[1],`Pays ${money(d[3])} · +${d[4]} fatigue`,locked?`<em class="mute">🔒 ${fameTier()<d[2]?FAME[d[2]][1]+" fame":"MLB only"}</em>`:signed?'<em class="good">✔ Signed</em>':btn("Sign","deal:"+k,"go"),locked?"lock":signed?"own":"")}).join("");
+  return `<div class="card"><h2>Wallet: ${money(S.cash)}</h2><div class="tabs" style="margin:0">${[["staff","Staff"],["life","Lifestyle"],["deals","Sponsors"]].map(([k,n])=>btn(n,"stab:"+k,STAB===k?"sel":"")).join("")}</div></div>${S.shopMsg?`<div class="card toast">${S.shopMsg}</div>`:""}<div class="shop">${items}</div><p class="mute">${STAB==="deals"?"Each sponsor can be signed once a year. Fame unlocks bigger ones.":"You can spend 40% of each MLB salary, plus sponsor and endorsement money."}</p>`;
+}
+function statusCards(){
+  const e=energy(), t=fameTier(), next=FAME[t+1];
+  return `<div class="card"><h2>Energy: ${e[0]}</h2><div class="bar"><span>Fatigue</span><i><b style="width:${S.fatigue}%;background:${e[1]}"></b></i><span>${S.fatigue}</span></div><p>${e[2]}</p><p class="mute">40% of your fatigue carries into next year. Rest, a vacation or a chef helps.</p></div>
+  <div class="card"><h2>Fame: ${FAME[t][1]}</h2><div class="bar"><span>Fame</span><i><b style="width:${next?(S.fame-FAME[t][0])/(next[0]-FAME[t][0])*100:100}%"></b></i><span>${S.fame}</span></div>${FAME.slice(1).map(f=>`<div class="item ${S.fame>=f[0]?"":"off"}"><span>${S.fame>=f[0]?"⭐":"🔒"}</span><div><b>${f[1]}</b> <small>${f[0]}</small><br><small>${f[2]}</small></div></div>`).join("")}</div>`;
+}
+
+function playTab(){
+  if(DRILL)return drillCard();
+  const notes=S.log.map(n=>`<p>${n}</p>`).join("");
+  if(S.phase==="offseason")return offseasonScreen(notes);
+  if(S.phase==="plan")return planScreen(notes);
+  if(S.phase==="live")return liveCard();
+  if(S.phase==="clubhouse")return `<div class="card"><h2>Something happens</h2>${notes}<p><b>${eventText(CLUB[S.club].t)}</b></p><div class="menu">${CLUB[S.club].c.map((c,i)=>btn(c[0],"cl:"+i)).join("")}</div></div>`;
+  if(S.phase==="duel"){
+    const d=S.duel;
+    const choices=isP()?[0,1,2].map(i=>btn(pitchName(i)+"<br><small>in the zone</small>",`pi:${i}-zone`)+btn(pitchName(i)+"<br><small>off the plate</small>",`pi:${i}-chase`)).join(""):PITCHES.map((p,i)=>btn(`${p}<br><small>swing hard</small>`,`pi:${i}-power`)+btn(`${p}<br><small>make contact</small>`,`pi:${i}-contact`)).join("")+btn("Take the pitch","pi:0-take");
+    return `<div class="card"><h2>${S.season.i===2?"Midseason showdown":"The pennant-race showdown"}</h2>${notes}${duelScene(d)}<div class="chips" style="margin-top:8px">${lamps("Balls",d.balls,4,"#7ccf8a")}${lamps("Strikes",d.strikes,3,"#e0674f")}</div><p><b>${d.last}</b></p>${d.done?btn("Continue","dd","go big-btn"):`${d.tell?`<p class="good">${d.tell}</p>`:""}<div class="pick" style="grid-template-columns:1fr 1fr">${choices}</div>`}</div>`;
+  }
+  if(S.phase==="results")return recapScreen(notes);
+  if(S.phase==="freeagency")return `<div class="card"><h2>Free agency</h2><div class="pick">${S.offers.map((o,i)=>btn(`${logo(o.team,64)}<b>${o.team}</b><small>${o.label}</small><small>${S.league.teams[o.team].w}-${S.league.teams[o.team].gp-S.league.teams[o.team].w} last season</small><span>${o.years} yr · ${money(o.salary)}/yr</span>`,"fa:"+i)).join("")}</div></div>`;
+  const l=legacy();
+  return `<div class="card"><div style="text-align:center;font-size:56px">${l.score>=70?"🏛️":l.score>=45?"🏆":"⚾"}</div><h2 style="text-align:center">${l.tier}</h2>${notes}<p>${careerSummary()}</p><p>Legacy score ${l.score} · ${S.rings} rings · ${money(S.earn)} earned</p><div class="row">${btn("New career","new","go")}${btn("🏠 Main menu","menu:home")}</div></div>`;
+}
+
+function render(){
+  draw();
+  const app=document.getElementById("app"), key=[MENU,VIEW,S&&TAB,LTAB,STAB,S&&S.step,S&&S.phase,CTAB,!!DRILL,S&&S.season&&S.season.i].join();
+  app.className=key===lastScreen?"":"enter";lastScreen=key;
+}
+function draw(){
+  const app=document.getElementById("app");
+  if(VIEW!==null){app.innerHTML=pastScreen();return}
+  if(S){relDefaults();S.life=S.life||{};S.deals=S.deals||{};S.picked=S.picked||[];ensureLeague();if(S.phase==="retired")archive();checkAch();save()}
+  const toast=FRESH.map(f=>`<div class="card toast">🏅 ${f}</div>`).join("");
+  if(MENU==="create"){app.innerHTML=creator();return}
+  if(MENU==="ach"){app.innerHTML=achScreen();return}
+  if(MENU==="help"){app.innerHTML=helpScreen();return}
+  if(MENU==="home"||!S){app.innerHTML=homeScreen();return}
+  document.body.style.setProperty("--acc",COLORS[S.color]);
+  const open=S.phase==="plan"&&((S.season.used||0)<2||!S.season.posted);
+  const tabs=[["play","⚾","Play"],["player","🧍","Player"],["club","🤝","Club"+(open?" •":"")],["league","🌎","League"],["shop","🛍️","Shop"],["career","📊","Career"]];
+  const body={play:playTab,player:attrsCard,club:clubTab,league:leagueTab,shop:shopTab,career:careerTab}[TAB]();
+  app.innerHTML=header()+toast+body+`<nav class="nav">${tabs.map(([k,i,n])=>`<button class="${TAB===k?"sel":""}" data-act="tab:${k}"><span>${i}</span>${n}</button>`).join("")}</nav>`;
+}
+
+function act(a){
+  const [k,v]=a.split(":");
+  if(k!=="dr")FRESH=[];
+  if(!["buy","life","deal"].includes(k)&&S)S.shopMsg="";
+  if(k==="sound"){SOUND=!SOUND;try{localStorage.setItem("careerSimMute",SOUND?"0":"1")}catch(e){}}
+  if(k!=="dr")SFX.tap();
+  if(k==="menu"){MENU=v==="game"?null:v;if(v==="create")CTAB="id";if(v==="game")TAB="play"}
+  else if(k==="tab")TAB=v;
+  else if(k==="stab")STAB=v;
+  else if(k==="step")S.step=+v;
+  else if(k==="focus")S.focus=v;
+  else if(k==="goal"){const i=+v;if(S.picked.includes(i))S.picked=S.picked.filter(x=>x!==i);else{const same=S.picked.filter(x=>S.goalList[x].k!==S.goalList[i].k);if(same.length<3)S.picked=[...same,i]}}
+  else if(k==="deal"){const d=DEALS[v];if(S.deals[v]!==S.year&&fameTier()>=d[2]&&(v==="drink"||S.level===3)){S.deals[v]=S.year;S.earn+=d[3];S.cash+=d[3];S.fatigue=clamp(S.fatigue+d[4],0,100);S.fame+=3;S.shopMsg=`Signed: ${d[1]} paid ${money(d[3])}.`}}
+  else if(k==="ltab")LTAB=v;
+  else if(k==="lteam")LTEAM=v;
+  else if(k==="ctab")CTAB=v;
+  else if(k==="set"){const [f,val]=v.split(",");C[f]=val}
+  else if(k==="rand")randomLook();
+  else if(k==="drill"){S.drilled=S.year;S.fatigue=clamp(S.fatigue+8,0,100);startDrill("train",v)}
+  else if(k==="derby"){S.season.derby=true;startDrill("derby")}
+  else if(k==="dr"){if(v==="hit")swing();else DRILL=null}
+  else if(k==="life"){const l=LIFE[v];if(S.cash>=l[2]&&(l[5]||!S.life[v])){S.cash-=l[2];S.life[v]=true;l[4]();S.morale=clamp(S.morale,30,100);S.shopMsg=`Done: ${l[1].toLowerCase()}.`}else S.shopMsg="You can't afford that yet."}
+  else if(k==="start"){if((C.pos==="SP"||C.pos==="RP")&&C.arsenal.length<3){const h=document.querySelector('[data-act="start"]');h.textContent="Pick three pitches first";return}newCareer()}
+  else if(k==="pt"){const [key,d]=v.split(",");const n=(C.pts[key]||0)+ +d;if(n>=0&&n<=8&&(+d<0||spent()<POINTS))C.pts[key]=n}
+  else if(k==="tm")C.team=v;
+  else if(k==="ars"){const i=+v;if(C.arsenal.includes(i))C.arsenal=C.arsenal.filter(x=>x!==i);else if(C.arsenal.length<3)C.arsenal.push(i)}
+  else if(k==="hang"){if((S.season.used||0)>=2)return;S.season.used=(S.season.used||0)+1;const was=relSnap();S.season.hung=HANGOUTS[v][1]();S.season.hung+=" "+relDiff(was);S.morale=clamp(S.morale,30,100);S.fatigue=clamp(S.fatigue,0,100)}
+  else if(k==="post"){S.season.posted=true;makePost(v)}
+  else if(k==="ev"){S.log=[EVENTS[S.event].c[+v][1]()];S.morale=clamp(S.morale,30,100);S.event=null}
+  else if(k==="play")playSeason(v);
+  else if(k==="st"){playStretch(v);S.after=S.phase;S.phase="live"}
+  else if(k==="live")S.phase=S.after;
+  else if(k==="skip"){simRest()}
+  else if(k==="past"){PAST=readPast();VIEW="list"}
+  else if(k==="see")VIEW=+v;
+  else if(k==="back")VIEW=null;
+  else if(k==="del"){const el=document.querySelector(`[data-act="del:${v}"]`);if(delArmed!==v){delArmed=v;el.textContent="Tap again to delete";return}delArmed=null;PAST.splice(+v,1);writePast();VIEW="list"}
+  else if(k==="cl"){const was=relSnap(), msg=CLUB[S.club].c[+v][1](), moved=relDiff(was);S.log=[msg+(moved?` ${moved}`:"")];S.morale=clamp(S.morale,30,100);S.fatigue=clamp(S.fatigue,0,100);S.phase="plan"}
+  else if(k==="pi"){const [t,m]=v.split("-");if(!S.duel.done){throwPitch(+t,m);if(S.duel.done){(S.duel.win?SFX.win:SFX.miss)();if(S.duel.win&&S.party){S.duel.last+=" "+PARTIES[S.party];if(S.party.startsWith("Bat")){addRel("fans",6);addRel("manager",-2)}}}}}
+  else if(k==="dd"){S.log=[S.duel.last];if(S.season.i>=4)endSeason();else rollClub()}
+  else if(k==="buy"){const g=GEAR[v];if(S.cash>=g[2]&&!S.gear[v]){S.cash-=g[2];S.gear[v]=true}else S.shopMsg="You can't afford that yet."}
+  else if(k==="next"){S.log=[];S.changes=null;nextOffseason()}
+  else if(k==="fa"){const o=S.offers[+v];if(o.team!==S.team){S.team=o.team;newClubhouse()}else addRel("fans",10);if(S.agent==="shark")addRel("fans",-6);S.team=o.team;S.salary=o.salary;S.years=o.years;S.log=[`You signed with the ${o.team}.`];S.phase="offseason";S.event=rollEvent()}
+  else if(k==="retire"){S.phase="retired";S.log=["You hang up your spikes."]}
+  else if(k==="new"){MENU="create";CTAB="id";S=null;try{localStorage.removeItem("careerSim")}catch(e){}}
+  else if(k==="abandon"){if(!abandonArmed){abandonArmed=true;document.querySelector('[data-act="abandon"]').textContent="Tap again to delete this career";return}archive();MENU="home";S=null;try{localStorage.removeItem("careerSim")}catch(e){}}
+  abandonArmed=false;render();if(!["pi","buy","life","pt","ars","hang","post","tm","dr","ctab","set","rand","sound","lteam","focus","goal","deal","stab"].includes(k))window.scrollTo(0,0);
+}
+let abandonArmed=false, delArmed=null;
+document.addEventListener("input",e=>{const f=e.target.dataset&&e.target.dataset.field;if(f)C[f]=e.target.value});
+document.addEventListener("change",e=>{const f=e.target.dataset&&e.target.dataset.field;if(f&&e.target.tagName==="SELECT"){C[f]=e.target.value;if(f==="pos"){C.pts={};if(C.hand==="S"&&(C.pos==="SP"||C.pos==="RP"))C.hand="R"}render()}});
+animate();
+const ORDER=["play","player","club","league","shop","career"];let touch=null;
+document.addEventListener("touchstart",e=>{touch=e.touches.length===1&&e.target.closest&&!e.target.closest(".scroll,.meter,input,select,.nav")?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});
+document.addEventListener("touchend",e=>{if(!touch||!S||MENU!==null||VIEW!==null||DRILL)return;const dx=e.changedTouches[0].clientX-touch[0],dy=e.changedTouches[0].clientY-touch[1];touch=null;
+  if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*2)return;const i=ORDER.indexOf(TAB)+(dx<0?1:-1);if(ORDER[i])act("tab:"+ORDER[i])},{passive:true});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&!(b.dataset.act==="dr:hit"&&e.detail))act(b.dataset.act)});
+document.addEventListener("pointerdown",e=>{if(e.target.closest('[data-act="dr:hit"]'))act("dr:hit")});
+S=load();
+if(S){S.gear=S.gear||{};S.cash=S.cash??.05;S.fatigue=S.fatigue||0;if(S.phase==="moment")S.phase="offseason";S.nick=S.nick||"";S.num=S.num||"27";S.hand=S.hand||"R";S.trait=S.trait||"leader";S.agent=S.agent||"family";S.color=S.color||"Gold";S.diff=S.diff||"pro";S.arsenal=S.arsenal||[0,3,5];S.skin=S.skin||"1";S.hair=S.hair||"Short";S.haircol=S.haircol||"Brown";S.beard=S.beard||"None";social()}
+render();
+</script>
+</body>
+</html>
